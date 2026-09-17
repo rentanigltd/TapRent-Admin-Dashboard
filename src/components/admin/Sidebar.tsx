@@ -11,6 +11,8 @@ import {
   LogOut,
 } from 'lucide-react';
 
+import { useAuth } from '@/providers/AuthProvider';
+
 export type DashboardTab = 'overview' | 'users' | 'verifications' | 'audit' | 'slots';
 
 interface SidebarProps {
@@ -20,6 +22,16 @@ interface SidebarProps {
 }
 
 export function Sidebar({ activeTab, setActiveTab, pendingKycCount }: SidebarProps) {
+  const { user, logout } = useAuth();
+  const displayName = user?.full_name || 'Super Admin';
+  const displayEmail = user?.email || 'admin@renta.ng';
+  const initials = displayName
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .substring(0, 2)
+    .toUpperCase();
+
   return (
     <aside className="w-64 bg-[#0F3D26] text-white flex flex-col justify-between p-4 shadow-xl shrink-0">
       <div>
@@ -104,16 +116,20 @@ export function Sidebar({ activeTab, setActiveTab, pendingKycCount }: SidebarPro
       {/* Admin Footer */}
       <div className="pt-4 border-t border-[#1A5C3A]/50">
         <div className="flex items-center justify-between p-2 rounded-lg bg-emerald-950/40">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-xs">
-              AD
+          <div className="flex items-center gap-2.5 overflow-hidden">
+            <div className="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-xs shrink-0">
+              {initials || 'AD'}
             </div>
-            <div className="text-left">
-              <p className="text-xs font-semibold text-white">Super Admin</p>
-              <p className="text-[10px] text-emerald-300">admin@renta.ng</p>
+            <div className="text-left truncate">
+              <p className="text-xs font-semibold text-white truncate">{displayName}</p>
+              <p className="text-[10px] text-emerald-300 truncate">{displayEmail}</p>
             </div>
           </div>
-          <button className="text-emerald-300 hover:text-white p-1 rounded transition-colors" title="Log out">
+          <button
+            onClick={logout}
+            className="text-emerald-300 hover:text-white p-1 rounded transition-colors cursor-pointer shrink-0"
+            title="Log out"
+          >
             <LogOut className="w-4 h-4" />
           </button>
         </div>
