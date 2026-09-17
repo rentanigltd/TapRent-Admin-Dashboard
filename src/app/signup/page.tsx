@@ -42,6 +42,7 @@ export default function AdminSignupPage() {
         email,
         phone_number: phoneNumber,
         password,
+        confirm_password: confirmPassword,
         role: 'admin',
       });
     } catch (err: any) {

@@ -10,7 +10,19 @@ export interface SignupPayload {
   email: string;
   phone_number: string;
   password: string;
+  confirm_password?: string;
   role?: AccountRole;
+}
+
+export interface SendOtpPayload {
+  email?: string;
+  phone_number?: string;
+}
+
+export interface VerifyOtpPayload {
+  email?: string;
+  phone_number?: string;
+  otp_code: string;
 }
 
 export interface AuthResponseData {

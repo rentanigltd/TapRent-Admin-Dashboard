@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowUpRight, ShieldAlert } from 'lucide-react';
+import { useAuth } from '@/providers/AuthProvider';
 import {
   useAdminStats,
   useAdminUsers,
@@ -20,6 +22,7 @@ import { InspectionSlotsForm } from '@/components/admin/InspectionSlotsForm';
 import { AuditLogsView } from '@/components/admin/AuditLogsView';
 
 export default function AdminDashboardPage() {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
   const [roleFilter, setRoleFilter] = useState<AccountRole | ''>('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -129,6 +132,27 @@ export default function AdminDashboardPage() {
 
         {/* Dashboard Body */}
         <div className="p-8 space-y-8 flex-1">
+          {/* Verification Alert Banner */}
+          {(!user?.is_phone_verified || statsData?.error?.includes('verification') || usersData?.error?.includes('verification')) && (
+            <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-center justify-between text-xs text-amber-900 font-medium shadow-xs">
+              <div className="flex items-center gap-2.5">
+                <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0" />
+                <div>
+                  <p className="font-bold text-slate-900">Account Verification Required</p>
+                  <p className="text-amber-800 mt-0.5">
+                    Your admin account requires phone/email OTP verification to view live metrics.
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/verify-otp"
+                className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg transition-colors cursor-pointer shrink-0"
+              >
+                Verify Account Now
+              </Link>
+            </div>
+          )}
+
           {/* Top Banner */}
           <div className="flex items-center justify-between">
             <div>
