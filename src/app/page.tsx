@@ -134,7 +134,7 @@ export default function AdminDashboardPage() {
             <div>
               <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Super Admin Control Center</h2>
               <p className="text-xs text-slate-500 mt-1">
-                Connected to Renta Platform REST API Endpoints (`/admin/users`, `/admin/audit-logs`, `/admin/stats`).
+                Real-time overview of users, verification requests, and property inspection schedules.
               </p>
             </div>
             <div className="flex gap-3">

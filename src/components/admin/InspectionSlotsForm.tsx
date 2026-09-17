@@ -36,7 +36,7 @@ export function InspectionSlotsForm({
     <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-2xs max-w-2xl">
       <h3 className="text-base font-bold text-slate-900 mb-1">Create Inspection Slots Batch</h3>
       <p className="text-xs text-slate-500 mb-6">
-        Endpoint: `POST /properties/:property_id/inspection-slots/batch`
+        Bulk generate open inspection time slots for property viewings.
       </p>
 
       <form onSubmit={onSubmit} className="space-y-4 text-xs">

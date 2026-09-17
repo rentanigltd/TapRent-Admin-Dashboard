@@ -12,7 +12,7 @@ interface AuditLogsViewProps {
 export function AuditLogsView({ auditLogs, isLoadingLogs }: AuditLogsViewProps) {
   return (
     <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-5" id="audit">
-      <h3 className="text-base font-bold text-slate-900 mb-1">System Audit Logs (`GET /admin/audit-logs`)</h3>
+      <h3 className="text-base font-bold text-slate-900 mb-1">System Audit Logs</h3>
       <p className="text-xs text-slate-500 mb-4">
         Immutable system event log tracking administrative actions and identity operations.
       </p>

@@ -27,9 +27,9 @@ export function UserManagementTable({
     <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
       <div className="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-base font-bold text-slate-900">Registered Users (`GET /admin/users`)</h3>
+          <h3 className="text-base font-bold text-slate-900">Registered Users</h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Manage roles, account statuses (`PATCH /admin/users/:id/status`), and verification flags.
+            Manage roles, account statuses, and verification flags.
           </p>
         </div>
 
@@ -57,10 +57,10 @@ export function UserManagementTable({
           <thead>
             <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider">
               <th className="p-4">User Details</th>
-              <th className="p-4">Role (`PATCH /role`)</th>
+              <th className="p-4">Role</th>
               <th className="p-4">KYC Status</th>
-              <th className="p-4">Account Status (`PATCH /status`)</th>
-              <th className="p-4 text-right">Actions (`POST /verify`)</th>
+              <th className="p-4">Account Status</th>
+              <th className="p-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 font-medium">
