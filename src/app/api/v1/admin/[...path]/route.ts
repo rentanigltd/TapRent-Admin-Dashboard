@@ -27,7 +27,7 @@ async function proxyAdminRequest(req: NextRequest, path: string[]) {
     return NextResponse.json(data, { status: res.status });
   } catch (err: any) {
     return NextResponse.json(
-      { success: false, error: err.message || 'Admin API Proxy Gateway Error' },
+      { success: false, error: err.message || 'Admin Gateway Proxy Error' },
       { status: 502 }
     );
   }

@@ -27,7 +27,7 @@ async function proxyAuthRequest(req: NextRequest, path: string[]) {
     return NextResponse.json(data, { status: res.status });
   } catch (err: any) {
     return NextResponse.json(
-      { success: false, error: err.message || 'Auth API Proxy Gateway Error' },
+      { success: false, error: err.message || 'Auth Gateway Proxy Error' },
       { status: 502 }
     );
   }

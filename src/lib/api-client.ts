@@ -1,4 +1,4 @@
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.renta.com.ng/api/v1';
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api/v1';
 
 export async function adminFetch<T>(
   endpoint: string,
@@ -43,7 +43,7 @@ export async function adminFetch<T>(
 
     return data as T;
   } catch (err: any) {
-    console.error(`[API Error] ${endpoint}:`, err);
+    console.error(`[API Error] ${endpoint}:`, err.message || err);
     throw err;
   }
 }
