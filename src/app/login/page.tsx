@@ -2,13 +2,14 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Building2, Lock, Mail, Eye, EyeOff, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Building2, Lock, Mail, Eye, EyeOff, ShieldCheck, ArrowRight, Loader2 } from 'lucide-react';
 import { useAuth } from '@/providers/AuthProvider';
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('admin@renta.ng');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { login, isLoading } = useAuth();
 
@@ -21,12 +22,16 @@ export default function AdminLoginPage() {
       return;
     }
 
+    setIsSubmitting(true);
     try {
       await login({ email, password });
     } catch (err: any) {
       setError(err.message || 'Authentication failed. Please check credentials.');
+      setIsSubmitting(false);
     }
   };
+
+  const busy = isSubmitting || isLoading;
 
   return (
     <div className="min-h-screen bg-[#0F3D26] flex items-center justify-center p-4">
@@ -61,8 +66,9 @@ export default function AdminLoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@renta.ng"
+                disabled={busy}
                 required
-                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-emerald-600 font-medium"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-emerald-600 font-medium disabled:opacity-60"
               />
             </div>
           </div>
@@ -76,8 +82,9 @@ export default function AdminLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
+                disabled={busy}
                 required
-                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-10 py-2.5 focus:outline-none focus:border-emerald-600 font-medium"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-10 py-2.5 focus:outline-none focus:border-emerald-600 font-medium disabled:opacity-60"
               />
               <button
                 type="button"
@@ -101,11 +108,14 @@ export default function AdminLoginPage() {
 
           <button
             type="submit"
-            disabled={isLoading}
+            disabled={busy}
             className="w-full py-3 bg-[#0F3D26] hover:bg-[#0A2A1A] text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-xs cursor-pointer disabled:opacity-50 mt-4"
           >
-            {isLoading ? (
-              'Authenticating...'
+            {busy ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin text-emerald-300" />
+                <span>Authenticating Admin Credentials...</span>
+              </>
             ) : (
               <>
                 <span>Sign In to Admin Portal</span>

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Building2, Lock, Mail, User, Phone, Eye, EyeOff, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Building2, Lock, Mail, User, Phone, Eye, EyeOff, ShieldCheck, ArrowRight, Loader2 } from 'lucide-react';
 import { useAuth } from '@/providers/AuthProvider';
 
 export default function AdminSignupPage() {
@@ -12,6 +12,7 @@ export default function AdminSignupPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { register, isLoading } = useAuth();
 
@@ -34,6 +35,7 @@ export default function AdminSignupPage() {
       return;
     }
 
+    setIsSubmitting(true);
     try {
       await register({
         full_name: fullName,
@@ -44,8 +46,11 @@ export default function AdminSignupPage() {
       });
     } catch (err: any) {
       setError(err.message || 'Registration failed. Please try again.');
+      setIsSubmitting(false);
     }
   };
+
+  const busy = isSubmitting || isLoading;
 
   return (
     <div className="min-h-screen bg-[#0F3D26] flex items-center justify-center p-4">
@@ -80,8 +85,9 @@ export default function AdminSignupPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Babajide Williams"
+                disabled={busy}
                 required
-                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-emerald-600 font-medium"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-emerald-600 font-medium disabled:opacity-60"
               />
             </div>
           </div>
@@ -95,8 +101,9 @@ export default function AdminSignupPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin.name@renta.ng"
+                disabled={busy}
                 required
-                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-emerald-600 font-medium"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-emerald-600 font-medium disabled:opacity-60"
               />
             </div>
           </div>
@@ -110,8 +117,9 @@ export default function AdminSignupPage() {
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
                 placeholder="+2348123456789"
+                disabled={busy}
                 required
-                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-emerald-600 font-medium"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-emerald-600 font-medium disabled:opacity-60"
               />
             </div>
           </div>
@@ -125,8 +133,9 @@ export default function AdminSignupPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 6 characters"
+                disabled={busy}
                 required
-                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-10 py-2.5 focus:outline-none focus:border-emerald-600 font-medium"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-10 py-2.5 focus:outline-none focus:border-emerald-600 font-medium disabled:opacity-60"
               />
               <button
                 type="button"
@@ -147,8 +156,9 @@ export default function AdminSignupPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter password"
+                disabled={busy}
                 required
-                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-emerald-600 font-medium"
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-emerald-600 font-medium disabled:opacity-60"
               />
             </div>
           </div>
@@ -162,11 +172,14 @@ export default function AdminSignupPage() {
 
           <button
             type="submit"
-            disabled={isLoading}
+            disabled={busy}
             className="w-full py-3 bg-[#0F3D26] hover:bg-[#0A2A1A] text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-xs cursor-pointer disabled:opacity-50 mt-4"
           >
-            {isLoading ? (
-              'Creating Admin Account...'
+            {busy ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin text-emerald-300" />
+                <span>Registering Admin Account...</span>
+              </>
             ) : (
               <>
                 <span>Register Admin Account</span>
