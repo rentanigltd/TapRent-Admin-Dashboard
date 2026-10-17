@@ -1,21 +1,70 @@
-import { adminService } from '@/services/adminService';
+import { adminService } from "@/services/adminService";
 import {
   AccountRole,
   AccountStatus,
+  AddReportNotePayload,
+  AdminLedgerFilterParams,
   AdminUsersFilterParams,
+  AssignReferralCodePayload,
+  AssignReportPayload,
   AuditLogFilterParams,
   CreateBatchSlotsPayload,
+  CreateBillingPlanPayload,
   CreateSingleSlotPayload,
-} from '@/types/admin';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+  ModerationReportFilterParams,
+  ResolveReportPayload,
+  ReviewServiceProviderPayload,
+  SetStatePricePayload,
+  ToggleServiceMonetizationPayload,
+  UpdateWithdrawalFeePayload,
+  VerifyUserPayload,
+} from "@/types/admin";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-// Query Keys
+// ==========================================
+// QUERY KEYS
+// ==========================================
 export const ADMIN_QUERY_KEYS = {
-  users: (params?: AdminUsersFilterParams) => ['admin', 'users', params],
-  user: (userId: string) => ['admin', 'user', userId],
-  auditLogs: (params?: AuditLogFilterParams) => ['admin', 'audit-logs', params],
-  stats: ['admin', 'stats'],
+  users: (params?: AdminUsersFilterParams) => ["admin", "users", params],
+  user: (userId: string) => ["admin", "user", userId],
+  auditLogs: (params?: AuditLogFilterParams) => ["admin", "audit-logs", params],
+  stats: ["admin", "stats"],
+  ledger: (params?: AdminLedgerFilterParams) => ["admin", "ledger", params],
+  ledgerItem: (id: string) => ["admin", "ledger", "item", id],
+  pendingServiceProviders: (params?: { page?: number; limit?: number }) => [
+    "admin",
+    "service-providers",
+    "pending",
+    params,
+  ],
+  reports: (params?: ModerationReportFilterParams) => [
+    "admin",
+    "reports",
+    params,
+  ],
+  report: (id: string) => ["admin", "report", id],
+  flaggedReviews: (params?: { page?: number; limit?: number }) => [
+    "admin",
+    "reviews",
+    "flagged",
+    params,
+  ],
+  withdrawalFee: ["admin", "billing", "fee-settings"],
+  billingServices: ["admin", "billing", "services"],
+  billingPlans: ["admin", "billing", "plans"],
+  planPrices: (planId: string) => [
+    "admin",
+    "billing",
+    "plans",
+    planId,
+    "prices",
+  ],
+  slots: (propertyId: string) => ["admin", "slots", propertyId],
 };
+
+// ==========================================
+// 1. USER & IDENTITY MANAGEMENT HOOKS
+// ==========================================
 
 /** Hook to fetch users with filters */
 export function useAdminUsers(params: AdminUsersFilterParams = {}) {
@@ -38,10 +87,18 @@ export function useAdminUser(userId: string) {
 export function useUpdateUserRole() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ userId, role }: { userId: string; role: AccountRole }) =>
-      adminService.updateUserRole(userId, { role }),
+    mutationFn: ({
+      userId,
+      role,
+      reason,
+    }: {
+      userId: string;
+      role: AccountRole;
+      reason?: string;
+    }) => adminService.updateUserRole(userId, { role, reason }),
     onSuccess: (_, { userId }) => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
       queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.user(userId) });
     },
   });
@@ -51,10 +108,18 @@ export function useUpdateUserRole() {
 export function useUpdateUserStatus() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ userId, status, reason }: { userId: string; status: AccountStatus; reason?: string }) =>
-      adminService.updateUserStatus(userId, { status, reason }),
+    mutationFn: ({
+      userId,
+      status,
+      reason,
+    }: {
+      userId: string;
+      status: AccountStatus;
+      reason?: string;
+    }) => adminService.updateUserStatus(userId, { status, reason }),
     onSuccess: (_, { userId }) => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
       queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.user(userId) });
     },
   });
@@ -66,18 +131,67 @@ export function useVerifyUserKyc() {
   return useMutation({
     mutationFn: ({
       userId,
-      status,
-      rejection_reason,
+      payload,
     }: {
       userId: string;
-      status: 'approved' | 'rejected';
-      rejection_reason?: string;
-    }) => adminService.verifyUser(userId, { status, rejection_reason }),
+      payload: VerifyUserPayload;
+    }) => adminService.verifyUser(userId, payload),
     onSuccess: (_, { userId }) => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
-      queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
       queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.user(userId) });
     },
+  });
+}
+
+/** Hook to assign customer custom referral code */
+export function useAssignReferralCode() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      userId,
+      payload,
+    }: {
+      userId: string;
+      payload: AssignReferralCodePayload;
+    }) => adminService.assignReferralCode(userId, payload),
+    onSuccess: (_, { userId }) => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+      queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.user(userId) });
+    },
+  });
+}
+
+// ==========================================
+// 2. FINANCIAL & LEDGER AUDIT HOOKS
+// ==========================================
+
+/** Hook to fetch system-wide ledger history */
+export function useAdminLedger(params: AdminLedgerFilterParams = {}) {
+  return useQuery({
+    queryKey: ADMIN_QUERY_KEYS.ledger(params),
+    queryFn: () => adminService.getLedger(params),
+  });
+}
+
+/** Hook to fetch single ledger transaction by ID */
+export function useAdminLedgerItem(id: string) {
+  return useQuery({
+    queryKey: ADMIN_QUERY_KEYS.ledgerItem(id),
+    queryFn: () => adminService.getLedgerById(id),
+    enabled: Boolean(id),
+  });
+}
+
+// ==========================================
+// 3. SYSTEM STATS & AUDIT LOGS HOOKS
+// ==========================================
+
+/** Hook to fetch overall admin dashboard statistics */
+export function useAdminStats() {
+  return useQuery({
+    queryKey: ADMIN_QUERY_KEYS.stats,
+    queryFn: () => adminService.getStats(),
   });
 }
 
@@ -89,22 +203,293 @@ export function useAuditLogs(params: AuditLogFilterParams = {}) {
   });
 }
 
-/** Hook to fetch overall admin dashboard statistics */
-export function useAdminStats() {
+// ==========================================
+// 4. SERVICE PROVIDER APPROVAL HOOKS (JOB PLUG)
+// ==========================================
+
+/** Hook to fetch pending service provider profiles */
+export function usePendingServiceProviders(
+  params: { page?: number; limit?: number } = {}
+) {
   return useQuery({
-    queryKey: ADMIN_QUERY_KEYS.stats,
-    queryFn: () => adminService.getStats(),
+    queryKey: ADMIN_QUERY_KEYS.pendingServiceProviders(params),
+    queryFn: () => adminService.getPendingServiceProviders(params),
   });
 }
+
+/** Hook to review (approve/reject) service provider profile */
+export function useReviewServiceProvider() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: ReviewServiceProviderPayload;
+    }) => adminService.reviewServiceProvider(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["admin", "service-providers"],
+      });
+      queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
+    },
+  });
+}
+
+// ==========================================
+// 5. REPORTING & MODERATION QUEUE HOOKS
+// ==========================================
+
+/** Hook to list moderation reports */
+export function useAdminReports(params: ModerationReportFilterParams = {}) {
+  return useQuery({
+    queryKey: ADMIN_QUERY_KEYS.reports(params),
+    queryFn: () => adminService.getReports(params),
+  });
+}
+
+/** Hook to fetch 360 detail of a moderation report */
+export function useAdminReportDetails(reportId: string) {
+  return useQuery({
+    queryKey: ADMIN_QUERY_KEYS.report(reportId),
+    queryFn: () => adminService.getReportById(reportId),
+    enabled: Boolean(reportId),
+  });
+}
+
+/** Hook to add an investigation note to a report */
+export function useAddReportNote() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      reportId,
+      payload,
+    }: {
+      reportId: string;
+      payload: AddReportNotePayload;
+    }) => adminService.addReportNote(reportId, payload),
+    onSuccess: (_, { reportId }) => {
+      queryClient.invalidateQueries({
+        queryKey: ADMIN_QUERY_KEYS.report(reportId),
+      });
+      queryClient.invalidateQueries({ queryKey: ["admin", "reports"] });
+    },
+  });
+}
+
+/** Hook to resolve a moderation report */
+export function useResolveReport() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      reportId,
+      payload,
+    }: {
+      reportId: string;
+      payload: ResolveReportPayload;
+    }) => adminService.resolveReport(reportId, payload),
+    onSuccess: (_, { reportId }) => {
+      queryClient.invalidateQueries({
+        queryKey: ADMIN_QUERY_KEYS.report(reportId),
+      });
+      queryClient.invalidateQueries({ queryKey: ["admin", "reports"] });
+    },
+  });
+}
+
+/** Hook to assign a moderation report to an admin */
+export function useAssignReport() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      reportId,
+      payload,
+    }: {
+      reportId: string;
+      payload: AssignReportPayload;
+    }) => adminService.assignReport(reportId, payload),
+    onSuccess: (_, { reportId }) => {
+      queryClient.invalidateQueries({
+        queryKey: ADMIN_QUERY_KEYS.report(reportId),
+      });
+      queryClient.invalidateQueries({ queryKey: ["admin", "reports"] });
+    },
+  });
+}
+
+// ==========================================
+// 6. REVIEW MODERATION HOOKS
+// ==========================================
+
+/** Hook to list flagged reviews */
+export function useFlaggedReviews(
+  params: { page?: number; limit?: number } = {}
+) {
+  return useQuery({
+    queryKey: ADMIN_QUERY_KEYS.flaggedReviews(params),
+    queryFn: () => adminService.getFlaggedReviews(params),
+  });
+}
+
+/** Hook to delete a flagged review */
+export function useDeleteReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (reviewId: string) => adminService.deleteReview(reviewId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "reviews"] });
+    },
+  });
+}
+
+// ==========================================
+// 7. WITHDRAWAL FEE SETUP HOOKS
+// ==========================================
+
+/** Hook to fetch withdrawal fee settings */
+export function useWithdrawalFeeSettings() {
+  return useQuery({
+    queryKey: ADMIN_QUERY_KEYS.withdrawalFee,
+    queryFn: () => adminService.getWithdrawalFeeSettings(),
+  });
+}
+
+/** Hook to update withdrawal fee settings */
+export function useUpdateWithdrawalFeeSettings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: UpdateWithdrawalFeePayload) =>
+      adminService.updateWithdrawalFeeSettings(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ADMIN_QUERY_KEYS.withdrawalFee,
+      });
+    },
+  });
+}
+
+// ==========================================
+// 8. DYNAMIC BILLING & STATE PRICING HOOKS
+// ==========================================
+
+/** Hook to fetch platform services */
+export function useBillingServices() {
+  return useQuery({
+    queryKey: ADMIN_QUERY_KEYS.billingServices,
+    queryFn: () => adminService.getBillingServices(),
+  });
+}
+
+/** Hook to toggle platform service monetization killswitch */
+export function useToggleServiceMonetization() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      serviceCode,
+      payload,
+    }: {
+      serviceCode: string;
+      payload: ToggleServiceMonetizationPayload;
+    }) => adminService.toggleServiceMonetization(serviceCode, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ADMIN_QUERY_KEYS.billingServices,
+      });
+    },
+  });
+}
+
+/** Hook to list all dynamic billing plans */
+export function useBillingPlans() {
+  return useQuery({
+    queryKey: ADMIN_QUERY_KEYS.billingPlans,
+    queryFn: () => adminService.getBillingPlans(),
+  });
+}
+
+/** Hook to create a dynamic billing plan */
+export function useCreateBillingPlan() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: CreateBillingPlanPayload) =>
+      adminService.createBillingPlan(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ADMIN_QUERY_KEYS.billingPlans,
+      });
+    },
+  });
+}
+
+/** Hook to fetch state price overrides for a plan */
+export function usePlanStatePrices(planId: string) {
+  return useQuery({
+    queryKey: ADMIN_QUERY_KEYS.planPrices(planId),
+    queryFn: () => adminService.getStatePrices(planId),
+    enabled: Boolean(planId),
+  });
+}
+
+/** Hook to set state price override */
+export function useSetStatePrice() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      planId,
+      state,
+      payload,
+    }: {
+      planId: string;
+      state: string;
+      payload: SetStatePricePayload;
+    }) => adminService.setStatePrice(planId, state, payload),
+    onSuccess: (_, { planId }) => {
+      queryClient.invalidateQueries({
+        queryKey: ADMIN_QUERY_KEYS.planPrices(planId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: ADMIN_QUERY_KEYS.billingPlans,
+      });
+    },
+  });
+}
+
+/** Hook to delete state price override */
+export function useDeleteStatePrice() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ planId, state }: { planId: string; state: string }) =>
+      adminService.deleteStatePrice(planId, state),
+    onSuccess: (_, { planId }) => {
+      queryClient.invalidateQueries({
+        queryKey: ADMIN_QUERY_KEYS.planPrices(planId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: ADMIN_QUERY_KEYS.billingPlans,
+      });
+    },
+  });
+}
+
+// ==========================================
+// 9. INSPECTION SLOTS HOOKS
+// ==========================================
 
 /** Hook to create single inspection slot */
 export function useCreateSingleSlot() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ propertyId, payload }: { propertyId: string; payload: CreateSingleSlotPayload }) =>
-      adminService.createSingleSlot(propertyId, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin'] });
+    mutationFn: ({
+      propertyId,
+      payload,
+    }: {
+      propertyId: string;
+      payload: CreateSingleSlotPayload;
+    }) => adminService.createSingleSlot(propertyId, payload),
+    onSuccess: (_, { propertyId }) => {
+      queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.slots(propertyId) });
     },
   });
 }
@@ -113,10 +498,15 @@ export function useCreateSingleSlot() {
 export function useCreateBatchSlots() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ propertyId, payload }: { propertyId: string; payload: CreateBatchSlotsPayload }) =>
-      adminService.createBatchSlots(propertyId, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin'] });
+    mutationFn: ({
+      propertyId,
+      payload,
+    }: {
+      propertyId: string;
+      payload: CreateBatchSlotsPayload;
+    }) => adminService.createBatchSlots(propertyId, payload),
+    onSuccess: (_, { propertyId }) => {
+      queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.slots(propertyId) });
     },
   });
 }

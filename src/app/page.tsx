@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { ArrowUpRight, ShieldAlert } from 'lucide-react';
-import { useAuth } from '@/providers/AuthProvider';
+import React, { useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, ShieldAlert } from "lucide-react";
+import { useAuth } from "@/providers/AuthProvider";
 import {
   useAdminStats,
   useAdminUsers,
@@ -11,80 +11,153 @@ import {
   useUpdateUserRole,
   useUpdateUserStatus,
   useVerifyUserKyc,
+  useAssignReferralCode,
   useCreateBatchSlots,
-} from '@/hooks/useAdminApi';
-import { AccountRole, AccountStatus } from '@/types/admin';
-import { Sidebar, DashboardTab } from '@/components/admin/Sidebar';
-import { Header } from '@/components/admin/Header';
-import { StatsGrid } from '@/components/admin/StatsGrid';
-import { UserManagementTable } from '@/components/admin/UserManagementTable';
-import { InspectionSlotsForm } from '@/components/admin/InspectionSlotsForm';
-import { AuditLogsView } from '@/components/admin/AuditLogsView';
+} from "@/hooks/useAdminApi";
+import { AccountRole, AccountStatus, VerifyUserPayload } from "@/types/admin";
+import { Sidebar, DashboardTab } from "@/components/admin/Sidebar";
+import { Header } from "@/components/admin/Header";
+import { StatsGrid } from "@/components/admin/StatsGrid";
+import { UserManagementTable } from "@/components/admin/UserManagementTable";
+import { UserFiltersBar } from "@/components/admin/UserFiltersBar";
+import { KycVerificationQueue } from "@/components/admin/KycVerificationQueue";
+import { InspectionSlotsForm } from "@/components/admin/InspectionSlotsForm";
+import { AuditLogsView } from "@/components/admin/AuditLogsView";
+import { Toast, ToastMessage } from "@/components/admin/Toast";
 
 export default function AdminDashboardPage() {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
-  const [roleFilter, setRoleFilter] = useState<AccountRole | ''>('');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
+
+  // Filters & Pagination State
+  const [roleFilter, setRoleFilter] = useState<AccountRole | "">("");
+  const [statusFilter, setStatusFilter] = useState<AccountStatus | "">("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+
+  // Toast Notification State
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const showToast = (type: "success" | "error" | "info", message: string) => {
+    setToast({ id: String(Date.now()), type, message });
+  };
 
   // Slots Batch Form State
-  const [propertyId, setPropertyId] = useState('prop-101');
-  const [slotDate, setSlotDate] = useState('2026-09-25');
-  const [startTime, setStartTime] = useState('09:00');
-  const [endTime, setEndTime] = useState('15:00');
+  const [propertyId, setPropertyId] = useState("prop-101");
+  const [slotDate, setSlotDate] = useState("2026-09-25");
+  const [startTime, setStartTime] = useState("09:00");
+  const [endTime, setEndTime] = useState("15:00");
   const [slotDuration, setSlotDuration] = useState(30);
 
   // React Query Hooks
-  const { data: statsData, isLoading: isLoadingStats, refetch: refetchStats } = useAdminStats();
-  const { data: usersData, isLoading: isLoadingUsers, refetch: refetchUsers } = useAdminUsers({
+  const {
+    data: statsData,
+    isLoading: isLoadingStats,
+    refetch: refetchStats,
+  } = useAdminStats();
+
+  const {
+    data: usersData,
+    isLoading: isLoadingUsers,
+    refetch: refetchUsers,
+  } = useAdminUsers({
     role: roleFilter || undefined,
-    search: searchQuery || undefined,
+    status: statusFilter || undefined,
+    search: searchQuery.trim() || undefined,
+    page,
+    limit: pageSize,
   });
+
   const { data: auditLogsData, isLoading: isLoadingLogs } = useAuditLogs();
 
   const updateUserRoleMutation = useUpdateUserRole();
   const updateUserStatusMutation = useUpdateUserStatus();
   const verifyUserKycMutation = useVerifyUserKyc();
+  const assignReferralCodeMutation = useAssignReferralCode();
   const createBatchSlotsMutation = useCreateBatchSlots();
 
   const stats = statsData?.data || {
     total_users: 14280,
+    total_properties: 3892,
     active_landlords: 2840,
     active_tenants: 9850,
     active_agents: 1120,
     service_providers: 470,
-    total_properties: 3892,
     pending_kyc_count: 128,
     escrow_volume_naira: 42800000,
   };
 
-  const usersList = usersData?.data || [];
+  const usersList = usersData?.data?.users || [];
+  const totalUsers = usersData?.data?.total || 0;
+  const totalPages = usersData?.data?.total_pages || 1;
   const auditLogs = auditLogsData?.data || [];
 
-  const handleRoleChange = async (userId: string, newRole: AccountRole) => {
+  // Handlers with Toast Feedback
+  const handleRoleChange = async (
+    userId: string,
+    newRole: AccountRole,
+    reason?: string
+  ) => {
     try {
-      await updateUserRoleMutation.mutateAsync({ userId, role: newRole });
-      alert(`User role updated to ${newRole}`);
-    } catch (err: any) {
-      alert(`Failed to update role: ${err.message}`);
+      await updateUserRoleMutation.mutateAsync({ userId, role: newRole, reason });
+      showToast("success", `User role updated to ${newRole.replace("_", " ")} successfully.`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      showToast("error", `Failed to update role: ${message}`);
+      throw err;
     }
   };
 
-  const handleStatusChange = async (userId: string, newStatus: AccountStatus) => {
+  const handleStatusChange = async (
+    userId: string,
+    newStatus: AccountStatus,
+    reason?: string
+  ) => {
     try {
-      await updateUserStatusMutation.mutateAsync({ userId, status: newStatus });
-      alert(`User status changed to ${newStatus}`);
-    } catch (err: any) {
-      alert(`Failed to update status: ${err.message}`);
+      await updateUserStatusMutation.mutateAsync({
+        userId,
+        status: newStatus,
+        reason,
+      });
+      showToast("success", `User status updated to ${newStatus.toUpperCase()} successfully.`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      showToast("error", `Failed to update status: ${message}`);
+      throw err;
     }
   };
 
-  const handleKycVerification = async (userId: string, status: 'approved' | 'rejected') => {
+  const handleReferralChange = async (
+    userId: string,
+    referralCode: string,
+    reason?: string
+  ) => {
     try {
-      await verifyUserKycMutation.mutateAsync({ userId, status });
-      alert(`KYC application ${status}`);
-    } catch (err: any) {
-      alert(`Failed to process KYC: ${err.message}`);
+      await assignReferralCodeMutation.mutateAsync({
+        userId,
+        payload: { referral_code: referralCode, reason },
+      });
+      showToast("success", `Custom referral code "${referralCode}" assigned successfully.`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      showToast("error", `Failed to assign referral code: ${message}`);
+      throw err;
+    }
+  };
+
+  const handleKycVerification = async (
+    userId: string,
+    payload: VerifyUserPayload
+  ) => {
+    try {
+      await verifyUserKycMutation.mutateAsync({ userId, payload });
+      const actionText = payload.action === "approve" ? "approved" : "rejected";
+      showToast("success", `User KYC application ${actionText} successfully.`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      showToast("error", `Failed to process KYC: ${message}`);
+      throw err;
     }
   };
 
@@ -101,19 +174,31 @@ export default function AdminDashboardPage() {
           break_duration_minutes: 0,
         },
       });
-      alert('Inspection slots batch created successfully!');
-    } catch (err: any) {
-      alert(`Error creating inspection slots: ${err.message}`);
+      showToast("success", "Inspection slots batch created successfully!");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      showToast("error", `Error creating inspection slots: ${message}`);
     }
   };
 
   const handleRefresh = () => {
     refetchStats();
     refetchUsers();
+    showToast("info", "Dashboard data refreshed.");
+  };
+
+  const handleResetFilters = () => {
+    setRoleFilter("");
+    setStatusFilter("");
+    setSearchQuery("");
+    setPage(1);
   };
 
   return (
     <div className="flex min-h-screen bg-[#F8FAFC]">
+      {/* Toast Feedback Notification */}
+      <Toast toast={toast} onClose={() => setToast(null)} />
+
       {/* Left Navigation Sidebar Component */}
       <Sidebar
         activeTab={activeTab}
@@ -122,23 +207,30 @@ export default function AdminDashboardPage() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col">
+      <main className="flex-1 flex flex-col min-w-0">
         {/* Top Header Navbar Component */}
         <Header
           searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
+          setSearchQuery={(q) => {
+            setSearchQuery(q);
+            setPage(1);
+          }}
           onRefresh={handleRefresh}
         />
 
         {/* Dashboard Body */}
         <div className="p-8 space-y-8 flex-1">
           {/* Verification Alert Banner */}
-          {(!user?.is_phone_verified || statsData?.error?.includes('verification') || usersData?.error?.includes('verification')) && (
+          {(!user?.is_phone_verified ||
+            statsData?.error?.includes("verification") ||
+            usersData?.error?.includes("verification")) && (
             <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-center justify-between text-xs text-amber-900 font-medium shadow-xs">
               <div className="flex items-center gap-2.5">
                 <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0" />
                 <div>
-                  <p className="font-bold text-slate-900">Account Verification Required</p>
+                  <p className="font-bold text-slate-900">
+                    Account Verification Required
+                  </p>
                   <p className="text-amber-800 mt-0.5">
                     Your admin account requires phone/email OTP verification to view live metrics.
                   </p>
@@ -156,36 +248,95 @@ export default function AdminDashboardPage() {
           {/* Top Banner */}
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Super Admin Control Center</h2>
+              <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+                {activeTab === "overview" && "Super Admin Control Center"}
+                {activeTab === "users" && "User Directory & Account Controls"}
+                {activeTab === "verifications" && "KYC & Identity Verifications"}
+                {activeTab === "slots" && "Property Inspection Schedules"}
+                {activeTab === "audit" && "System Audit Trails"}
+              </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Real-time overview of users, verification requests, and property inspection schedules.
+                {activeTab === "overview" &&
+                  "Real-time overview of users, verification requests, and property inspection schedules."}
+                {activeTab === "users" &&
+                  "Search registered accounts, modify roles, enforce account status, and assign custom referral codes."}
+                {activeTab === "verifications" &&
+                  "Inspect submitted government ID credentials, verify documents, and record dispute notes."}
+                {activeTab === "slots" &&
+                  "Generate and configure bulk booking slots for physical property inspections."}
+                {activeTab === "audit" &&
+                  "Review immutable system logs for administrative security actions."}
               </p>
             </div>
             <div className="flex gap-3">
-              <button className="flex items-center gap-2 px-4 py-2 bg-[#0F3D26] hover:bg-[#0A2A1A] rounded-lg text-xs font-semibold text-white shadow-sm transition-all cursor-pointer">
-                <ArrowUpRight className="w-3.5 h-3.5" /> Download System Audit Report
+              <button
+                onClick={handleRefresh}
+                className="flex items-center gap-2 px-4 py-2 bg-[#0F3D26] hover:bg-[#0A2A1A] rounded-lg text-xs font-semibold text-white shadow-xs transition-all cursor-pointer"
+              >
+                <ArrowUpRight className="w-3.5 h-3.5" /> Refresh Live Metrics
               </button>
             </div>
           </div>
 
           {/* Metric Stats Cards Grid Component */}
-          <StatsGrid stats={stats} isLoading={isLoadingStats} />
+          {activeTab === "overview" && (
+            <StatsGrid stats={stats} isLoading={isLoadingStats} />
+          )}
 
-          {/* User Management Data Table Component */}
-          {(activeTab === 'overview' || activeTab === 'users' || activeTab === 'verifications') && (
-            <UserManagementTable
-              usersList={usersList}
-              isLoadingUsers={isLoadingUsers}
-              roleFilter={roleFilter}
-              setRoleFilter={setRoleFilter}
-              onRoleChange={handleRoleChange}
-              onStatusChange={handleStatusChange}
-              onKycVerification={handleKycVerification}
+          {/* User Management View */}
+          {(activeTab === "overview" || activeTab === "users") && (
+            <div className="space-y-4">
+              {activeTab === "users" && (
+                <UserFiltersBar
+                  searchQuery={searchQuery}
+                  setSearchQuery={(q) => {
+                    setSearchQuery(q);
+                    setPage(1);
+                  }}
+                  roleFilter={roleFilter}
+                  setRoleFilter={(r) => {
+                    setRoleFilter(r);
+                    setPage(1);
+                  }}
+                  statusFilter={statusFilter}
+                  setStatusFilter={(s) => {
+                    setStatusFilter(s);
+                    setPage(1);
+                  }}
+                  onReset={handleResetFilters}
+                />
+              )}
+
+              <UserManagementTable
+                usersList={usersList}
+                isLoadingUsers={isLoadingUsers}
+                currentPage={page}
+                totalPages={totalPages}
+                totalUsers={totalUsers}
+                pageSize={pageSize}
+                onPageChange={setPage}
+                onPageSizeChange={(newSize) => {
+                  setPageSize(newSize);
+                  setPage(1);
+                }}
+                onRoleChange={handleRoleChange}
+                onStatusChange={handleStatusChange}
+                onReferralChange={handleReferralChange}
+                onKycVerification={handleKycVerification}
+              />
+            </div>
+          )}
+
+          {/* Dedicated KYC Verification Tab */}
+          {activeTab === "verifications" && (
+            <KycVerificationQueue
+              onSuccessToast={(msg) => showToast("success", msg)}
+              onErrorToast={(msg) => showToast("error", msg)}
             />
           )}
 
           {/* Inspection Slots Batch Creation Form Component */}
-          {activeTab === 'slots' && (
+          {activeTab === "slots" && (
             <InspectionSlotsForm
               propertyId={propertyId}
               setPropertyId={setPropertyId}
@@ -203,7 +354,7 @@ export default function AdminDashboardPage() {
           )}
 
           {/* System Audit Logs List Component */}
-          {(activeTab === 'overview' || activeTab === 'audit') && (
+          {(activeTab === "overview" || activeTab === "audit") && (
             <AuditLogsView auditLogs={auditLogs} isLoadingLogs={isLoadingLogs} />
           )}
         </div>

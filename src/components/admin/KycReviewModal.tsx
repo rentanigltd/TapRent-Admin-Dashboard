@@ -1,0 +1,288 @@
+"use client";
+
+import React, { useState } from "react";
+import { X, CheckCircle2, XCircle, ZoomIn, ZoomOut, RotateCcw, ShieldCheck } from "lucide-react";
+import { AdminUser, VerifyUserPayload } from "@/types/admin";
+
+interface KycReviewModalProps {
+  user: AdminUser | null;
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirmVerification: (userId: string, payload: VerifyUserPayload) => Promise<void>;
+}
+
+export function KycReviewModal({
+  user,
+  isOpen,
+  onClose,
+  onConfirmVerification,
+}: KycReviewModalProps) {
+  const [action, setAction] = useState<"approve" | "reject">("approve");
+  const [rejectionPreset, setRejectionPreset] = useState("Unreadable or blurry document image");
+  const [customReason, setCustomReason] = useState("");
+  const [zoomLevel, setZoomLevel] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  if (!isOpen || !user) return null;
+
+  const rejectionPresets = [
+    "Unreadable or blurry document image",
+    "Expired identity document",
+    "Name does not match registration profile",
+    "Suspected altered or fraudulent document",
+    "Unsupported or invalid ID type",
+    "Custom reason",
+  ];
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+    setIsSubmitting(true);
+
+    try {
+      const finalRejectionReason =
+        rejectionPreset === "Custom reason"
+          ? customReason.trim()
+          : customReason.trim()
+          ? `${rejectionPreset}: ${customReason.trim()}`
+          : rejectionPreset;
+
+      if (action === "reject" && !finalRejectionReason) {
+        setErrorMsg("Please specify a reason for rejecting this verification application.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      await onConfirmVerification(user.id, {
+        action,
+        rejection_reason: action === "reject" ? finalRejectionReason : undefined,
+      });
+
+      onClose();
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      setErrorMsg(message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden border border-slate-200 flex flex-col max-h-[90vh]">
+        {/* Header */}
+        <div className="flex items-center justify-between p-5 border-b border-slate-100 bg-slate-50/70">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 leading-tight">
+                Review KYC Identity Application
+              </h3>
+              <p className="text-[11px] text-slate-500">
+                Applicant: <strong className="text-slate-800">{user.full_name}</strong> ({user.email} • {user.phone_number})
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Content Body: Two Columns */}
+        <div className="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+          {/* Left Column: Document Image Viewer */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-slate-700 uppercase tracking-wider text-[11px]">
+                Uploaded Identity Document
+              </span>
+              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setZoomLevel((z) => Math.max(1, z - 0.25))}
+                  className="p-1 text-slate-600 hover:text-slate-900 cursor-pointer"
+                  title="Zoom Out"
+                >
+                  <ZoomOut className="w-3.5 h-3.5" />
+                </button>
+                <span className="text-[10px] font-mono font-bold px-1">{Math.round(zoomLevel * 100)}%</span>
+                <button
+                  type="button"
+                  onClick={() => setZoomLevel((z) => Math.min(2.5, z + 0.25))}
+                  className="p-1 text-slate-600 hover:text-slate-900 cursor-pointer"
+                  title="Zoom In"
+                >
+                  <ZoomIn className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoomLevel(1)}
+                  className="p-1 text-slate-600 hover:text-slate-900 cursor-pointer"
+                  title="Reset Zoom"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="h-64 rounded-xl border border-slate-200 bg-slate-950/5 overflow-hidden flex items-center justify-center relative shadow-inner">
+              {user.kyc?.id_image_url ? (
+                <div className="overflow-auto w-full h-full flex items-center justify-center p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={user.kyc.id_image_url}
+                    alt="KYC ID Document"
+                    style={{ transform: `scale(${zoomLevel})`, transition: "transform 0.15s ease-out" }}
+                    className="max-h-full max-w-full object-contain rounded-md select-none"
+                  />
+                </div>
+              ) : (
+                <div className="text-center p-6 text-slate-400 font-medium">
+                  <p>No document image attached to this verification application.</p>
+                </div>
+              )}
+            </div>
+
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5 text-[11px]">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Document Type:</span>
+                <span className="font-bold text-slate-900 uppercase">{user.kyc?.id_type || "N/A"}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">ID Number:</span>
+                <span className="font-mono font-bold text-slate-900">{user.kyc?.id_number || "N/A"}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">State / LGA:</span>
+                <span className="font-medium text-slate-900">{user.kyc?.state || "N/A"} {user.kyc?.lga ? `(${user.kyc.lga})` : ""}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Decision & Reasons Form */}
+          <form onSubmit={handleSubmit} className="space-y-4 flex flex-col justify-between">
+            <div className="space-y-4">
+              {errorMsg && (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-xs font-medium">
+                  {errorMsg}
+                </div>
+              )}
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-2 uppercase tracking-wider text-[11px]">
+                  Verification Decision <span className="text-red-500">*</span>
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setAction("approve")}
+                    className={`flex items-center justify-center gap-2 p-3 rounded-xl border font-bold text-xs transition-all cursor-pointer ${
+                      action === "approve"
+                        ? "bg-emerald-50 border-emerald-500 text-emerald-800 ring-2 ring-emerald-500/20 shadow-xs"
+                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    Approve ID
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setAction("reject")}
+                    className={`flex items-center justify-center gap-2 p-3 rounded-xl border font-bold text-xs transition-all cursor-pointer ${
+                      action === "reject"
+                        ? "bg-red-50 border-red-500 text-red-800 ring-2 ring-red-500/20 shadow-xs"
+                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    <XCircle className="w-4 h-4 text-red-600" />
+                    Reject Application
+                  </button>
+                </div>
+              </div>
+
+              {action === "approve" && (
+                <div className="p-4 bg-emerald-50/60 border border-emerald-200 rounded-xl space-y-2 text-emerald-950">
+                  <p className="font-bold text-xs flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Confirm Approval
+                  </p>
+                  <p className="text-[11px] leading-relaxed text-emerald-800">
+                    Approving marks the user as <strong>Verified</strong> on the Renta platform. This unlocks listings, rental bookings, and escrow transactions.
+                  </p>
+                </div>
+              )}
+
+              {action === "reject" && (
+                <div className="space-y-3 p-4 bg-red-50/50 border border-red-200 rounded-xl">
+                  <div>
+                    <label className="block font-bold text-slate-800 mb-1 text-[11px]">
+                      Rejection Preset Reason <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={rejectionPreset}
+                      onChange={(e) => setRejectionPreset(e.target.value)}
+                      className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-medium focus:outline-none focus:border-red-500 cursor-pointer"
+                    >
+                      {rejectionPresets.map((preset) => (
+                        <option key={preset} value={preset}>
+                          {preset}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-800 mb-1 text-[11px]">
+                      Additional Reason Details / Feedback
+                    </label>
+                    <textarea
+                      rows={3}
+                      placeholder="Explain to the applicant what needs to be corrected..."
+                      value={customReason}
+                      onChange={(e) => setCustomReason(e.target.value)}
+                      className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs focus:outline-none focus:border-red-500"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Decision Submit Button */}
+            <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-200">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={isSubmitting}
+                className="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className={`px-5 py-2 rounded-lg font-bold text-white transition-all shadow-xs cursor-pointer disabled:opacity-50 ${
+                  action === "approve"
+                    ? "bg-[#0F3D26] hover:bg-[#0A2A1A]"
+                    : "bg-red-600 hover:bg-red-700"
+                }`}
+              >
+                {isSubmitting
+                  ? "Submitting..."
+                  : action === "approve"
+                  ? "Confirm KYC Approval"
+                  : "Submit Rejection"}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

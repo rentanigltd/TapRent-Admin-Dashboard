@@ -11,9 +11,9 @@ export interface ApiResponse<T> {
   };
 }
 
-export type AccountRole = 'tenant' | 'landlord' | 'agent' | 'service_provider' | 'admin';
-export type AccountStatus = 'active' | 'suspended' | 'banned' | 'pending';
-export type KycVerificationStatus = 'unverified' | 'pending' | 'verified' | 'rejected';
+export type AccountRole = "tenant" | "landlord" | "agent" | "service_provider" | "admin";
+export type AccountStatus = "active" | "suspended" | "banned" | "pending" | "deactivated" | "flagged";
+export type KycVerificationStatus = "unverified" | "pending" | "verified" | "rejected";
 
 export interface UserKycDetails {
   id?: string;
@@ -49,13 +49,23 @@ export interface AdminUser {
 export interface AdminUsersFilterParams {
   role?: AccountRole;
   status?: AccountStatus;
+  verification_status?: KycVerificationStatus;
   search?: string;
   page?: number;
   limit?: number;
 }
 
+export interface AdminUsersResponseData {
+  users: AdminUser[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}
+
 export interface UpdateRolePayload {
   role: AccountRole;
+  reason?: string;
 }
 
 export interface UpdateStatusPayload {
@@ -64,8 +74,14 @@ export interface UpdateStatusPayload {
 }
 
 export interface VerifyUserPayload {
-  status: 'approved' | 'rejected';
+  action: "approve" | "reject";
   rejection_reason?: string;
+  expires_at?: string;
+}
+
+export interface AssignReferralCodePayload {
+  referral_code: string;
+  reason?: string;
 }
 
 export interface AuditLogItem {
@@ -89,17 +105,285 @@ export interface AuditLogFilterParams {
   limit?: number;
 }
 
-export interface AdminStats {
-  total_users: number;
-  active_landlords: number;
-  active_tenants: number;
-  active_agents: number;
-  service_providers: number;
-  total_properties: number;
-  pending_kyc_count: number;
-  escrow_volume_naira: number;
+export interface AuditLogsResponseData {
+  logs: AuditLogItem[];
+  total?: number;
+  page?: number;
+  limit?: number;
 }
 
+export interface AdminStats {
+  total_users: number;
+  total_landlords?: number;
+  total_tenants?: number;
+  total_properties: number;
+  total_revenue?: number;
+  active_landlords?: number;
+  active_tenants?: number;
+  active_agents?: number;
+  service_providers?: number;
+  pending_kyc_count: number;
+  escrow_volume_naira: number;
+  users?: {
+    total: number;
+    tenants: number;
+    landlords: number;
+    agents: number;
+    service_providers: number;
+  };
+}
+
+// ----------------- Ledger Types -----------------
+export type LedgerEntryType = "credit" | "debit";
+
+export interface LedgerTransaction {
+  id: string;
+  transaction_reference: string;
+  user_id: string;
+  entry_type: LedgerEntryType | string;
+  transaction_category: string;
+  amount: number;
+  fee_amount: number;
+  net_amount: number;
+  currency: string;
+  payment_method?: string;
+  source_entity_type?: string;
+  source_entity_id?: string;
+  status: "pending" | "success" | "failed" | string;
+  narration?: string;
+  created_at: string;
+}
+
+export interface AdminLedgerFilterParams {
+  page?: number;
+  limit?: number;
+}
+
+export interface AdminLedgerResponseData {
+  transactions: LedgerTransaction[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}
+
+// ----------------- Service Provider Review (Job Plug) -----------------
+export interface PendingServiceProviderProfile {
+  id: string;
+  user_id: string;
+  business_name: string;
+  category: string;
+  sub_categories?: string[];
+  bio?: string;
+  years_of_experience?: number;
+  hourly_rate?: number;
+  certifications?: string[];
+  service_radius_km?: number;
+  approval_status: "pending_approval" | "pending" | "approved" | "rejected" | string;
+  has_claimed_trial?: boolean;
+  trial_days_remaining?: number;
+  is_subscribed?: boolean;
+  rating?: number;
+  completed_jobs_count?: number;
+  created_at: string;
+  updated_at: string;
+  user?: Partial<AdminUser>;
+}
+
+export interface PendingServiceProvidersResponseData {
+  profiles: PendingServiceProviderProfile[];
+  limit: number;
+  page: number;
+  total_count?: number;
+}
+
+export interface ReviewServiceProviderPayload {
+  action: "approve" | "reject";
+  reason?: string;
+  rejection_reason?: string;
+}
+
+// ----------------- Moderation Queue & Reports -----------------
+export type ReportStatus = "pending" | "in_review" | "resolved" | "dismissed";
+export type ReportPriority = "low" | "medium" | "high" | "critical";
+
+export interface ModerationReportFilterParams {
+  status?: string;
+  priority?: string;
+  category?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface ReportInvestigationNote {
+  id: string;
+  report_id: string;
+  admin_id: string;
+  admin_name?: string;
+  note: string;
+  created_at: string;
+}
+
+export interface ModerationReport {
+  id: string;
+  reporter_id: string;
+  reporter_snapshot?: {
+    id: string;
+    role?: string;
+    email?: string;
+    full_name?: string;
+    phone_number?: string;
+    verification_status?: string;
+  };
+  target_type: "property" | "user" | "review" | string;
+  target_id: string;
+  target_snapshot?: Record<string, unknown>;
+  has_verified_interaction?: boolean;
+  reason_category: string;
+  title?: string;
+  description: string;
+  attachments?: string[];
+  status: ReportStatus | string;
+  priority: ReportPriority | string;
+  assigned_to?: string;
+  resolution_notes?: string;
+  action_taken?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ModerationReportsResponseData {
+  reports: ModerationReport[];
+  page: number;
+  limit: number;
+  total_items: number;
+  total_pages: number;
+}
+
+export interface ModerationReportDetailResponseData {
+  report: ModerationReport;
+  notes?: ReportInvestigationNote[];
+}
+
+export interface AddReportNotePayload {
+  note: string;
+}
+
+export interface ResolveReportPayload {
+  status: "resolved" | "dismissed" | string;
+  action_taken: string;
+  resolution_notes?: string;
+}
+
+export interface AssignReportPayload {
+  admin_id: string;
+}
+
+// ----------------- Review Moderation -----------------
+export interface FlaggedReview {
+  id: string;
+  reviewer_id: string;
+  reviewer_name?: string;
+  target_type: string;
+  target_id: string;
+  interaction_type?: string;
+  interaction_id?: string;
+  is_verified_interaction?: boolean;
+  rating: number;
+  headline?: string;
+  review: string;
+  response_text?: string;
+  responded_at?: string;
+  is_flagged: boolean;
+  flag_reason?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FlaggedReviewsResponseData {
+  reviews: FlaggedReview[];
+  total_count?: number;
+  page?: number;
+  page_size?: number;
+  total_pages?: number;
+}
+
+// ----------------- Withdrawal Fee Setup -----------------
+export interface WithdrawalFeeSettings {
+  feature_code: string;
+  fee_percentage: number;
+  cap_amount: number;
+  min_withdrawal_amount: number;
+  is_active: boolean;
+  updated_at?: string;
+  updated_by?: string;
+}
+
+export interface UpdateWithdrawalFeePayload {
+  fee_percentage: number;
+  cap_amount: number;
+  min_withdrawal_amount: number;
+  is_active?: boolean;
+}
+
+// ----------------- Dynamic Billing & State Pricing Plans -----------------
+export interface PlatformService {
+  code: string;
+  name: string;
+  description?: string;
+  is_monetized: boolean;
+  freemium_rules?: Record<string, unknown>;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface ToggleServiceMonetizationPayload {
+  is_monetized: boolean;
+}
+
+export interface BillingPlan {
+  id: string;
+  service_code: string;
+  code: string;
+  name: string;
+  billing_type: "duration_pass" | "recurring" | "pay_per_use" | string;
+  duration_days: number;
+  units_credited: number;
+  features?: Record<string, unknown>;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface CreateBillingPlanPayload {
+  service_code: string;
+  code: string;
+  name: string;
+  billing_type: "duration_pass" | "recurring" | "pay_per_use" | string;
+  duration_days: number;
+  units_credited?: number;
+  features?: Record<string, unknown>;
+  is_active: boolean;
+}
+
+export interface StatePriceOverride {
+  id: string;
+  plan_id: string;
+  state: string;
+  price: number;
+  currency: string;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface SetStatePricePayload {
+  price: number;
+  currency?: string;
+  is_active?: boolean;
+}
+
+// ----------------- Inspection Slots (Properties) -----------------
 export interface CreateSingleSlotPayload {
   date: string; // YYYY-MM-DD
   start_time: string; // HH:MM

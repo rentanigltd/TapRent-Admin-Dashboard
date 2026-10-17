@@ -1,111 +1,563 @@
-import { adminFetch } from '@/lib/api-client';
+import { adminFetch } from "@/lib/api-client";
 import {
+  AddReportNotePayload,
+  AdminLedgerFilterParams,
+  AdminLedgerResponseData,
   AdminStats,
   AdminUser,
   AdminUsersFilterParams,
+  AdminUsersResponseData,
   ApiResponse,
+  AssignReferralCodePayload,
+  AssignReportPayload,
   AuditLogFilterParams,
   AuditLogItem,
+  BillingPlan,
   CreateBatchSlotsPayload,
+  CreateBillingPlanPayload,
   CreateSingleSlotPayload,
+  FlaggedReviewsResponseData,
+  LedgerTransaction,
+  ModerationReportDetailResponseData,
+  ModerationReportFilterParams,
+  ModerationReportsResponseData,
+  PendingServiceProviderProfile,
+  PendingServiceProvidersResponseData,
+  PlatformService,
+  ReportInvestigationNote,
+  ResolveReportPayload,
+  ReviewServiceProviderPayload,
+  SetStatePricePayload,
+  StatePriceOverride,
+  ToggleServiceMonetizationPayload,
   UpdateRolePayload,
   UpdateStatusPayload,
+  UpdateWithdrawalFeePayload,
   VerifyUserPayload,
-} from '@/types/admin';
+  WithdrawalFeeSettings,
+} from "@/types/admin";
+
+interface RawUserDetailResponse {
+  user?: AdminUser;
+  id?: string;
+}
+
+interface RawAuditLogsResponse {
+  logs?: AuditLogItem[];
+  total?: number;
+  page?: number;
+  limit?: number;
+}
+
+interface RawUsersResponse {
+  users?: AdminUser[];
+  total?: number;
+  page?: number;
+  limit?: number;
+  total_pages?: number;
+}
 
 export const adminService = {
+  // ==========================================
+  // 1. USER & IDENTITY MANAGEMENT
+  // ==========================================
+
   /**
-   * 1. GET /admin/users - Get All Users
+   * GET /admin/users - Get All Users with optional filters
    */
-  async getUsers(params: AdminUsersFilterParams = {}): Promise<ApiResponse<AdminUser[]>> {
+  async getUsers(
+    params: AdminUsersFilterParams = {}
+  ): Promise<ApiResponse<AdminUsersResponseData>> {
     const query = new URLSearchParams();
-    if (params.role) query.append('role', params.role);
-    if (params.status) query.append('status', params.status);
-    if (params.search) query.append('search', params.search);
-    if (params.page) query.append('page', String(params.page));
-    if (params.limit) query.append('limit', String(params.limit));
+    if (params.role) query.append("role", params.role);
+    if (params.status) query.append("status", params.status);
+    if (params.verification_status) query.append("verification_status", params.verification_status);
+    if (params.search) query.append("search", params.search);
+    if (params.page) query.append("page", String(params.page));
+    if (params.limit) query.append("limit", String(params.limit));
 
     const queryStr = query.toString();
-    return adminFetch<ApiResponse<AdminUser[]>>(`/admin/users${queryStr ? `?${queryStr}` : ''}`);
+    const res = await adminFetch<ApiResponse<RawUsersResponse | AdminUser[]>>(
+      `/admin/users${queryStr ? `?${queryStr}` : ""}`
+    );
+
+    const rawData = res.data;
+    if (Array.isArray(rawData)) {
+      return {
+        ...res,
+        data: {
+          users: rawData,
+          total: rawData.length,
+          page: params.page || 1,
+          limit: params.limit || rawData.length,
+          total_pages: 1,
+        },
+      };
+    }
+
+    return {
+      ...res,
+      data: {
+        users: Array.isArray(rawData?.users) ? rawData.users : [],
+        total: rawData?.total ?? 0,
+        page: rawData?.page ?? 1,
+        limit: rawData?.limit ?? 20,
+        total_pages: rawData?.total_pages ?? 1,
+      },
+    };
   },
 
   /**
-   * 2. GET /admin/users/:user_id - Get User With User ID
+   * GET /admin/users/:user_id - Get User by ID
    */
-  async getUserById(userId: string): Promise<ApiResponse<AdminUser>> {
-    return adminFetch<ApiResponse<AdminUser>>(`/admin/users/${userId}`);
+  async getUserById(
+    userId: string
+  ): Promise<ApiResponse<AdminUser>> {
+    const res = await adminFetch<ApiResponse<RawUserDetailResponse | AdminUser>>(
+      `/admin/users/${userId}`
+    );
+    const rawData = res.data as RawUserDetailResponse;
+    const resolvedUser: AdminUser =
+      rawData && rawData.user && !rawData.id
+        ? rawData.user
+        : (res.data as AdminUser);
+
+    return {
+      ...res,
+      data: resolvedUser,
+    };
   },
 
   /**
-   * 3. PATCH /admin/users/:id/role - Update User Role
+   * PATCH /admin/users/:id/role - Update User Role
    */
-  async updateUserRole(userId: string, rolePayload: UpdateRolePayload): Promise<ApiResponse<AdminUser>> {
+  async updateUserRole(
+    userId: string,
+    rolePayload: UpdateRolePayload
+  ): Promise<ApiResponse<AdminUser>> {
     return adminFetch<ApiResponse<AdminUser>>(`/admin/users/${userId}/role`, {
-      method: 'PATCH',
+      method: "PATCH",
       body: JSON.stringify(rolePayload),
     });
   },
 
   /**
-   * 4. PATCH /admin/users/:id/status - Update User Account Status
+   * PATCH /admin/users/:id/status - Update User Account Status
    */
-  async updateUserStatus(userId: string, statusPayload: UpdateStatusPayload): Promise<ApiResponse<AdminUser>> {
-    return adminFetch<ApiResponse<AdminUser>>(`/admin/users/${userId}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify(statusPayload),
-    });
+  async updateUserStatus(
+    userId: string,
+    statusPayload: UpdateStatusPayload
+  ): Promise<ApiResponse<AdminUser>> {
+    return adminFetch<ApiResponse<AdminUser>>(
+      `/admin/users/${userId}/status`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(statusPayload),
+      }
+    );
   },
 
   /**
-   * 5. POST /admin/users/:id/verify - Verify User Registration Application
+   * POST /admin/users/:id/verify - Verify User Registration / KYC Application
+   * Strictly enforces action: "approve" | "reject"
    */
-  async verifyUser(userId: string, verifyPayload: VerifyUserPayload): Promise<ApiResponse<AdminUser>> {
+  async verifyUser(
+    userId: string,
+    verifyPayload: VerifyUserPayload
+  ): Promise<ApiResponse<AdminUser>> {
+    const payloadBody: Record<string, string> = {
+      action: verifyPayload.action,
+    };
+    if (verifyPayload.rejection_reason) {
+      payloadBody.rejection_reason = verifyPayload.rejection_reason;
+    }
+    if (verifyPayload.expires_at) {
+      payloadBody.expires_at = verifyPayload.expires_at;
+    }
+
     return adminFetch<ApiResponse<AdminUser>>(`/admin/users/${userId}/verify`, {
-      method: 'POST',
-      body: JSON.stringify(verifyPayload),
+      method: "POST",
+      body: JSON.stringify(payloadBody),
     });
   },
 
   /**
-   * 6. GET /admin/audit-logs - Audit Logs
+   * PATCH /admin/users/:id/referral-code - Assign Customer Custom Referral Code
    */
-  async getAuditLogs(params: AuditLogFilterParams = {}): Promise<ApiResponse<AuditLogItem[]>> {
+  async assignReferralCode(
+    userId: string,
+    payload: AssignReferralCodePayload
+  ): Promise<ApiResponse<{ referral_code: string }>> {
+    return adminFetch<ApiResponse<{ referral_code: string }>>(
+      `/admin/users/${userId}/referral-code`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  // ==========================================
+  // 2. FINANCIAL & LEDGER AUDIT
+  // ==========================================
+
+  /**
+   * GET /admin/ledger - Get System-wide Ledger Transactions
+   */
+  async getLedger(
+    params: AdminLedgerFilterParams = {}
+  ): Promise<ApiResponse<AdminLedgerResponseData>> {
     const query = new URLSearchParams();
-    if (params.admin_id) query.append('admin_id', params.admin_id);
-    if (params.target_entity) query.append('target_entity', params.target_entity);
-    if (params.target_id) query.append('target_id', params.target_id);
-    if (params.action) query.append('action', params.action);
-    if (params.page) query.append('page', String(params.page));
-    if (params.limit) query.append('limit', String(params.limit));
+    if (params.page) query.append("page", String(params.page));
+    if (params.limit) query.append("limit", String(params.limit));
 
     const queryStr = query.toString();
-    return adminFetch<ApiResponse<AuditLogItem[]>>(`/admin/audit-logs${queryStr ? `?${queryStr}` : ''}`);
+    return adminFetch<ApiResponse<AdminLedgerResponseData>>(
+      `/admin/ledger${queryStr ? `?${queryStr}` : ""}`
+    );
   },
 
   /**
-   * 7. GET /admin/stats - Admin Dashboard Stats
+   * GET /admin/ledger/:id - Get Ledger Transaction History by ID
+   */
+  async getLedgerById(id: string): Promise<ApiResponse<LedgerTransaction>> {
+    return adminFetch<ApiResponse<LedgerTransaction>>(`/admin/ledger/${id}`);
+  },
+
+  // ==========================================
+  // 3. SYSTEM STATS & AUDIT LOGS
+  // ==========================================
+
+  /**
+   * GET /admin/stats - Admin Dashboard Statistics
    */
   async getStats(): Promise<ApiResponse<AdminStats>> {
-    return adminFetch<ApiResponse<AdminStats>>('/admin/stats');
+    return adminFetch<ApiResponse<AdminStats>>("/admin/stats");
   },
 
   /**
-   * 8. POST /properties/:property_id/inspection-slots - Create Single Slot
+   * GET /admin/audit-logs - System Audit Logs
    */
-  async createSingleSlot(propertyId: string, payload: CreateSingleSlotPayload): Promise<ApiResponse<void>> {
-    return adminFetch<ApiResponse<void>>(`/properties/${propertyId}/inspection-slots`, {
-      method: 'POST',
+  async getAuditLogs(
+    params: AuditLogFilterParams = {}
+  ): Promise<ApiResponse<AuditLogItem[]>> {
+    const query = new URLSearchParams();
+    if (params.admin_id) query.append("admin_id", params.admin_id);
+    if (params.target_entity)
+      query.append("target_entity", params.target_entity);
+    if (params.target_id) query.append("target_id", params.target_id);
+    if (params.action) query.append("action", params.action);
+    if (params.page) query.append("page", String(params.page));
+    if (params.limit) query.append("limit", String(params.limit));
+
+    const queryStr = query.toString();
+    const res = await adminFetch<ApiResponse<RawAuditLogsResponse | AuditLogItem[]>>(
+      `/admin/audit-logs${queryStr ? `?${queryStr}` : ""}`
+    );
+
+    const rawData = res.data;
+    if (Array.isArray(rawData)) {
+      return { ...res, data: rawData };
+    }
+    return { ...res, data: rawData?.logs ?? [] };
+  },
+
+  // ==========================================
+  // 4. SERVICE PROVIDER APPROVALS (JOB PLUG)
+  // ==========================================
+
+  /**
+   * GET /admin/service-providers/pending - List Pending Service Provider Profiles
+   */
+  async getPendingServiceProviders(
+    params: { page?: number; limit?: number } = {}
+  ): Promise<ApiResponse<PendingServiceProvidersResponseData>> {
+    const query = new URLSearchParams();
+    if (params.page) query.append("page", String(params.page));
+    if (params.limit) query.append("limit", String(params.limit));
+
+    const queryStr = query.toString();
+    return adminFetch<ApiResponse<PendingServiceProvidersResponseData>>(
+      `/admin/service-providers/pending${queryStr ? `?${queryStr}` : ""}`
+    );
+  },
+
+  /**
+   * POST /admin/service-providers/:id/review - Review Service Provider Profile (Approve / Reject)
+   */
+  async reviewServiceProvider(
+    id: string,
+    payload: ReviewServiceProviderPayload
+  ): Promise<ApiResponse<PendingServiceProviderProfile>> {
+    return adminFetch<ApiResponse<PendingServiceProviderProfile>>(
+      `/admin/service-providers/${id}/review`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  // ==========================================
+  // 5. REPORTING & MODERATION QUEUE
+  // ==========================================
+
+  /**
+   * GET /admin/reports - Moderation Queue (List Reports)
+   */
+  async getReports(
+    params: ModerationReportFilterParams = {}
+  ): Promise<ApiResponse<ModerationReportsResponseData>> {
+    const query = new URLSearchParams();
+    if (params.status) query.append("status", params.status);
+    if (params.priority) query.append("priority", params.priority);
+    if (params.category) query.append("category", params.category);
+    if (params.page) query.append("page", String(params.page));
+    if (params.limit) query.append("limit", String(params.limit));
+
+    const queryStr = query.toString();
+    return adminFetch<ApiResponse<ModerationReportsResponseData>>(
+      `/admin/reports${queryStr ? `?${queryStr}` : ""}`
+    );
+  },
+
+  /**
+   * GET /admin/reports/:id - Get Report 360 Detail
+   */
+  async getReportById(
+    reportId: string
+  ): Promise<ApiResponse<ModerationReportDetailResponseData>> {
+    return adminFetch<ApiResponse<ModerationReportDetailResponseData>>(
+      `/admin/reports/${reportId}`
+    );
+  },
+
+  /**
+   * POST /admin/reports/:id/notes - Add Investigation Note
+   */
+  async addReportNote(
+    reportId: string,
+    payload: AddReportNotePayload
+  ): Promise<ApiResponse<ReportInvestigationNote>> {
+    return adminFetch<ApiResponse<ReportInvestigationNote>>(
+      `/admin/reports/${reportId}/notes`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  /**
+   * POST /admin/reports/:id/resolve - Resolve Report
+   */
+  async resolveReport(
+    reportId: string,
+    payload: ResolveReportPayload
+  ): Promise<ApiResponse<void>> {
+    return adminFetch<ApiResponse<void>>(
+      `/admin/reports/${reportId}/resolve`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  /**
+   * POST /admin/reports/:id/assign - Assign Report to Admin
+   */
+  async assignReport(
+    reportId: string,
+    payload: AssignReportPayload
+  ): Promise<ApiResponse<void>> {
+    return adminFetch<ApiResponse<void>>(`/admin/reports/${reportId}/assign`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  // ==========================================
+  // 6. REVIEW MODERATION
+  // ==========================================
+
+  /**
+   * GET /admin/reviews/flagged - Get Flagged Reviews
+   */
+  async getFlaggedReviews(
+    params: { page?: number; limit?: number } = {}
+  ): Promise<ApiResponse<FlaggedReviewsResponseData>> {
+    const query = new URLSearchParams();
+    if (params.page) query.append("page", String(params.page));
+    if (params.limit) query.append("limit", String(params.limit));
+
+    const queryStr = query.toString();
+    return adminFetch<ApiResponse<FlaggedReviewsResponseData>>(
+      `/admin/reviews/flagged${queryStr ? `?${queryStr}` : ""}`
+    );
+  },
+
+  /**
+   * DELETE /admin/reviews/:id - Delete a Flagged Review
+   */
+  async deleteReview(reviewId: string): Promise<ApiResponse<void>> {
+    return adminFetch<ApiResponse<void>>(`/admin/reviews/${reviewId}`, {
+      method: "DELETE",
+    });
+  },
+
+  // ==========================================
+  // 7. WITHDRAWAL FEE SETUP
+  // ==========================================
+
+  /**
+   * GET /admin/billing/fee-settings - Get Current Withdrawal Fee
+   */
+  async getWithdrawalFeeSettings(): Promise<ApiResponse<WithdrawalFeeSettings>> {
+    return adminFetch<ApiResponse<WithdrawalFeeSettings>>(
+      "/admin/billing/fee-settings"
+    );
+  },
+
+  /**
+   * PUT /admin/billing/fee-settings - Update Withdrawal Fee
+   */
+  async updateWithdrawalFeeSettings(
+    payload: UpdateWithdrawalFeePayload
+  ): Promise<ApiResponse<WithdrawalFeeSettings>> {
+    return adminFetch<ApiResponse<WithdrawalFeeSettings>>(
+      "/admin/billing/fee-settings",
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  // ==========================================
+  // 8. DYNAMIC BILLING & STATE PRICING PLANS
+  // ==========================================
+
+  /**
+   * GET /admin/billing/services - List Platform Services
+   */
+  async getBillingServices(): Promise<ApiResponse<PlatformService[]>> {
+    return adminFetch<ApiResponse<PlatformService[]>>(
+      "/admin/billing/services"
+    );
+  },
+
+  /**
+   * PATCH /admin/billing/services/:service/monetization - Toggle Service Monetization
+   */
+  async toggleServiceMonetization(
+    serviceCode: string,
+    payload: ToggleServiceMonetizationPayload
+  ): Promise<ApiResponse<{ is_monetized: boolean; service_code: string }>> {
+    return adminFetch<ApiResponse<{ is_monetized: boolean; service_code: string }>>(
+      `/admin/billing/services/${serviceCode}/monetization`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  /**
+   * GET /admin/billing/plans - List All Billing Plans
+   */
+  async getBillingPlans(): Promise<ApiResponse<BillingPlan[]>> {
+    return adminFetch<ApiResponse<BillingPlan[]>>("/admin/billing/plans");
+  },
+
+  /**
+   * POST /admin/billing/plans - Create a Billing Plan
+   */
+  async createBillingPlan(
+    payload: CreateBillingPlanPayload
+  ): Promise<ApiResponse<BillingPlan>> {
+    return adminFetch<ApiResponse<BillingPlan>>("/admin/billing/plans", {
+      method: "POST",
       body: JSON.stringify(payload),
     });
   },
 
   /**
-   * 9. POST /properties/:property_id/inspection-slots/batch - Create Booking Slot Batch
+   * GET /admin/billing/plans/:plan_id/prices - List State Billing Plans with Prices
    */
-  async createBatchSlots(propertyId: string, payload: CreateBatchSlotsPayload): Promise<ApiResponse<void>> {
-    return adminFetch<ApiResponse<void>>(`/properties/${propertyId}/inspection-slots/batch`, {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
+  async getStatePrices(
+    planId: string
+  ): Promise<ApiResponse<StatePriceOverride[]>> {
+    return adminFetch<ApiResponse<StatePriceOverride[]>>(
+      `/admin/billing/plans/${planId}/prices`
+    );
+  },
+
+  /**
+   * PUT /admin/billing/plans/:plan_id/prices/:state - Set State Price Override
+   */
+  async setStatePrice(
+    planId: string,
+    state: string,
+    payload: SetStatePricePayload
+  ): Promise<ApiResponse<StatePriceOverride>> {
+    return adminFetch<ApiResponse<StatePriceOverride>>(
+      `/admin/billing/plans/${planId}/prices/${state}`,
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  /**
+   * DELETE /admin/billing/plans/:plan_id/prices/:state - Delete State Price Override
+   */
+  async deleteStatePrice(
+    planId: string,
+    state: string
+  ): Promise<ApiResponse<void>> {
+    return adminFetch<ApiResponse<void>>(
+      `/admin/billing/plans/${planId}/prices/${state}`,
+      {
+        method: "DELETE",
+      }
+    );
+  },
+
+  // ==========================================
+  // 9. INSPECTION SLOTS (PROPERTIES)
+  // ==========================================
+
+  /**
+   * POST /properties/:property_id/inspection-slots - Create Single Slot
+   */
+  async createSingleSlot(
+    propertyId: string,
+    payload: CreateSingleSlotPayload
+  ): Promise<ApiResponse<void>> {
+    return adminFetch<ApiResponse<void>>(
+      `/properties/${propertyId}/inspection-slots`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  /**
+   * POST /properties/:property_id/inspection-slots/batch - Create Booking Slot Batch
+   */
+  async createBatchSlots(
+    propertyId: string,
+    payload: CreateBatchSlotsPayload
+  ): Promise<ApiResponse<void>> {
+    return adminFetch<ApiResponse<void>>(
+      `/properties/${propertyId}/inspection-slots/batch`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
   },
 };

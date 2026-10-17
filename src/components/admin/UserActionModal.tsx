@@ -1,0 +1,230 @@
+"use client";
+
+import React, { useState } from "react";
+import { X, ShieldAlert, AlertTriangle, KeyRound, Check } from "lucide-react";
+import { AccountRole, AccountStatus, AdminUser } from "@/types/admin";
+
+export type UserActionType = "role" | "status" | "referral";
+
+interface UserActionModalProps {
+  user: AdminUser | null;
+  actionType: UserActionType | null;
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirmRole: (userId: string, newRole: AccountRole, reason?: string) => Promise<void>;
+  onConfirmStatus: (userId: string, newStatus: AccountStatus, reason?: string) => Promise<void>;
+  onConfirmReferral: (userId: string, referralCode: string, reason?: string) => Promise<void>;
+}
+
+export function UserActionModal({
+  user,
+  actionType,
+  isOpen,
+  onClose,
+  onConfirmRole,
+  onConfirmStatus,
+  onConfirmReferral,
+}: UserActionModalProps) {
+  const [selectedRole, setSelectedRole] = useState<AccountRole>(user?.role || "tenant");
+  const [selectedStatus, setSelectedStatus] = useState<AccountStatus>(user?.status || "active");
+  const [referralCode, setReferralCode] = useState(user?.referral_code || "");
+  const [reason, setReason] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  if (!isOpen || !user || !actionType) return null;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+    setIsSubmitting(true);
+
+    try {
+      if (actionType === "role") {
+        await onConfirmRole(user.id, selectedRole, reason.trim() || undefined);
+      } else if (actionType === "status") {
+        if (!reason.trim()) {
+          setErrorMsg("Please provide a reason for updating the account status.");
+          setIsSubmitting(false);
+          return;
+        }
+        await onConfirmStatus(user.id, selectedStatus, reason.trim());
+      } else if (actionType === "referral") {
+        if (!referralCode.trim()) {
+          setErrorMsg("Referral code cannot be empty.");
+          setIsSubmitting(false);
+          return;
+        }
+        await onConfirmReferral(user.id, referralCode.trim().toUpperCase(), reason.trim() || undefined);
+      }
+      onClose();
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      setErrorMsg(message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-slate-200">
+        {/* Header */}
+        <div className="flex items-center justify-between p-5 border-b border-slate-100">
+          <div className="flex items-center gap-2.5">
+            {actionType === "role" && <KeyRound className="w-5 h-5 text-purple-600" />}
+            {actionType === "status" && <AlertTriangle className="w-5 h-5 text-amber-600" />}
+            {actionType === "referral" && <Check className="w-5 h-5 text-emerald-600" />}
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 leading-tight">
+                {actionType === "role" && "Update Account Role"}
+                {actionType === "status" && "Update Account Status"}
+                {actionType === "referral" && "Assign Custom Referral Code"}
+              </h3>
+              <p className="text-[11px] text-slate-500">{user.full_name} ({user.email})</p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="text-slate-400 hover:text-slate-600 p-1 rounded-lg transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Form Body */}
+        <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs">
+          {errorMsg && (
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-xs font-medium">
+              {errorMsg}
+            </div>
+          )}
+
+          {/* ACTION: Role Selection */}
+          {actionType === "role" && (
+            <div className="space-y-3">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Select Role</label>
+                <select
+                  value={selectedRole}
+                  onChange={(e) => setSelectedRole(e.target.value as AccountRole)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:outline-none focus:border-emerald-600 cursor-pointer"
+                >
+                  <option value="tenant">Tenant</option>
+                  <option value="landlord">Landlord</option>
+                  <option value="agent">Agent</option>
+                  <option value="service_provider">Service Provider</option>
+                  <option value="admin">Admin (Privileged)</option>
+                </select>
+              </div>
+
+              {selectedRole === "admin" && (
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-2.5 text-amber-900">
+                  <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <p className="text-[11px] leading-relaxed">
+                    <strong className="font-bold">Privilege Escalation Warning:</strong> Granting Admin access allows full system management, dispute resolutions, and platform billing overrides.
+                  </p>
+                </div>
+              )}
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Reason for Role Change (Optional)</label>
+                <textarea
+                  rows={2}
+                  placeholder="e.g. Promoted to regional property agent"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs focus:outline-none focus:border-emerald-600"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* ACTION: Status Selection */}
+          {actionType === "status" && (
+            <div className="space-y-3">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Select Status</label>
+                <select
+                  value={selectedStatus}
+                  onChange={(e) => setSelectedStatus(e.target.value as AccountStatus)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:outline-none focus:border-emerald-600 cursor-pointer"
+                >
+                  <option value="active">Active</option>
+                  <option value="suspended">Suspended</option>
+                  <option value="deactivated">Deactivated</option>
+                  <option value="flagged">Flagged</option>
+                  <option value="banned">Banned</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Reason for Status Update <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  placeholder="e.g. Suspicious listing activity reported by tenants"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs focus:outline-none focus:border-emerald-600"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* ACTION: Referral Code */}
+          {actionType === "referral" && (
+            <div className="space-y-3">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Custom Referral Code <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. INFLUENCER-VIP-2026"
+                  value={referralCode}
+                  onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-mono font-bold tracking-wider focus:outline-none focus:border-emerald-600 uppercase"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Contract / Partnership Reason (Optional)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Brand ambassador contract agreement"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs focus:outline-none focus:border-emerald-600"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Footer Buttons */}
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isSubmitting}
+              className="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="px-4 py-2 rounded-lg bg-[#0F3D26] hover:bg-[#0A2A1A] text-white font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+            >
+              {isSubmitting ? "Saving Changes..." : "Confirm Update"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
