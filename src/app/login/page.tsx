@@ -25,8 +25,9 @@ export default function AdminLoginPage() {
     setIsSubmitting(true);
     try {
       await login({ email, password });
-    } catch (err: any) {
-      setError(err.message || 'Authentication failed. Please check credentials.');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Authentication failed. Please check credentials.';
+      setError(message);
       setIsSubmitting(false);
     }
   };
