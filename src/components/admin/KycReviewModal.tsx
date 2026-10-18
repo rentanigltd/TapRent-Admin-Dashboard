@@ -23,6 +23,7 @@ export function KycReviewModal({
   const [zoomLevel, setZoomLevel] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [imageError, setImageError] = useState(false);
 
   if (!isOpen || !user) return null;
 
@@ -133,15 +134,21 @@ export function KycReviewModal({
             </div>
 
             <div className="h-64 rounded-xl border border-slate-200 bg-slate-950/5 overflow-hidden flex items-center justify-center relative shadow-inner">
-              {user.kyc?.id_image_url ? (
+              {user.kyc?.id_image_url && !imageError ? (
                 <div className="overflow-auto w-full h-full flex items-center justify-center p-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={user.kyc.id_image_url}
                     alt="KYC ID Document"
+                    onError={() => setImageError(true)}
                     style={{ transform: `scale(${zoomLevel})`, transition: "transform 0.15s ease-out" }}
                     className="max-h-full max-w-full object-contain rounded-md select-none"
                   />
+                </div>
+              ) : imageError ? (
+                <div className="text-center p-6 text-amber-700 bg-amber-50/50 m-4 rounded-xl border border-amber-200 font-medium space-y-1">
+                  <p className="font-bold text-xs">Document Image Failed to Load</p>
+                  <p className="text-[11px] text-amber-600">The remote document URL may be broken, expired, or require authenticated storage access.</p>
                 </div>
               ) : (
                 <div className="text-center p-6 text-slate-400 font-medium">

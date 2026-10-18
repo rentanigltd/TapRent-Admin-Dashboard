@@ -165,20 +165,36 @@ export function KycVerificationQueue({
                     </td>
 
                     <td className="p-4">
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                        <Clock className="w-3 h-3 text-amber-500" />
-                        Pending Review
-                      </span>
+                      {user.kyc?.id_image_url || user.kyc?.id_number ? (
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                          <Clock className="w-3 h-3 text-amber-500" />
+                          Ready for Review
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">
+                          Awaiting Submission
+                        </span>
+                      )}
                     </td>
 
                     <td className="p-4 text-right">
-                      <button
-                        onClick={() => setActiveReviewUser(user)}
-                        className="px-3 py-1.5 bg-[#0F3D26] hover:bg-[#0A2A1A] text-white rounded-lg font-bold text-xs shadow-2xs transition-all cursor-pointer flex items-center gap-1.5 ml-auto"
-                      >
-                        <ShieldCheck className="w-3.5 h-3.5" />
-                        Review Document
-                      </button>
+                      {user.kyc?.id_image_url || user.kyc?.id_number ? (
+                        <button
+                          onClick={() => setActiveReviewUser(user)}
+                          className="px-3 py-1.5 bg-[#0F3D26] hover:bg-[#0A2A1A] text-white rounded-lg font-bold text-xs shadow-2xs transition-all cursor-pointer flex items-center gap-1.5 ml-auto"
+                        >
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                          Review Document
+                        </button>
+                      ) : (
+                        <button
+                          disabled
+                          className="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-medium text-xs border border-slate-200 cursor-not-allowed ml-auto"
+                          title="Applicant has not submitted identity documents yet"
+                        >
+                          No Submission
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))
