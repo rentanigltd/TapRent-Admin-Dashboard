@@ -128,14 +128,14 @@ export function UserManagementTable({
                           className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-bold flex items-center justify-center shrink-0 cursor-pointer hover:bg-emerald-100 hover:text-emerald-800 transition-colors"
                           title="Click to view full 360 profile"
                         >
-                          {user.full_name.charAt(0).toUpperCase()}
+                          {(user.full_name || user.email || "U").charAt(0).toUpperCase()}
                         </div>
                         <div>
                           <p
                             onClick={() => handleOpenDrawer(user)}
                             className="font-semibold text-slate-900 hover:text-emerald-700 cursor-pointer transition-colors"
                           >
-                            {user.full_name}
+                            {user.full_name || "Unnamed User"}
                           </p>
                           <p className="text-[11px] text-slate-500">{user.email}</p>
                           <p className="text-[10px] text-slate-400 font-mono">{user.phone_number}</p>
@@ -147,10 +147,10 @@ export function UserManagementTable({
                     <td className="p-4">
                       <button
                         onClick={() => handleOpenAction(user, "role")}
-                        className={`px-2.5 py-1 rounded-md font-bold text-[11px] border capitalize cursor-pointer transition-opacity hover:opacity-80 ${roleBadgeStyles[user.role]}`}
+                        className={`px-2.5 py-1 rounded-md font-bold text-[11px] border capitalize cursor-pointer transition-opacity hover:opacity-80 ${roleBadgeStyles[user.role] || "bg-slate-50 text-slate-700 border-slate-200"}`}
                         title="Click to change role"
                       >
-                        {user.role.replace("_", " ")}
+                        {(user.role || "renter").replace("_", " ")}
                       </button>
                     </td>
 
@@ -182,10 +182,10 @@ export function UserManagementTable({
                     <td className="p-4">
                       <button
                         onClick={() => handleOpenAction(user, "status")}
-                        className={`px-2.5 py-1 rounded border font-semibold text-[11px] uppercase transition-colors cursor-pointer ${statusBadgeStyles[user.status]}`}
+                        className={`px-2.5 py-1 rounded border font-semibold text-[11px] uppercase transition-colors cursor-pointer ${statusBadgeStyles[user.status] || "bg-slate-50 text-slate-700 border-slate-200"}`}
                         title="Click to change account status"
                       >
-                        {user.status}
+                        {user.status || "active"}
                       </button>
                     </td>
 

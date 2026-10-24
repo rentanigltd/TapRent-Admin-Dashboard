@@ -91,7 +91,7 @@ export interface AuditLogItem {
   target_entity: string;
   target_id: string;
   action: string;
-  details?: string;
+  details?: string | Record<string, unknown> | null;
   ip_address?: string;
   timestamp: string;
 }

@@ -27,6 +27,7 @@ export function Sidebar({ activeTab, setActiveTab, pendingKycCount }: SidebarPro
   const displayEmail = user?.email || 'admin@renta.ng';
   const initials = displayName
     .split(' ')
+    .filter(Boolean)
     .map((n) => n[0])
     .join('')
     .substring(0, 2)
