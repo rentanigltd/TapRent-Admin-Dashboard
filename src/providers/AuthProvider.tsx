@@ -1,124 +1,93 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { authService } from '@/services/authService';
-import { AdminUser } from '@/types/admin';
-import { LoginPayload, SignupPayload } from '@/types/auth';
+import { bindAdminAccess } from '@/lib/api-client';
+import { ACCESS_TOKEN_KEY, AdminSession, INITIAL_SESSION } from '@/lib/admin-session';
+import type { SessionState } from '@/lib/admin-session';
+import type { AdminIdentity } from '@/lib/auth-contract';
+import type { LoginPayload, SignupPayload } from '@/types/auth';
+import { AdminSessionBoundary } from '@/components/admin/AdminSessionBoundary';
 
 interface AuthContextType {
-  user: AdminUser | null;
-  token: string | null;
+  user: AdminIdentity | null;
+  session: SessionState;
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (payload: LoginPayload) => Promise<void>;
   register: (payload: SignupPayload) => Promise<void>;
   logout: () => void;
+  retrySession: () => Promise<void>;
 }
-
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<AdminUser | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
   const router = useRouter();
   const pathname = usePathname();
+  const [controller] = useState(() => new AdminSession({
+    storage: () => window.localStorage,
+    login: authService.login,
+    profile: authService.getProfile,
+    clearCache: () => {
+      // cancelQueries synchronously cancels observers; clear removes queries AND mutations.
+      void queryClient.cancelQueries();
+      queryClient.clear();
+    },
+  }));
+  const session = useSyncExternalStore(controller.subscribe, controller.getSnapshot, () => INITIAL_SESSION);
 
   useEffect(() => {
-    const storedToken = localStorage.getItem('admin_access_token');
-    const storedUser = localStorage.getItem('admin_user');
-
-    if (storedToken) {
-      setToken(storedToken);
-      if (storedUser) {
-        try {
-          setUser(JSON.parse(storedUser));
-        } catch {
-          // Ignore invalid JSON
-        }
-      }
-    }
-    setIsLoading(false);
-  }, []);
+    const unbind = bindAdminAccess(controller.access);
+    void controller.restore();
+    const storageChanged = (event: StorageEvent) => {
+      if (event.storageArea === window.localStorage && (event.key === ACCESS_TOKEN_KEY || event.key === null)) void controller.restore();
+    };
+    const revalidate = () => {
+      if (document.visibilityState === 'visible' && controller.getSnapshot().status !== 'checking') void controller.restore();
+    };
+    window.addEventListener('storage', storageChanged);
+    window.addEventListener('focus', revalidate);
+    document.addEventListener('visibilitychange', revalidate);
+    return () => {
+      window.removeEventListener('storage', storageChanged);
+      window.removeEventListener('focus', revalidate);
+      document.removeEventListener('visibilitychange', revalidate);
+      unbind();
+      controller.stop();
+    };
+  }, [controller]);
 
   const login = async (payload: LoginPayload) => {
-    setIsLoading(true);
-    try {
-      const res = await authService.login(payload);
-      if (res.success && res.data) {
-        const { access_token, user: adminUser } = res.data;
-        setToken(access_token);
-        setUser(adminUser);
-        localStorage.setItem('admin_access_token', access_token);
-        localStorage.setItem('admin_user', JSON.stringify(adminUser));
-        router.push('/');
-      } else {
-        throw new Error(res.message || 'Login failed');
-      }
-    } finally {
-      setIsLoading(false);
+    if (await controller.login(payload) && controller.getSnapshot().status === 'authenticated') router.replace('/');
+    else throw new Error(controller.getSnapshot().message || 'Sign-in was cancelled.');
+  };
+  const retrySession = async () => {
+    if (await controller.retry() && controller.getSnapshot().status === 'authenticated') {
+      if (pathname === '/login') router.replace('/');
     }
   };
-
-  const register = async (payload: SignupPayload) => {
-    setIsLoading(true);
-    try {
-      const res = await authService.register(payload);
-      if (res.success && res.data) {
-        const { access_token, user: adminUser } = res.data;
-        setToken(access_token);
-        setUser(adminUser);
-        localStorage.setItem('admin_access_token', access_token);
-        localStorage.setItem('admin_user', JSON.stringify(adminUser));
-        router.push('/');
-      } else {
-        throw new Error(res.message || 'Registration failed');
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const logout = () => {
-    setToken(null);
-    setUser(null);
-    localStorage.removeItem('admin_access_token');
-    localStorage.removeItem('admin_user');
-    router.push('/login');
-  };
-
-  // Route Guard Protection
-  useEffect(() => {
-    if (!isLoading) {
-      const publicRoutes = ['/login', '/signup'];
-      if (!token && !publicRoutes.includes(pathname)) {
-        router.push('/login');
-      }
-    }
-  }, [isLoading, token, pathname, router]);
+  const logout = () => { controller.logout(); router.replace('/login'); };
+  // The former registration shortcut must not establish a session outside validation.
+  // Administrator provisioning has no documented public contract; no replacement is invented.
+  const register = async () => { throw new Error('Public administrator registration is unavailable. Contact your administrator for access.'); };
+  const publicRoute = pathname === '/login' || pathname === '/signup';
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        token,
-        isAuthenticated: Boolean(token),
-        isLoading,
-        login,
-        register,
-        logout,
-      }}
-    >
-      {children}
+    <AuthContext.Provider value={{ user: session.user, session, isAuthenticated: session.status === 'authenticated', isLoading: session.status === 'checking', login, register, logout, retrySession }}>
+      {publicRoute ? children : (
+        <AdminSessionBoundary state={session} onRetry={() => { void retrySession(); }} onSignIn={logout}>
+          <React.Fragment key={session.key}>{children}</React.Fragment>
+        </AdminSessionBoundary>
+      )}
     </AuthContext.Provider>
   );
 }
 
 export function useAuth() {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context) throw new Error('useAuth must be used within an AuthProvider');
   return context;
 }

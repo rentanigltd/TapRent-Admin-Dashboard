@@ -11,7 +11,7 @@ export default function AdminLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { login, isLoading } = useAuth();
+  const { login, isLoading, session, retrySession } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,13 +24,11 @@ export default function AdminLoginPage() {
 
     setIsSubmitting(true);
     try {
-      const res = await login({ email, password });
-      console.log(res);
-
-    } catch (err: any) {
-      console.log("Login error", err);
+      await login({ email, password });
+    } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Authentication failed. Please check credentials.';
       setError(message);
+    } finally {
       setIsSubmitting(false);
     }
   };
@@ -53,9 +51,10 @@ export default function AdminLoginPage() {
         </div>
 
         {/* Error Alert */}
-        {error && (
-          <div className="mb-6 p-3 bg-red-50 border border-red-200 rounded-lg text-xs font-semibold text-red-700">
-            {error}
+        {(error || session.message) && (
+          <div role={isLoading ? 'status' : 'alert'} className="mb-6 p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700">
+            {isLoading ? session.message : error || session.message}
+            {session.canRetry && <button type="button" onClick={() => { setError(null); void retrySession(); }} className="block mt-3 text-emerald-800 underline">Retry session check</button>}
           </div>
         )}
 

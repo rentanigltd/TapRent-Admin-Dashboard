@@ -27,6 +27,7 @@ export interface VerifyOtpPayload {
 
 export interface AuthResponseData {
   access_token: string;
+  expires_at: number;
   refresh_token?: string;
   user: AdminUser;
 }

@@ -1,3 +1,5 @@
+import { useAuth } from '@/providers/AuthProvider';
+import { adminQueryOptions } from '@/lib/admin-query';
 import { adminService } from "@/services/adminService";
 import {
   AccountRole,
@@ -68,7 +70,7 @@ export const ADMIN_QUERY_KEYS = {
 
 /** Hook to fetch users with filters */
 export function useAdminUsers(params: AdminUsersFilterParams = {}) {
-  return useQuery({
+  return useProtectedQuery({
     queryKey: ADMIN_QUERY_KEYS.users(params),
     queryFn: () => adminService.getUsers(params),
   });
@@ -76,7 +78,7 @@ export function useAdminUsers(params: AdminUsersFilterParams = {}) {
 
 /** Hook to fetch single user details */
 export function useAdminUser(userId: string) {
-  return useQuery({
+  return useProtectedQuery({
     queryKey: ADMIN_QUERY_KEYS.user(userId),
     queryFn: () => adminService.getUserById(userId),
     enabled: Boolean(userId),
@@ -168,7 +170,7 @@ export function useAssignReferralCode() {
 
 /** Hook to fetch system-wide ledger history */
 export function useAdminLedger(params: AdminLedgerFilterParams = {}) {
-  return useQuery({
+  return useProtectedQuery({
     queryKey: ADMIN_QUERY_KEYS.ledger(params),
     queryFn: () => adminService.getLedger(params),
   });
@@ -176,7 +178,7 @@ export function useAdminLedger(params: AdminLedgerFilterParams = {}) {
 
 /** Hook to fetch single ledger transaction by ID */
 export function useAdminLedgerItem(id: string) {
-  return useQuery({
+  return useProtectedQuery({
     queryKey: ADMIN_QUERY_KEYS.ledgerItem(id),
     queryFn: () => adminService.getLedgerById(id),
     enabled: Boolean(id),
@@ -189,7 +191,7 @@ export function useAdminLedgerItem(id: string) {
 
 /** Hook to fetch overall admin dashboard statistics */
 export function useAdminStats() {
-  return useQuery({
+  return useProtectedQuery({
     queryKey: ADMIN_QUERY_KEYS.stats,
     queryFn: () => adminService.getStats(),
   });
@@ -197,7 +199,7 @@ export function useAdminStats() {
 
 /** Hook to fetch audit logs */
 export function useAuditLogs(params: AuditLogFilterParams = {}) {
-  return useQuery({
+  return useProtectedQuery({
     queryKey: ADMIN_QUERY_KEYS.auditLogs(params),
     queryFn: () => adminService.getAuditLogs(params),
   });
@@ -211,7 +213,7 @@ export function useAuditLogs(params: AuditLogFilterParams = {}) {
 export function usePendingServiceProviders(
   params: { page?: number; limit?: number } = {}
 ) {
-  return useQuery({
+  return useProtectedQuery({
     queryKey: ADMIN_QUERY_KEYS.pendingServiceProviders(params),
     queryFn: () => adminService.getPendingServiceProviders(params),
   });
@@ -244,7 +246,7 @@ export function useReviewServiceProvider() {
 
 /** Hook to list moderation reports */
 export function useAdminReports(params: ModerationReportFilterParams = {}) {
-  return useQuery({
+  return useProtectedQuery({
     queryKey: ADMIN_QUERY_KEYS.reports(params),
     queryFn: () => adminService.getReports(params),
   });
@@ -252,7 +254,7 @@ export function useAdminReports(params: ModerationReportFilterParams = {}) {
 
 /** Hook to fetch 360 detail of a moderation report */
 export function useAdminReportDetails(reportId: string) {
-  return useQuery({
+  return useProtectedQuery({
     queryKey: ADMIN_QUERY_KEYS.report(reportId),
     queryFn: () => adminService.getReportById(reportId),
     enabled: Boolean(reportId),
@@ -327,7 +329,7 @@ export function useAssignReport() {
 export function useFlaggedReviews(
   params: { page?: number; limit?: number } = {}
 ) {
-  return useQuery({
+  return useProtectedQuery({
     queryKey: ADMIN_QUERY_KEYS.flaggedReviews(params),
     queryFn: () => adminService.getFlaggedReviews(params),
   });
@@ -350,7 +352,7 @@ export function useDeleteReview() {
 
 /** Hook to fetch withdrawal fee settings */
 export function useWithdrawalFeeSettings() {
-  return useQuery({
+  return useProtectedQuery({
     queryKey: ADMIN_QUERY_KEYS.withdrawalFee,
     queryFn: () => adminService.getWithdrawalFeeSettings(),
   });
@@ -376,7 +378,7 @@ export function useUpdateWithdrawalFeeSettings() {
 
 /** Hook to fetch platform services */
 export function useBillingServices() {
-  return useQuery({
+  return useProtectedQuery({
     queryKey: ADMIN_QUERY_KEYS.billingServices,
     queryFn: () => adminService.getBillingServices(),
   });
@@ -403,7 +405,7 @@ export function useToggleServiceMonetization() {
 
 /** Hook to list all dynamic billing plans */
 export function useBillingPlans() {
-  return useQuery({
+  return useProtectedQuery({
     queryKey: ADMIN_QUERY_KEYS.billingPlans,
     queryFn: () => adminService.getBillingPlans(),
   });
@@ -425,7 +427,7 @@ export function useCreateBillingPlan() {
 
 /** Hook to fetch state price overrides for a plan */
 export function usePlanStatePrices(planId: string) {
-  return useQuery({
+  return useProtectedQuery({
     queryKey: ADMIN_QUERY_KEYS.planPrices(planId),
     queryFn: () => adminService.getStatePrices(planId),
     enabled: Boolean(planId),
@@ -509,4 +511,9 @@ export function useCreateBatchSlots() {
       queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.slots(propertyId) });
     },
   });
+}
+
+function useProtectedQuery<T>(options: { queryKey: readonly unknown[]; queryFn: () => Promise<T>; enabled?: boolean }) {
+  const { session } = useAuth();
+  return useQuery(adminQueryOptions(options, session.key));
 }

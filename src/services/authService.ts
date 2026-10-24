@@ -1,4 +1,4 @@
-import { adminFetch } from '@/lib/api-client';
+import { adminFetch, apiFetch } from '@/lib/api-client';
 import { ApiResponse } from '@/types/admin';
 import { AuthResponseData, LoginPayload, SendOtpPayload, SignupPayload, VerifyOtpPayload } from '@/types/auth';
 
@@ -6,10 +6,11 @@ export const authService = {
   /**
    * Admin Login (POST /auth/login)
    */
-  async login(payload: LoginPayload): Promise<ApiResponse<AuthResponseData>> {
-    return adminFetch<ApiResponse<AuthResponseData>>('/auth/login', {
+  async login(payload: LoginPayload, signal?: AbortSignal): Promise<ApiResponse<AuthResponseData>> {
+    return apiFetch<ApiResponse<AuthResponseData>>('/auth/login', {
       method: 'POST',
       body: JSON.stringify(payload),
+      signal,
     });
   },
 
@@ -51,9 +52,9 @@ export const authService = {
   },
 
   /**
-   * Get Current Admin Profile (GET /auth/me)
+   * Validate a candidate token through the documented profile endpoint.
    */
-  async getMe(): Promise<ApiResponse<AuthResponseData['user']>> {
-    return adminFetch<ApiResponse<AuthResponseData['user']>>('/auth/me');
+  async getProfile(token: string, signal?: AbortSignal): Promise<unknown> {
+    return apiFetch<unknown>('/user/profile', { signal }, token);
   },
 };

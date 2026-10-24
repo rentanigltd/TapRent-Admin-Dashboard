@@ -26,6 +26,11 @@ import { AuditLogsView } from "@/components/admin/AuditLogsView";
 import { Toast, ToastMessage } from "@/components/admin/Toast";
 
 export default function AdminDashboardPage() {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <AdminDashboardContent /> : null;
+}
+
+function AdminDashboardContent() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
 
