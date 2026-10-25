@@ -6,7 +6,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { flushSync } from 'react-dom';
 import { authService } from '@/services/authService';
 import { bindAdminAccess } from '@/lib/api-client';
-import { ACCESS_TOKEN_KEY, AdminSession, INITIAL_SESSION } from '@/lib/admin-session';
+import { AdminSession, INITIAL_SESSION } from '@/lib/admin-session';
+import { SESSION_STORAGE_KEYS, supportsSessionLock, withSessionLock } from '@/lib/session-credentials';
 import type { SessionState } from '@/lib/admin-session';
 import type { AdminIdentity } from '@/lib/auth-contract';
 import type { LoginPayload, SignupPayload } from '@/types/auth';
@@ -32,6 +33,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     storage: () => window.localStorage,
     login: authService.login,
     profile: authService.getProfile,
+    refresh: authService.refresh,
+    logout: authService.logout,
+    withLock: withSessionLock,
+    canRefresh: supportsSessionLock,
     clearCache: () => {
       // cancelQueries synchronously cancels observers; clear removes queries AND mutations.
       void queryClient.cancelQueries();
@@ -44,7 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const unbind = bindAdminAccess(controller.access);
     void controller.restore();
     const storageChanged = (event: StorageEvent) => {
-      if (event.storageArea === window.localStorage && (event.key === ACCESS_TOKEN_KEY || event.key === null)) void controller.restore();
+      if (event.storageArea === window.localStorage && (event.key === null || SESSION_STORAGE_KEYS.includes(event.key))) void controller.restore();
     };
     const revalidate = () => {
       if (document.visibilityState === 'visible' && controller.getSnapshot().status !== 'checking') void controller.restore();
@@ -79,7 +84,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (pathname === '/login') router.replace('/');
     }
   };
-  const logout = () => { controller.logout(); router.replace('/login'); };
+  const logout = () => { void controller.logout(); router.replace('/login'); };
   // The former registration shortcut must not establish a session outside validation.
   // Administrator provisioning has no documented public contract; no replacement is invented.
   const register = async () => { throw new Error('Public administrator registration is unavailable. Contact your administrator for access.'); };

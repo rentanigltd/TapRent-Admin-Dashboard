@@ -4,6 +4,10 @@ const BACKEND_URL = process.env.BACKEND_API_URL || 'https://api.renta.com.ng/api
 
 async function proxyAuthRequest(req: NextRequest, path: string[]) {
   const pathStr = path ? path.join('/') : '';
+  const lifecycle = pathStr === 'refresh' || pathStr === 'logout';
+  if (lifecycle && (req.method !== 'POST' || req.nextUrl.search)) {
+    return NextResponse.json({ success: false, error: 'Use POST with a JSON request body.' }, { status: 400, headers: { 'Cache-Control': 'no-store' } });
+  }
   const searchStr = req.nextUrl.search;
   const targetUrl = `${BACKEND_URL}/auth/${pathStr}${searchStr}`;
 
@@ -21,14 +25,23 @@ async function proxyAuthRequest(req: NextRequest, path: string[]) {
       method: req.method,
       headers,
       body: bodyText,
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.any([req.signal, AbortSignal.timeout(15_000)]),
     });
 
-    const data = await res.json().catch(() => ({}));
-    return NextResponse.json(data, { status: res.status });
-  } catch (err: any) {
+    let data = await res.json().catch(() => ({}));
+    if (lifecycle && (!res.ok || data?.success === false)) data = { success: false, error: 'The session request could not be completed.' };
+    const responseHeaders = new Headers({ 'Cache-Control': 'private, no-store' });
+    const retryAfter = res.headers.get('retry-after');
+    if (retryAfter) responseHeaders.set('Retry-After', retryAfter);
+    // Non-JSON / empty lifecycle success is not a confirmed logout or usable refresh.
+    if (lifecycle && res.status === 204) return new NextResponse(null, { status: 204, headers: responseHeaders });
+    return NextResponse.json(data, { status: res.status, headers: responseHeaders });
+  } catch {
     return NextResponse.json(
-      { success: false, error: err.message || 'Auth Gateway Proxy Error' },
-      { status: 502 }
+      { success: false, error: 'Authentication service is temporarily unavailable.' },
+      { status: 502, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 }

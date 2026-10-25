@@ -88,3 +88,62 @@ test('profile proxy preserves authorization and rate-limit statuses and returns 
   assert.equal(response.status, 502);
   assert.equal((await response.text()).includes('private transport details'), false);
 });
+
+test('refresh and logout send only the documented JSON body and explicit captured bearer', async () => {
+  const calls = [];
+  global.fetch = async (url, options) => { calls.push({ url, options }); return Response.json({ success: true }); };
+  const signal = new AbortController().signal;
+  await authService.refresh('fixture-refresh', 'fixture-access', signal);
+  await authService.logout('fixture-refresh', 'fixture-access', signal);
+  assert.deepEqual(calls.map(call => new URL(call.url).pathname), ['/api/v1/auth/refresh', '/api/v1/auth/logout']);
+  for (const { url, options } of calls) {
+    assert.equal(new URL(url).search, '');
+    assert.equal(options.method, 'POST');
+    assert.deepEqual(JSON.parse(options.body), { refresh_token: 'fixture-refresh' });
+    assert.equal(options.headers.get('Authorization'), 'Bearer fixture-access');
+    assert.equal(options.signal, signal);
+    assert.equal(options.cache, 'no-store');
+  }
+  assert.equal(calls[1].options.keepalive, true);
+});
+
+test('refresh and logout error diagnostics cannot reflect credentials', async () => {
+  global.fetch = async () => Response.json({ success: false, error: 'fixture-secret-that-must-not-appear' }, { status: 401 });
+  for (const endpoint of ['/auth/refresh', '/auth/logout']) {
+    await assert.rejects(apiFetch(endpoint), error => error.status === 401 && !error.message.includes('fixture-secret'));
+  }
+});
+
+test('lifecycle proxy preserves status, disables caching/redirects and redacts upstream error details', async () => {
+  const { POST } = require('../src/app/api/v1/auth/[...path]/route.ts');
+  global.fetch = async (url, options) => {
+    assert.match(url, /\/auth\/refresh$/);
+    assert.equal(options.redirect, 'error');
+    assert.equal(options.cache, 'no-store');
+    assert.deepEqual(JSON.parse(options.body), { refresh_token: 'fixture-refresh' });
+    return Response.json({ success: false, error: 'fixture-secret-that-must-not-appear' }, { status: 401 });
+  };
+  const request = new NextRequest('http://localhost/api/v1/auth/refresh', { method: 'POST', body: JSON.stringify({ refresh_token: 'fixture-refresh' }), headers: { Authorization: 'Bearer fixture-access' } });
+  const response = await POST(request, { params: Promise.resolve({ path: ['refresh'] }) });
+  assert.equal(response.status, 401);
+  assert.match(response.headers.get('cache-control'), /no-store/);
+  assert.equal((await response.text()).includes('fixture-secret'), false);
+});
+
+test('lifecycle proxy refuses URL credentials and does not manufacture empty logout success', async () => {
+  const { POST } = require('../src/app/api/v1/auth/[...path]/route.ts');
+  const refused = await POST(new NextRequest('http://localhost/api/v1/auth/logout?refresh_token=fixture', { method: 'POST' }), { params: Promise.resolve({ path: ['logout'] }) });
+  assert.equal(refused.status, 400);
+  global.fetch = async () => new Response(null, { status: 204 });
+  const empty = await POST(new NextRequest('http://localhost/api/v1/auth/logout', { method: 'POST', body: '{}' }), { params: Promise.resolve({ path: ['logout'] }) });
+  assert.equal(empty.status, 204);
+  assert.equal(await empty.text(), '');
+});
+
+test('a protected authorization failure cannot expose reflected credentials while starting renewal', async () => {
+  const unbind = bindAdminAccess(() => ({ key: 'fixture', token: 'fixture-access', signal: new AbortController().signal, isCurrent: () => true, reject() {} }));
+  try {
+    global.fetch = async () => Response.json({ error: 'fixture-secret-that-must-not-appear' }, { status: 401 });
+    await assert.rejects(adminFetch('/admin/stats'), error => error.status === 401 && !error.message.includes('fixture-secret'));
+  } finally { unbind(); }
+});

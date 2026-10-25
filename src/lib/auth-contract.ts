@@ -31,7 +31,19 @@ export function parseAdminLogin(response: unknown) {
   const user = record(result.user);
   if (user.role !== "admin") throw new IdentityError();
   if (typeof result.expires_at !== "number" || result.expires_at <= 0 || !Number.isSafeInteger(result.expires_at * 1000)) throw new IdentityError();
-  return { token: text(result.access_token), userId: text(user.id), expiresAt: result.expires_at * 1000 };
+  const refreshToken = result.refresh_token === undefined ? undefined : text(result.refresh_token);
+  return { token: text(result.access_token), refreshToken, userId: text(user.id), expiresAt: result.expires_at * 1000 };
+}
+
+export function parseAdminRefresh(response: unknown, expectedUserId?: string) {
+  const tokens = parseAdminLogin(response);
+  if (!tokens.refreshToken || (expectedUserId && tokens.userId !== expectedUserId)) throw new IdentityError();
+  return tokens;
+}
+
+export function confirmsLogout(response: unknown): boolean {
+  return !!response && typeof response === 'object' && !Array.isArray(response)
+    && (response as Record<string, unknown>).success === true;
 }
 
 export function parseAdminProfile(response: unknown, expectedUserId?: string): AdminIdentity {

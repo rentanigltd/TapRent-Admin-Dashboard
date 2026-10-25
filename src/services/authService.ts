@@ -3,6 +3,17 @@ import { ApiResponse } from '@/types/admin';
 import { AuthResponseData, LoginPayload, SendOtpPayload, SignupPayload, VerifyOtpPayload } from '@/types/auth';
 
 export const authService = {
+  async refresh(refreshToken: string, accessToken: string, signal: AbortSignal): Promise<unknown> {
+    return apiFetch('/auth/refresh', {
+      method: 'POST', body: JSON.stringify({ refresh_token: refreshToken }), signal,
+    }, accessToken);
+  },
+
+  async logout(refreshToken: string, accessToken: string, signal: AbortSignal): Promise<unknown> {
+    return apiFetch('/auth/logout', {
+      method: 'POST', body: JSON.stringify({ refresh_token: refreshToken }), signal, keepalive: true,
+    }, accessToken);
+  },
   /**
    * Admin Login (POST /auth/login)
    */

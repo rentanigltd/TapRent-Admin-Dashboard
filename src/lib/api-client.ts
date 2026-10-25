@@ -42,7 +42,8 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}, t
   }
   const envelope = data && typeof data === "object" ? data as Record<string, unknown> : {};
   if (!res.ok || envelope.success === false) {
-    const message = typeof envelope.error === "string" ? envelope.error : typeof envelope.message === "string" ? envelope.message : "The request could not be completed.";
+    const lifecycle = endpoint === '/auth/refresh' || endpoint === '/auth/logout';
+    const message = lifecycle ? 'The session request could not be completed.' : typeof envelope.error === "string" ? envelope.error : typeof envelope.message === "string" ? envelope.message : "The request could not be completed.";
     throw new ApiError(message, res.status);
   }
   return data as T;
@@ -58,7 +59,10 @@ export async function adminFetch<T>(endpoint: string, options: RequestInit = {})
   } catch (error) {
     // A late failure from account A must not invalidate account B.
     if (signal.aborted || !access.isCurrent()) throw new DOMException("The session changed.", "AbortError");
-    if (error instanceof ApiError && (error.status === 401 || error.status === 403)) access.reject(error.status);
+    if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+      access.reject(error.status);
+      throw new ApiError(error.status === 401 ? 'Your administrator session must be validated again.' : 'Administrator access was denied.', error.status);
+    }
     throw error;
   }
 }
