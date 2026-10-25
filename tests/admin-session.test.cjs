@@ -163,6 +163,21 @@ test('logout during bootstrap cannot be undone by a late successful profile resp
   assert.equal(values.has(ACCESS_TOKEN_KEY), false);
 });
 
+test('suspending a document clears protected state and requires a new profile check on restoration', async () => {
+  let calls = 0;
+  const { session, client, values } = setup({ stored: 'token-A', profile: async () => { calls++; return profile(); } });
+  await session.restore();
+  client.setQueryData(['admin', 'private'], 'private A');
+  session.stop();
+  assert.equal(session.getSnapshot().status, 'checking');
+  assert.equal(session.getSnapshot().user, null);
+  assert.equal(client.getQueryCache().getAll().length, 0);
+  assert.equal(values.get(ACCESS_TOKEN_KEY), 'token-A');
+  await session.restore();
+  assert.equal(calls, 2);
+  assert.equal(session.getSnapshot().status, 'authenticated');
+});
+
 test('account switching isolates keys and ignores old validation and old authorization failures', async () => {
   const oldProfile = deferred();
   let first = true;

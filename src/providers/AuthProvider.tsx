@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
+import { flushSync } from 'react-dom';
 import { authService } from '@/services/authService';
 import { bindAdminAccess } from '@/lib/api-client';
 import { ACCESS_TOKEN_KEY, AdminSession, INITIAL_SESSION } from '@/lib/admin-session';
@@ -48,12 +49,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const revalidate = () => {
       if (document.visibilityState === 'visible' && controller.getSnapshot().status !== 'checking') void controller.restore();
     };
+    // Remove protected DOM before a cross-document navigation can freeze it in BFCache.
+    const hidePage = () => flushSync(() => controller.stop());
+    const showPage = (event: PageTransitionEvent) => {
+      if (event.persisted) void controller.restore();
+    };
     window.addEventListener('storage', storageChanged);
     window.addEventListener('focus', revalidate);
+    window.addEventListener('pagehide', hidePage);
+    window.addEventListener('pageshow', showPage);
     document.addEventListener('visibilitychange', revalidate);
     return () => {
       window.removeEventListener('storage', storageChanged);
       window.removeEventListener('focus', revalidate);
+      window.removeEventListener('pagehide', hidePage);
+      window.removeEventListener('pageshow', showPage);
       document.removeEventListener('visibilitychange', revalidate);
       unbind();
       controller.stop();
