@@ -27,6 +27,8 @@ import {
   PendingServiceProviderProfile,
   PendingServiceProvidersResponseData,
   PlatformService,
+  PushBatchNotificationPayload,
+  PushBatchNotificationResult,
   ReportInvestigationNote,
   ResolveReportPayload,
   ReviewServiceProviderPayload,
@@ -611,6 +613,25 @@ export const adminService = {
   ): Promise<ApiResponse<void>> {
     return adminFetch<ApiResponse<void>>(
       `/properties/${propertyId}/inspection-slots/batch`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  // ==========================================
+  // 10. ADMIN BATCH PUSH NOTIFICATIONS
+  // ==========================================
+
+  /**
+   * POST /admin/notifications/push-batch - Broadcast Push & In-App Notification
+   */
+  async sendPushBatch(
+    payload: PushBatchNotificationPayload
+  ): Promise<ApiResponse<PushBatchNotificationResult>> {
+    return adminFetch<ApiResponse<PushBatchNotificationResult>>(
+      "/admin/notifications/push-batch",
       {
         method: "POST",
         body: JSON.stringify(payload),

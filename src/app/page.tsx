@@ -1,38 +1,43 @@
 "use client";
 
-import React, { useState } from "react";
-import Link from "next/link";
-import { ArrowUpRight, ShieldAlert } from "lucide-react";
-import { useAuth } from "@/providers/AuthProvider";
+import { AuditLogsView } from "@/components/admin/AuditLogsView";
+import { BillingManagementView } from "@/components/admin/BillingManagementView";
+import { ChangePasswordView } from "@/components/admin/ChangePasswordView";
+import { FeeSettingsView } from "@/components/admin/FeeSettingsView";
+import { Header } from "@/components/admin/Header";
+import { InspectionSlotsForm } from "@/components/admin/InspectionSlotsForm";
+import { KycVerificationQueue } from "@/components/admin/KycVerificationQueue";
+import { ModerationHubView } from "@/components/admin/ModerationHubView";
+import { OnboardStaffView } from "@/components/admin/OnboardStaffView";
+import { PushBroadcastView } from "@/components/admin/PushBroadcastView";
+import { ServiceProviderApprovalsView } from "@/components/admin/ServiceProviderApprovalsView";
+import { DashboardTab, Sidebar } from "@/components/admin/Sidebar";
+import { StatsGrid } from "@/components/admin/StatsGrid";
+import { SystemLedgerView } from "@/components/admin/SystemLedgerView";
+import { Toast, ToastMessage } from "@/components/admin/Toast";
+import { UserFiltersBar } from "@/components/admin/UserFiltersBar";
+import { UserManagementTable } from "@/components/admin/UserManagementTable";
+import { AccountantProfileView } from "@/components/finance/AccountantProfileView";
+import { FinanceOverviewView } from "@/components/finance/FinanceOverviewView";
+import { FinanceTransactionsView } from "@/components/finance/FinanceTransactionsView";
+import { FinanceWalletsView } from "@/components/finance/FinanceWalletsView";
+import { LegalProfileView } from "@/components/legal/LegalProfileView";
+import { LegalReviewQueueView } from "@/components/legal/LegalReviewQueueView";
 import {
   useAdminStats,
   useAdminUsers,
+  useAssignReferralCode,
   useAuditLogs,
+  useCreateBatchSlots,
   useUpdateUserRole,
   useUpdateUserStatus,
   useVerifyUserKyc,
-  useAssignReferralCode,
-  useCreateBatchSlots,
 } from "@/hooks/useAdminApi";
+import { useAuth } from "@/providers/AuthProvider";
 import { AccountRole, AccountStatus, VerifyUserPayload } from "@/types/admin";
-import { Sidebar, DashboardTab } from "@/components/admin/Sidebar";
-import { Header } from "@/components/admin/Header";
-import { StatsGrid } from "@/components/admin/StatsGrid";
-import { UserManagementTable } from "@/components/admin/UserManagementTable";
-import { UserFiltersBar } from "@/components/admin/UserFiltersBar";
-import { KycVerificationQueue } from "@/components/admin/KycVerificationQueue";
-import { InspectionSlotsForm } from "@/components/admin/InspectionSlotsForm";
-import { AuditLogsView } from "@/components/admin/AuditLogsView";
-import { OnboardStaffView } from "@/components/admin/OnboardStaffView";
-import { ChangePasswordView } from "@/components/admin/ChangePasswordView";
-import { FeeSettingsView } from "@/components/admin/FeeSettingsView";
-import { BillingManagementView } from "@/components/admin/BillingManagementView";
-import { ServiceProviderApprovalsView } from "@/components/admin/ServiceProviderApprovalsView";
-import { FinanceOverviewView } from "@/components/finance/FinanceOverviewView";
-import { FinanceWalletsView } from "@/components/finance/FinanceWalletsView";
-import { FinanceTransactionsView } from "@/components/finance/FinanceTransactionsView";
-import { AccountantProfileView } from "@/components/finance/AccountantProfileView";
-import { Toast, ToastMessage } from "@/components/admin/Toast";
+import { ArrowUpRight, ShieldAlert } from "lucide-react";
+import Link from "next/link";
+import React, { useState } from "react";
 
 export default function AdminDashboardPage() {
   const { isAuthenticated } = useAuth();
@@ -50,6 +55,7 @@ function AdminDashboardContent() {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
   const canAccessFinance = user?.role === "accountant" || user?.role === "admin";
+  const canAccessLegal = user?.role === "legal_practitioner" || user?.role === "admin";
   const [activeTab, setActiveTab] = useState<DashboardTab>(() =>
     getDefaultTabForRole(user?.role, user?.must_change_password)
   );
@@ -249,26 +255,26 @@ function AdminDashboardContent() {
           {(!user?.is_phone_verified ||
             statsData?.error?.includes("verification") ||
             usersData?.error?.includes("verification")) && (
-            <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-center justify-between text-xs text-amber-900 font-medium shadow-xs">
-              <div className="flex items-center gap-2.5">
-                <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0" />
-                <div>
-                  <p className="font-bold text-slate-900">
-                    Account Verification Required
-                  </p>
-                  <p className="text-amber-800 mt-0.5">
-                    Your admin account requires phone/email OTP verification to view live metrics.
-                  </p>
+              <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-center justify-between text-xs text-amber-900 font-medium shadow-xs">
+                <div className="flex items-center gap-2.5">
+                  <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0" />
+                  <div>
+                    <p className="font-bold text-slate-900">
+                      Account Verification Required
+                    </p>
+                    <p className="text-amber-800 mt-0.5">
+                      Your admin account requires phone/email OTP verification to view live metrics.
+                    </p>
+                  </div>
                 </div>
+                <Link
+                  href="/verify-otp"
+                  className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg transition-colors cursor-pointer shrink-0"
+                >
+                  Verify Account Now
+                </Link>
               </div>
-              <Link
-                href="/verify-otp"
-                className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg transition-colors cursor-pointer shrink-0"
-              >
-                Verify Account Now
-              </Link>
-            </div>
-          )}
+            )}
 
           {/* Top Banner */}
           <div className="flex items-center justify-between">
@@ -281,13 +287,17 @@ function AdminDashboardContent() {
                 {activeTab === "artisans" && "Service Provider Approvals"}
                 {activeTab === "fees" && "Platform Fee Configuration"}
                 {activeTab === "billing" && "Dynamic Billing, Plans & Pricing"}
+                {activeTab === "moderation" && "Trust, Safety & Moderation"}
+                {activeTab === "ledger" && "System Financial Ledger"}
+                {activeTab === "push" && "Batch Push Notifications"}
                 {activeTab === "slots" && "Property Inspection Schedules"}
                 {activeTab === "audit" && "System Audit Trails"}
                 {activeTab === "finance" && "Finance & Accounting Overview"}
                 {activeTab === "finance-wallets" && "User Wallets & Freeze Controls"}
                 {activeTab === "finance-transactions" && "Financial Transactions & Reconciliation"}
                 {activeTab === "finance-profile" && "Accountant Profile"}
-                {activeTab === "legal" && "Legal Practitioner Review Suite"}
+                {activeTab === "legal" && "Legal Practitioner Review Queue"}
+                {activeTab === "legal-profile" && "Legal Practitioner Credentials"}
                 {activeTab === "security" && "Account Security"}
               </h2>
               <p className="text-xs text-slate-500 mt-1">
@@ -305,6 +315,12 @@ function AdminDashboardContent() {
                   "Configure withdrawal platform fees and inspection commission percentages, minimums, and caps."}
                 {activeTab === "billing" &&
                   "Manage platform service monetization kill-switches, freemium rules, billing plans, and state pricing."}
+                {activeTab === "moderation" &&
+                  "Investigate user/property moderation reports, add notes, resolve cases, and moderate flagged reviews."}
+                {activeTab === "ledger" &&
+                  "Inspect system-wide credit and debit ledger history across all TAPRENT accounts."}
+                {activeTab === "push" &&
+                  "Broadcast targeted push and in-app notifications by role, user IDs, or platform-wide."}
                 {activeTab === "slots" &&
                   "Generate and configure bulk booking slots for physical property inspections."}
                 {activeTab === "audit" &&
@@ -318,7 +334,9 @@ function AdminDashboardContent() {
                 {activeTab === "finance-profile" &&
                   "Manage your accountant credentials, staff ID, certification, and office details."}
                 {activeTab === "legal" &&
-                  "Role-scoped workspace for TAPRENT Legal document vetting and stamping."}
+                  "Vet submitted legal notices and agreements, inspect audit history, and apply official stamps."}
+                {activeTab === "legal-profile" &&
+                  "Maintain your NBA bar number, law firm details, signature, and official stamp seal."}
                 {activeTab === "security" &&
                   "Manage your TAPRENT staff password and keep your session credentials secure."}
               </p>
@@ -424,6 +442,25 @@ function AdminDashboardContent() {
             />
           )}
 
+          {/* Moderation Reports & Flagged Reviews Tab */}
+          {isAdmin && activeTab === "moderation" && (
+            <ModerationHubView
+              onSuccessToast={(msg) => showToast("success", msg)}
+              onErrorToast={(msg) => showToast("error", msg)}
+            />
+          )}
+
+          {/* System Ledger Tab */}
+          {isAdmin && activeTab === "ledger" && <SystemLedgerView />}
+
+          {/* Admin Batch Push Notifications Tab */}
+          {isAdmin && activeTab === "push" && (
+            <PushBroadcastView
+              onSuccessToast={(msg) => showToast("success", msg)}
+              onErrorToast={(msg) => showToast("error", msg)}
+            />
+          )}
+
           {/* Inspection Slots Batch Creation Form Component */}
           {isAdmin && activeTab === "slots" && (
             <InspectionSlotsForm
@@ -471,18 +508,19 @@ function AdminDashboardContent() {
             />
           )}
 
-          {/* Legal Practitioner Role-Scoped Workspace (Phase 4 will mount full /legal/* views) */}
-          {user?.role === "legal_practitioner" && activeTab === "legal" && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-xs space-y-2">
-              <h3 className="text-base font-bold text-slate-900">
-                Welcome, {user.full_name}
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed max-w-2xl">
-                Your Legal Practitioner session is verified and isolated from Super Admin endpoints.
-                The full Legal Review Suite (Profile, Open Review Queue, Document 360 Review,
-                Approve &amp; Stamp, and Disapprove) is queued for Phase 4.
-              </p>
-            </div>
+          {/* Legal Practitioner Review Suite (Legal Practitioner & Admin) */}
+          {canAccessLegal && activeTab === "legal" && (
+            <LegalReviewQueueView
+              onSuccessToast={(msg) => showToast("success", msg)}
+              onErrorToast={(msg) => showToast("error", msg)}
+            />
+          )}
+
+          {user?.role === "legal_practitioner" && activeTab === "legal-profile" && (
+            <LegalProfileView
+              onSuccessToast={(msg) => showToast("success", msg)}
+              onErrorToast={(msg) => showToast("error", msg)}
+            />
           )}
 
           {/* Account Security / Change Password (All Portal Staff Roles) */}

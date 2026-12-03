@@ -450,3 +450,23 @@ export interface CreateBatchSlotsPayload {
   slot_duration_minutes: number;
   break_duration_minutes: number;
 }
+
+// ----------------- Admin Batch Push Notifications -----------------
+export interface PushBatchNotificationPayload {
+  title: string;
+  message: string;
+  target_type: "all" | "roles" | "users";
+  target_roles?: string[];
+  target_user_ids?: string[];
+  data?: Record<string, unknown>;
+  sound?: string;
+  priority?: "default" | "normal" | "high";
+  save_in_app?: boolean;
+}
+
+export interface PushBatchNotificationResult {
+  sent_count?: number;
+  failed_count?: number;
+  target_count?: number;
+  [key: string]: unknown;
+}

@@ -17,6 +17,9 @@ import {
   CreditCard,
   ArrowLeftRight,
   UserCircle2,
+  Flag,
+  BookOpen,
+  Bell,
   LogOut,
 } from 'lucide-react';
 
@@ -30,6 +33,9 @@ export type DashboardTab =
   | 'artisans'
   | 'fees'
   | 'billing'
+  | 'moderation'
+  | 'ledger'
+  | 'push'
   | 'audit'
   | 'slots'
   | 'finance'
@@ -37,6 +43,7 @@ export type DashboardTab =
   | 'finance-transactions'
   | 'finance-profile'
   | 'legal'
+  | 'legal-profile'
   | 'security';
 
 interface SidebarProps {
@@ -134,6 +141,24 @@ export function Sidebar({ activeTab, setActiveTab, pendingKycCount }: SidebarPro
                 Billing &amp; Plans
               </button>
 
+              <button
+                onClick={() => setActiveTab('moderation')}
+                className={navBtnClass('moderation')}
+              >
+                <Flag className="w-4 h-4 text-emerald-300" />
+                Moderation &amp; Reviews
+              </button>
+
+              <button onClick={() => setActiveTab('ledger')} className={navBtnClass('ledger')}>
+                <BookOpen className="w-4 h-4 text-emerald-300" />
+                System Ledger
+              </button>
+
+              <button onClick={() => setActiveTab('push')} className={navBtnClass('push')}>
+                <Bell className="w-4 h-4 text-emerald-300" />
+                Push Broadcasts
+              </button>
+
               <button onClick={() => setActiveTab('slots')} className={navBtnClass('slots')}>
                 <Calendar className="w-4 h-4 text-emerald-300" />
                 Inspection Slots
@@ -165,6 +190,10 @@ export function Sidebar({ activeTab, setActiveTab, pendingKycCount }: SidebarPro
                 >
                   <ArrowLeftRight className="w-4 h-4 text-emerald-300" />
                   Transactions &amp; CSV
+                </button>
+                <button onClick={() => setActiveTab('legal')} className={navBtnClass('legal')}>
+                  <Scale className="w-4 h-4 text-emerald-300" />
+                  Legal Review Queue
                 </button>
               </div>
             </>
@@ -201,10 +230,19 @@ export function Sidebar({ activeTab, setActiveTab, pendingKycCount }: SidebarPro
           )}
 
           {role === 'legal_practitioner' && (
-            <button onClick={() => setActiveTab('legal')} className={navBtnClass('legal')}>
-              <Scale className="w-4 h-4 text-emerald-300" />
-              Legal Review Suite
-            </button>
+            <>
+              <button onClick={() => setActiveTab('legal')} className={navBtnClass('legal')}>
+                <Scale className="w-4 h-4 text-emerald-300" />
+                Legal Review Queue
+              </button>
+              <button
+                onClick={() => setActiveTab('legal-profile')}
+                className={navBtnClass('legal-profile')}
+              >
+                <UserCircle2 className="w-4 h-4 text-emerald-300" />
+                Legal Credentials
+              </button>
+            </>
           )}
 
           <div className="pt-3 mt-3 border-t border-[#1A5C3A]/50">

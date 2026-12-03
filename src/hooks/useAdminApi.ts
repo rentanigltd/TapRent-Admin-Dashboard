@@ -16,6 +16,7 @@ import {
   CreateSingleSlotPayload,
   ModerationReportFilterParams,
   OnboardStaffPayload,
+  PushBatchNotificationPayload,
   ResolveReportPayload,
   ReviewServiceProviderPayload,
   SetStatePricePayload,
@@ -559,6 +560,14 @@ export function useCreateBatchSlots() {
     onSuccess: (_, { propertyId }) => {
       queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.slots(propertyId) });
     },
+  });
+}
+
+/** Hook to send admin batch push notification */
+export function useSendPushBatch() {
+  return useMutation({
+    mutationFn: (payload: PushBatchNotificationPayload) =>
+      adminService.sendPushBatch(payload),
   });
 }
 
