@@ -28,6 +28,10 @@ import { ChangePasswordView } from "@/components/admin/ChangePasswordView";
 import { FeeSettingsView } from "@/components/admin/FeeSettingsView";
 import { BillingManagementView } from "@/components/admin/BillingManagementView";
 import { ServiceProviderApprovalsView } from "@/components/admin/ServiceProviderApprovalsView";
+import { FinanceOverviewView } from "@/components/finance/FinanceOverviewView";
+import { FinanceWalletsView } from "@/components/finance/FinanceWalletsView";
+import { FinanceTransactionsView } from "@/components/finance/FinanceTransactionsView";
+import { AccountantProfileView } from "@/components/finance/AccountantProfileView";
 import { Toast, ToastMessage } from "@/components/admin/Toast";
 
 export default function AdminDashboardPage() {
@@ -45,6 +49,7 @@ function getDefaultTabForRole(role?: string, mustChangePassword?: boolean): Dash
 function AdminDashboardContent() {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
+  const canAccessFinance = user?.role === "accountant" || user?.role === "admin";
   const [activeTab, setActiveTab] = useState<DashboardTab>(() =>
     getDefaultTabForRole(user?.role, user?.must_change_password)
   );
@@ -278,7 +283,10 @@ function AdminDashboardContent() {
                 {activeTab === "billing" && "Dynamic Billing, Plans & Pricing"}
                 {activeTab === "slots" && "Property Inspection Schedules"}
                 {activeTab === "audit" && "System Audit Trails"}
-                {activeTab === "finance" && "Finance & Accounting Workspace"}
+                {activeTab === "finance" && "Finance & Accounting Overview"}
+                {activeTab === "finance-wallets" && "User Wallets & Freeze Controls"}
+                {activeTab === "finance-transactions" && "Financial Transactions & Reconciliation"}
+                {activeTab === "finance-profile" && "Accountant Profile"}
                 {activeTab === "legal" && "Legal Practitioner Review Suite"}
                 {activeTab === "security" && "Account Security"}
               </h2>
@@ -302,7 +310,13 @@ function AdminDashboardContent() {
                 {activeTab === "audit" &&
                   "Review immutable system logs for administrative security actions."}
                 {activeTab === "finance" &&
-                  "Role-scoped workspace for TAPRENT Finance & Accounting operations."}
+                  "Live treasury balances, escrow totals, and read-only fee schedule."}
+                {activeTab === "finance-wallets" &&
+                  "Inspect user wallets, freeze or unfreeze accounts with audit justifications, and review freeze logs."}
+                {activeTab === "finance-transactions" &&
+                  "Search transactions, verify Paystack/wallet reconciliation, retry failed payouts, and export CSV."}
+                {activeTab === "finance-profile" &&
+                  "Manage your accountant credentials, staff ID, certification, and office details."}
                 {activeTab === "legal" &&
                   "Role-scoped workspace for TAPRENT Legal document vetting and stamping."}
                 {activeTab === "security" &&
@@ -433,18 +447,28 @@ function AdminDashboardContent() {
             <AuditLogsView auditLogs={auditLogs} isLoadingLogs={isLoadingLogs} />
           )}
 
-          {/* Accountant Role-Scoped Workspace (Phase 3 will mount full /finance/* views) */}
-          {user?.role === "accountant" && activeTab === "finance" && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-xs space-y-2">
-              <h3 className="text-base font-bold text-slate-900">
-                Welcome, {user.full_name}
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed max-w-2xl">
-                Your Accountant session is verified and isolated from Super Admin endpoints. The
-                full Finance &amp; Accounting suite (Overview, Wallets, Freeze Controls,
-                Transactions, Verification, and CSV Export) is queued for Phase 3.
-              </p>
-            </div>
+          {/* Finance & Accounting Workspace (Accountant & Admin) */}
+          {canAccessFinance && activeTab === "finance" && <FinanceOverviewView />}
+
+          {canAccessFinance && activeTab === "finance-wallets" && (
+            <FinanceWalletsView
+              onSuccessToast={(msg) => showToast("success", msg)}
+              onErrorToast={(msg) => showToast("error", msg)}
+            />
+          )}
+
+          {canAccessFinance && activeTab === "finance-transactions" && (
+            <FinanceTransactionsView
+              onSuccessToast={(msg) => showToast("success", msg)}
+              onErrorToast={(msg) => showToast("error", msg)}
+            />
+          )}
+
+          {user?.role === "accountant" && activeTab === "finance-profile" && (
+            <AccountantProfileView
+              onSuccessToast={(msg) => showToast("success", msg)}
+              onErrorToast={(msg) => showToast("error", msg)}
+            />
           )}
 
           {/* Legal Practitioner Role-Scoped Workspace (Phase 4 will mount full /legal/* views) */}

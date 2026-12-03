@@ -15,6 +15,8 @@ import {
   Wrench,
   Percent,
   CreditCard,
+  ArrowLeftRight,
+  UserCircle2,
   LogOut,
 } from 'lucide-react';
 
@@ -31,6 +33,9 @@ export type DashboardTab =
   | 'audit'
   | 'slots'
   | 'finance'
+  | 'finance-wallets'
+  | 'finance-transactions'
+  | 'finance-profile'
   | 'legal'
   | 'security';
 
@@ -138,14 +143,61 @@ export function Sidebar({ activeTab, setActiveTab, pendingKycCount }: SidebarPro
                 <ShieldAlert className="w-4 h-4 text-emerald-300" />
                 System Audit Logs
               </button>
+
+              <div className="pt-3 mt-3 border-t border-[#1A5C3A]/50 space-y-1">
+                <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-emerald-300/70">
+                  Finance &amp; Treasury
+                </p>
+                <button onClick={() => setActiveTab('finance')} className={navBtnClass('finance')}>
+                  <BarChart3 className="w-4 h-4 text-emerald-300" />
+                  Finance Overview
+                </button>
+                <button
+                  onClick={() => setActiveTab('finance-wallets')}
+                  className={navBtnClass('finance-wallets')}
+                >
+                  <Wallet className="w-4 h-4 text-emerald-300" />
+                  Wallets &amp; Freeze
+                </button>
+                <button
+                  onClick={() => setActiveTab('finance-transactions')}
+                  className={navBtnClass('finance-transactions')}
+                >
+                  <ArrowLeftRight className="w-4 h-4 text-emerald-300" />
+                  Transactions &amp; CSV
+                </button>
+              </div>
             </>
           )}
 
           {role === 'accountant' && (
-            <button onClick={() => setActiveTab('finance')} className={navBtnClass('finance')}>
-              <Wallet className="w-4 h-4 text-emerald-300" />
-              Finance Workspace
-            </button>
+            <>
+              <button onClick={() => setActiveTab('finance')} className={navBtnClass('finance')}>
+                <BarChart3 className="w-4 h-4 text-emerald-300" />
+                Finance Overview
+              </button>
+              <button
+                onClick={() => setActiveTab('finance-wallets')}
+                className={navBtnClass('finance-wallets')}
+              >
+                <Wallet className="w-4 h-4 text-emerald-300" />
+                Wallets &amp; Freeze
+              </button>
+              <button
+                onClick={() => setActiveTab('finance-transactions')}
+                className={navBtnClass('finance-transactions')}
+              >
+                <ArrowLeftRight className="w-4 h-4 text-emerald-300" />
+                Transactions &amp; CSV
+              </button>
+              <button
+                onClick={() => setActiveTab('finance-profile')}
+                className={navBtnClass('finance-profile')}
+              >
+                <UserCircle2 className="w-4 h-4 text-emerald-300" />
+                Accountant Profile
+              </button>
+            </>
           )}
 
           {role === 'legal_practitioner' && (
