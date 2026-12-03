@@ -8,6 +8,7 @@ import {
   AdminUsersFilterParams,
   AdminUsersResponseData,
   ApiResponse,
+  AppVersionConfig,
   AssignReferralCodePayload,
   AssignReportPayload,
   AuditLogFilterParams,
@@ -35,6 +36,7 @@ import {
   SetStatePricePayload,
   StatePriceOverride,
   ToggleServiceMonetizationPayload,
+  UpdateAppVersionPayload,
   UpdateFreemiumRulesPayload,
   UpdateInspectionFeePayload,
   UpdateRolePayload,
@@ -637,5 +639,28 @@ export const adminService = {
         body: JSON.stringify(payload),
       }
     );
+  },
+
+  // ==========================================
+  // 11. APP VERSION MANAGEMENT
+  // ==========================================
+
+  /**
+   * GET /app-version - Fetch current platform-wide mobile app version config
+   */
+  async getAppVersion(): Promise<ApiResponse<AppVersionConfig>> {
+    return adminFetch<ApiResponse<AppVersionConfig>>("/app-version");
+  },
+
+  /**
+   * PATCH /admin/app-version - Partially update mobile app version config (Super Admin only)
+   */
+  async updateAppVersion(
+    payload: UpdateAppVersionPayload
+  ): Promise<ApiResponse<AppVersionConfig>> {
+    return adminFetch<ApiResponse<AppVersionConfig>>("/admin/app-version", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
   },
 };

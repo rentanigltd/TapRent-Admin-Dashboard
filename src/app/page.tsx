@@ -1,5 +1,6 @@
 "use client";
 
+import { AppVersionView } from "@/components/admin/AppVersionView";
 import { AuditLogsView } from "@/components/admin/AuditLogsView";
 import { BillingManagementView } from "@/components/admin/BillingManagementView";
 import { ChangePasswordView } from "@/components/admin/ChangePasswordView";
@@ -296,6 +297,7 @@ function AdminDashboardContent() {
                 {activeTab === "moderation" && "Trust, Safety & Moderation"}
                 {activeTab === "ledger" && "System Financial Ledger"}
                 {activeTab === "push" && "Batch Push Notifications"}
+                {activeTab === "app-version" && "Mobile App Version Control"}
                 {activeTab === "slots" && "Property Inspection Schedules"}
                 {activeTab === "audit" && "System Audit Trails"}
                 {activeTab === "finance" && "Finance & Accounting Overview"}
@@ -327,6 +329,8 @@ function AdminDashboardContent() {
                   "Inspect system-wide credit and debit ledger history across all TAPRENT accounts."}
                 {activeTab === "push" &&
                   "Broadcast targeted push and in-app notifications by role, user IDs, or platform-wide."}
+                {activeTab === "app-version" &&
+                  "Manage published mobile versions, minimum supported builds, force-update policy, release notes, and store links."}
                 {activeTab === "slots" &&
                   "Generate and configure bulk booking slots for physical property inspections."}
                 {activeTab === "audit" &&
@@ -463,6 +467,14 @@ function AdminDashboardContent() {
           {/* Admin Batch Push Notifications Tab */}
           {isAdmin && activeTab === "push" && (
             <PushBroadcastView
+              onSuccessToast={(msg) => showToast("success", msg)}
+              onErrorToast={(msg) => showToast("error", msg)}
+            />
+          )}
+
+          {/* Mobile App Version Control Tab */}
+          {isAdmin && activeTab === "app-version" && (
+            <AppVersionView
               onSuccessToast={(msg) => showToast("success", msg)}
               onErrorToast={(msg) => showToast("error", msg)}
             />

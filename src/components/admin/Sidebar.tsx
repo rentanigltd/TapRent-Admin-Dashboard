@@ -20,6 +20,7 @@ import {
   Flag,
   BookOpen,
   Bell,
+  Smartphone,
   LogOut,
   X,
 } from 'lucide-react';
@@ -37,6 +38,7 @@ export type DashboardTab =
   | 'moderation'
   | 'ledger'
   | 'push'
+  | 'app-version'
   | 'audit'
   | 'slots'
   | 'finance'
@@ -209,6 +211,11 @@ export function Sidebar({
               <button onClick={() => handleSelectTab('push')} className={navBtnClass('push')}>
                 <Bell className={iconClass('push')} />
                 Push Broadcasts
+              </button>
+
+              <button onClick={() => handleSelectTab('app-version')} className={navBtnClass('app-version')}>
+                <Smartphone className={iconClass('app-version')} />
+                App Version
               </button>
 
               <button onClick={() => handleSelectTab('slots')} className={navBtnClass('slots')}>

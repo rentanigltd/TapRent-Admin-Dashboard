@@ -21,6 +21,7 @@ import {
   ReviewServiceProviderPayload,
   SetStatePricePayload,
   ToggleServiceMonetizationPayload,
+  UpdateAppVersionPayload,
   UpdateFreemiumRulesPayload,
   UpdateInspectionFeePayload,
   UpdateWithdrawalFeePayload,
@@ -68,6 +69,7 @@ export const ADMIN_QUERY_KEYS = {
     "prices",
   ],
   slots: (propertyId: string) => ["admin", "slots", propertyId],
+  appVersion: ["admin", "app-version"] as const,
 };
 
 // ==========================================
@@ -579,6 +581,30 @@ export function useOnboardStaff() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "audit-logs"] });
+    },
+  });
+}
+
+// ==========================================
+// 11. APP VERSION MANAGEMENT HOOKS
+// ==========================================
+
+/** Hook to fetch current platform-wide mobile app version configuration */
+export function useAppVersion() {
+  return useProtectedQuery({
+    queryKey: ADMIN_QUERY_KEYS.appVersion,
+    queryFn: () => adminService.getAppVersion(),
+  });
+}
+
+/** Hook to partially update mobile app version configuration (Super Admin only) */
+export function useUpdateAppVersion() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: UpdateAppVersionPayload) => adminService.updateAppVersion(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.appVersion });
       queryClient.invalidateQueries({ queryKey: ["admin", "audit-logs"] });
     },
   });

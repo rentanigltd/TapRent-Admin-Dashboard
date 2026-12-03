@@ -471,3 +471,24 @@ export interface PushBatchNotificationResult {
   target_count?: number;
   [key: string]: unknown;
 }
+
+// ----------------- App Version Management -----------------
+export interface AppVersionConfig {
+  current_version: string;
+  min_supported_version: string;
+  force_update: boolean;
+  release_notes?: string | null;
+  ios_store_url?: string | null;
+  android_store_url?: string | null;
+  updated_by?: string | null;
+  updated_at?: string | null;
+}
+
+export interface UpdateAppVersionPayload {
+  current_version?: string;
+  min_supported_version?: string;
+  force_update?: boolean;
+  release_notes?: string;
+  ios_store_url?: string;
+  android_store_url?: string;
+}
