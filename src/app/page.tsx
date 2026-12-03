@@ -25,6 +25,9 @@ import { InspectionSlotsForm } from "@/components/admin/InspectionSlotsForm";
 import { AuditLogsView } from "@/components/admin/AuditLogsView";
 import { OnboardStaffView } from "@/components/admin/OnboardStaffView";
 import { ChangePasswordView } from "@/components/admin/ChangePasswordView";
+import { FeeSettingsView } from "@/components/admin/FeeSettingsView";
+import { BillingManagementView } from "@/components/admin/BillingManagementView";
+import { ServiceProviderApprovalsView } from "@/components/admin/ServiceProviderApprovalsView";
 import { Toast, ToastMessage } from "@/components/admin/Toast";
 
 export default function AdminDashboardPage() {
@@ -270,6 +273,9 @@ function AdminDashboardContent() {
                 {activeTab === "users" && "User Directory & Account Controls"}
                 {activeTab === "staff" && "Internal Staff Onboarding"}
                 {activeTab === "verifications" && "KYC & Identity Verifications"}
+                {activeTab === "artisans" && "Service Provider Approvals"}
+                {activeTab === "fees" && "Platform Fee Configuration"}
+                {activeTab === "billing" && "Dynamic Billing, Plans & Pricing"}
                 {activeTab === "slots" && "Property Inspection Schedules"}
                 {activeTab === "audit" && "System Audit Trails"}
                 {activeTab === "finance" && "Finance & Accounting Workspace"}
@@ -285,6 +291,12 @@ function AdminDashboardContent() {
                   "Provision new Admin, Accountant, and Legal Practitioner accounts for the TAPRENT Staff Portal."}
                 {activeTab === "verifications" &&
                   "Inspect submitted government ID credentials, verify documents, and record dispute notes."}
+                {activeTab === "artisans" &&
+                  "Approve or reject pending service provider applications and verify trade certifications."}
+                {activeTab === "fees" &&
+                  "Configure withdrawal platform fees and inspection commission percentages, minimums, and caps."}
+                {activeTab === "billing" &&
+                  "Manage platform service monetization kill-switches, freemium rules, billing plans, and state pricing."}
                 {activeTab === "slots" &&
                   "Generate and configure bulk booking slots for physical property inspections."}
                 {activeTab === "audit" &&
@@ -369,6 +381,30 @@ function AdminDashboardContent() {
           {/* Dedicated KYC Verification Tab */}
           {isAdmin && activeTab === "verifications" && (
             <KycVerificationQueue
+              onSuccessToast={(msg) => showToast("success", msg)}
+              onErrorToast={(msg) => showToast("error", msg)}
+            />
+          )}
+
+          {/* Service Provider Approvals Tab (B-12) */}
+          {isAdmin && activeTab === "artisans" && (
+            <ServiceProviderApprovalsView
+              onSuccessToast={(msg) => showToast("success", msg)}
+              onErrorToast={(msg) => showToast("error", msg)}
+            />
+          )}
+
+          {/* Platform Fee Settings Tab (B-03) */}
+          {isAdmin && activeTab === "fees" && (
+            <FeeSettingsView
+              onSuccessToast={(msg) => showToast("success", msg)}
+              onErrorToast={(msg) => showToast("error", msg)}
+            />
+          )}
+
+          {/* Dynamic Billing, Plans & Freemium Rules Tab (B-04) */}
+          {isAdmin && activeTab === "billing" && (
+            <BillingManagementView
               onSuccessToast={(msg) => showToast("success", msg)}
               onErrorToast={(msg) => showToast("error", msg)}
             />

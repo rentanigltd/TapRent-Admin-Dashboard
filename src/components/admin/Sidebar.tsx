@@ -12,6 +12,9 @@ import {
   KeyRound,
   Wallet,
   Scale,
+  Wrench,
+  Percent,
+  CreditCard,
   LogOut,
 } from 'lucide-react';
 
@@ -22,6 +25,9 @@ export type DashboardTab =
   | 'users'
   | 'staff'
   | 'verifications'
+  | 'artisans'
+  | 'fees'
+  | 'billing'
   | 'audit'
   | 'slots'
   | 'finance'
@@ -106,6 +112,21 @@ export function Sidebar({ activeTab, setActiveTab, pendingKycCount }: SidebarPro
                     {pendingKycCount}
                   </span>
                 )}
+              </button>
+
+              <button onClick={() => setActiveTab('artisans')} className={navBtnClass('artisans')}>
+                <Wrench className="w-4 h-4 text-emerald-300" />
+                Artisan Approvals
+              </button>
+
+              <button onClick={() => setActiveTab('fees')} className={navBtnClass('fees')}>
+                <Percent className="w-4 h-4 text-emerald-300" />
+                Fee Settings
+              </button>
+
+              <button onClick={() => setActiveTab('billing')} className={navBtnClass('billing')}>
+                <CreditCard className="w-4 h-4 text-emerald-300" />
+                Billing &amp; Plans
               </button>
 
               <button onClick={() => setActiveTab('slots')} className={navBtnClass('slots')}>
