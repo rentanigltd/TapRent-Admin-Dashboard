@@ -32,6 +32,21 @@ export function UserActionModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
+  const modalSessionKey = isOpen && user && actionType ? `${user.id}:${actionType}:${user.referral_code || ""}:${user.role}:${user.status}` : "";
+  const [prevSessionKey, setPrevSessionKey] = useState("");
+
+  if (modalSessionKey !== prevSessionKey) {
+    setPrevSessionKey(modalSessionKey);
+    if (isOpen && user) {
+      setSelectedRole(user.role || "tenant");
+      setSelectedStatus(user.status || "active");
+      setReferralCode((user.referral_code || "").toUpperCase());
+      setReason("");
+      setErrorMsg("");
+      setIsSubmitting(false);
+    }
+  }
+
   if (!isOpen || !user || !actionType) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -50,12 +65,23 @@ export function UserActionModal({
         }
         await onConfirmStatus(user.id, selectedStatus, reason.trim());
       } else if (actionType === "referral") {
-        if (!referralCode.trim()) {
+        const normalizedCode = referralCode.trim().toUpperCase();
+        if (!normalizedCode) {
           setErrorMsg("Referral code cannot be empty.");
           setIsSubmitting(false);
           return;
         }
-        await onConfirmReferral(user.id, referralCode.trim().toUpperCase(), reason.trim() || undefined);
+        if (!/^[A-Z0-9_-]{3,50}$/.test(normalizedCode)) {
+          setErrorMsg("Referral code must be 3–50 characters using only letters, numbers, hyphens (-), or underscores (_).");
+          setIsSubmitting(false);
+          return;
+        }
+        if (normalizedCode === (user.referral_code || "").trim().toUpperCase()) {
+          setErrorMsg("Please enter a different referral code than the user's current code.");
+          setIsSubmitting(false);
+          return;
+        }
+        await onConfirmReferral(user.id, normalizedCode, reason.trim() || undefined);
       }
       onClose();
     } catch (err: unknown) {
@@ -180,6 +206,13 @@ export function UserActionModal({
           {/* ACTION: Referral Code */}
           {actionType === "referral" && (
             <div className="space-y-3">
+              {user.referral_code && (
+                <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-canvas border border-hairline text-[11px]">
+                  <span className="text-ash font-medium">Current Referral Code</span>
+                  <span className="font-mono font-bold text-ink">{user.referral_code}</span>
+                </div>
+              )}
+
               <div>
                 <label className="block font-semibold text-charcoal mb-1">
                   Custom Referral Code <span className="text-red-500">*</span>
@@ -187,11 +220,17 @@ export function UserActionModal({
                 <input
                   type="text"
                   required
-                  placeholder="e.g. INFLUENCER-VIP-2026"
+                  maxLength={50}
+                  placeholder="e.g. PROMOTER-VIP-2026"
                   value={referralCode}
-                  onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                  onChange={(e) =>
+                    setReferralCode(e.target.value.replace(/\s+/g, "-").toUpperCase())
+                  }
                   className="w-full bg-canvas border border-hairline rounded-lg p-2 text-xs font-mono font-bold tracking-wider focus:outline-none focus:border-brand focus:bg-card uppercase"
                 />
+                <p className="text-[11px] text-ash mt-1">
+                  3–50 characters. Letters, numbers, hyphens (-), and underscores (_) only.
+                </p>
               </div>
 
               <div>

@@ -168,6 +168,7 @@ export function useAssignReferralCode() {
     onSuccess: (_, { userId }) => {
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
       queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.user(userId) });
+      queryClient.invalidateQueries({ queryKey: ["admin", "audit-logs"] });
     },
   });
 }

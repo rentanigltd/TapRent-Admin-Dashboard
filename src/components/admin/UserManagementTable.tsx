@@ -52,6 +52,11 @@ export function UserManagementTable({
   const [actionType, setActionType] = useState<UserActionType | null>(null);
   const [kycModalOpen, setKycModalOpen] = useState(false);
 
+  // Always resolve the freshest user record from usersList after mutations/refetches
+  const activeSelectedUser = selectedUser
+    ? usersList.find((u) => u.id === selectedUser.id) ?? selectedUser
+    : null;
+
   const handleOpenAction = (user: AdminUser, type: UserActionType) => {
     setSelectedUser(user);
     setActionType(type);
@@ -255,7 +260,7 @@ export function UserManagementTable({
 
       {/* User 360 Detail Drawer */}
       <UserDetailDrawer
-        user={selectedUser}
+        user={activeSelectedUser}
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         onOpenActionModal={(u, type) => {
@@ -270,7 +275,7 @@ export function UserManagementTable({
 
       {/* Privileged Action Confirmation Modal */}
       <UserActionModal
-        user={selectedUser}
+        user={activeSelectedUser}
         actionType={actionType}
         isOpen={actionModalOpen}
         onClose={() => setActionModalOpen(false)}
@@ -281,7 +286,7 @@ export function UserManagementTable({
 
       {/* KYC Review & Decision Modal */}
       <KycReviewModal
-        user={selectedUser}
+        user={activeSelectedUser}
         isOpen={kycModalOpen}
         onClose={() => setKycModalOpen(false)}
         onConfirmVerification={onKycVerification}
