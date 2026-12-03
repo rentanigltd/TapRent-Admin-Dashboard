@@ -1,12 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { Building2, Lock, Mail, Eye, EyeOff, ShieldCheck, ArrowRight, Loader2 } from 'lucide-react';
 import { useAuth } from '@/providers/AuthProvider';
 
 export default function AdminLoginPage() {
-  const [email, setEmail] = useState('admin@renta.ng');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,8 +45,8 @@ export default function AdminLoginPage() {
           <div className="w-14 h-14 rounded-2xl bg-[#0F3D26] text-white flex items-center justify-center mx-auto mb-4 border border-emerald-400/30 shadow-lg">
             <Building2 className="w-8 h-8 text-emerald-400" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">RENTA Admin Portal</h1>
-          <p className="text-xs text-slate-500 mt-1">Sign in with your administrator credentials</p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">TAPRENT Staff Portal</h1>
+          <p className="text-xs text-slate-500 mt-1">Sign in with your assigned Admin, Finance, or Legal credentials</p>
         </div>
 
         {/* Error Alert */}
@@ -61,14 +60,14 @@ export default function AdminLoginPage() {
         {/* Login Form */}
         <form onSubmit={handleSubmit} className="space-y-4 text-xs font-medium">
           <div>
-            <label className="block text-slate-700 font-semibold mb-1">Admin Email Address</label>
+            <label className="block text-slate-700 font-semibold mb-1">Staff Email Address</label>
             <div className="relative">
               <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@renta.ng"
+                placeholder="staff@taprent.ng"
                 disabled={busy}
                 required
                 className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-emerald-600 font-medium disabled:opacity-60"
@@ -104,44 +103,41 @@ export default function AdminLoginPage() {
               <input type="checkbox" defaultChecked className="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />
               Remember session
             </label>
-            <a href="#" className="text-emerald-700 font-semibold hover:underline">
-              Forgot password?
-            </a>
+            <span className="text-slate-400 font-medium">
+              Need help? Contact Super Admin
+            </span>
           </div>
 
           <button
             type="submit"
             disabled={busy}
-            className="w-full py-3 bg-[#0F3D26] hover:bg-[#0A2A1A] text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-xs cursor-pointer disabled:opacity-50 mt-4"
+            className="w-full py-3 bg-[#0F3D26] hover:bg-[#1A5C3A] text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-xs cursor-pointer disabled:opacity-50 mt-4"
           >
             {busy ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin text-emerald-300" />
-                <span>Authenticating Admin Credentials...</span>
+                <span>Authenticating Staff Credentials...</span>
               </>
             ) : (
               <>
-                <span>Sign In to Admin Portal</span>
+                <span>Sign In to TAPRENT Portal</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
           </button>
         </form>
 
-        {/* Footer Link to Signup */}
+        {/* Access Notice */}
         <div className="mt-8 pt-6 border-t border-slate-100 text-center">
           <p className="text-xs text-slate-500">
-            Need an administrator account?{' '}
-            <Link href="/signup" className="text-emerald-700 font-bold hover:underline">
-              Request Admin Registration
-            </Link>
+            Internal staff access only. New Admin, Finance, and Legal accounts are onboarded exclusively by a Super Admin.
           </p>
         </div>
 
         {/* Security Badge */}
         <div className="mt-6 flex items-center justify-center gap-1.5 text-[10px] text-emerald-800 font-semibold">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-          <span>256-Bit SSL Encrypted Admin Control Gateway</span>
+          <span>TAPRENT Encrypted Administrative Gateway</span>
         </div>
       </div>
     </div>

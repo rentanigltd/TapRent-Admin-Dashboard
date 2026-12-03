@@ -1,15 +1,23 @@
+export const PORTAL_STAFF_ROLES = ["admin", "accountant", "legal_practitioner"] as const;
+export type PortalStaffRole = (typeof PORTAL_STAFF_ROLES)[number];
+
+export function isPortalStaffRole(value: unknown): value is PortalStaffRole {
+  return typeof value === "string" && (PORTAL_STAFF_ROLES as readonly string[]).includes(value);
+}
+
 export interface AdminIdentity {
   id: string;
   full_name: string;
   email: string;
   phone_number: string;
-  role: "admin";
+  role: PortalStaffRole;
   is_phone_verified: boolean;
   is_email_verified: boolean;
+  must_change_password?: boolean;
 }
 
 export class IdentityError extends Error {
-  constructor() { super("The server response did not establish administrator access."); this.name = "IdentityError"; }
+  constructor() { super("The server response did not establish authorized staff portal access."); this.name = "IdentityError"; }
 }
 
 function record(value: unknown): Record<string, unknown> {
@@ -29,7 +37,7 @@ function data(response: unknown) {
 export function parseAdminLogin(response: unknown) {
   const result = data(response);
   const user = record(result.user);
-  if (user.role !== "admin") throw new IdentityError();
+  if (!isPortalStaffRole(user.role)) throw new IdentityError();
   if (typeof result.expires_at !== "number" || result.expires_at <= 0 || !Number.isSafeInteger(result.expires_at * 1000)) throw new IdentityError();
   const refreshToken = result.refresh_token === undefined ? undefined : text(result.refresh_token);
   return { token: text(result.access_token), refreshToken, userId: text(user.id), expiresAt: result.expires_at * 1000 };
@@ -49,12 +57,22 @@ export function confirmsLogout(response: unknown): boolean {
 export function parseAdminProfile(response: unknown, expectedUserId?: string): AdminIdentity {
   const profile = data(response);
   // Never fall back to login role, cached user data, personas, or JWT role claims.
-  if (profile.active_role !== "admin") throw new IdentityError();
+  if (!isPortalStaffRole(profile.active_role)) throw new IdentityError();
   if (profile.role !== undefined && profile.role !== profile.active_role) throw new IdentityError();
   const id = text(profile.id);
   if (expectedUserId && id !== expectedUserId) throw new IdentityError();
   if (typeof profile.is_phone_verified !== "boolean" || typeof profile.is_email_verified !== "boolean") throw new IdentityError();
-  return { id, full_name: text(profile.full_name), email: text(profile.email), phone_number: text(profile.phone_number), role: "admin", is_phone_verified: profile.is_phone_verified, is_email_verified: profile.is_email_verified };
+  const mustChangePassword = typeof profile.must_change_password === "boolean" ? profile.must_change_password : undefined;
+  return {
+    id,
+    full_name: text(profile.full_name),
+    email: text(profile.email),
+    phone_number: text(profile.phone_number),
+    role: profile.active_role,
+    is_phone_verified: profile.is_phone_verified,
+    is_email_verified: profile.is_email_verified,
+    ...(mustChangePassword !== undefined ? { must_change_password: mustChangePassword } : {}),
+  };
 }
 
 /** An untrusted exp claim may shorten a session, never authorize or extend one. */

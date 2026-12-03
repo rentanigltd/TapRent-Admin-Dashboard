@@ -1,5 +1,6 @@
 import { useAuth } from '@/providers/AuthProvider';
 import { adminQueryOptions } from '@/lib/admin-query';
+import type { PortalStaffRole } from '@/lib/auth-contract';
 import { adminService } from "@/services/adminService";
 import {
   AccountRole,
@@ -14,10 +15,13 @@ import {
   CreateBillingPlanPayload,
   CreateSingleSlotPayload,
   ModerationReportFilterParams,
+  OnboardStaffPayload,
   ResolveReportPayload,
   ReviewServiceProviderPayload,
   SetStatePricePayload,
   ToggleServiceMonetizationPayload,
+  UpdateFreemiumRulesPayload,
+  UpdateInspectionFeePayload,
   UpdateWithdrawalFeePayload,
   VerifyUserPayload,
 } from "@/types/admin";
@@ -52,6 +56,7 @@ export const ADMIN_QUERY_KEYS = {
     params,
   ],
   withdrawalFee: ["admin", "billing", "fee-settings"],
+  inspectionFee: ["admin", "billing", "inspection-fee-settings"],
   billingServices: ["admin", "billing", "services"],
   billingPlans: ["admin", "billing", "plans"],
   planPrices: (planId: string) => [
@@ -372,6 +377,31 @@ export function useUpdateWithdrawalFeeSettings() {
   });
 }
 
+/** Hook to fetch inspection fee settings */
+export function useInspectionFeeSettings() {
+  return useProtectedQuery({
+    queryKey: ADMIN_QUERY_KEYS.inspectionFee,
+    queryFn: () => adminService.getInspectionFeeSettings(),
+  });
+}
+
+/** Hook to update inspection fee settings */
+export function useUpdateInspectionFeeSettings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: UpdateInspectionFeePayload) =>
+      adminService.updateInspectionFeeSettings(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ADMIN_QUERY_KEYS.inspectionFee,
+      });
+      queryClient.invalidateQueries({
+        queryKey: ADMIN_QUERY_KEYS.billingServices,
+      });
+    },
+  });
+}
+
 // ==========================================
 // 8. DYNAMIC BILLING & STATE PRICING HOOKS
 // ==========================================
@@ -395,6 +425,25 @@ export function useToggleServiceMonetization() {
       serviceCode: string;
       payload: ToggleServiceMonetizationPayload;
     }) => adminService.toggleServiceMonetization(serviceCode, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ADMIN_QUERY_KEYS.billingServices,
+      });
+    },
+  });
+}
+
+/** Hook to update freemium rules for a platform service */
+export function useUpdateServiceFreemiumRules() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      serviceCode,
+      payload,
+    }: {
+      serviceCode: string;
+      payload: UpdateFreemiumRulesPayload;
+    }) => adminService.updateServiceFreemiumRules(serviceCode, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ADMIN_QUERY_KEYS.billingServices,
@@ -513,7 +562,36 @@ export function useCreateBatchSlots() {
   });
 }
 
-function useProtectedQuery<T>(options: { queryKey: readonly unknown[]; queryFn: () => Promise<T>; enabled?: boolean }) {
-  const { session } = useAuth();
-  return useQuery(adminQueryOptions(options, session.key));
+/** Hook to onboard/provision internal staff account (Admin only) */
+export function useOnboardStaff() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: OnboardStaffPayload) => adminService.onboardStaff(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "audit-logs"] });
+    },
+  });
+}
+
+function useProtectedQuery<T>(options: {
+  queryKey: readonly unknown[];
+  queryFn: () => Promise<T>;
+  enabled?: boolean;
+  allowedRoles?: readonly PortalStaffRole[];
+}) {
+  const { session, user } = useAuth();
+  const allowedRoles = options.allowedRoles ?? (["admin"] as const);
+  const roleAllowed = Boolean(user && allowedRoles.includes(user.role));
+  return useQuery(
+    adminQueryOptions(
+      {
+        queryKey: options.queryKey,
+        queryFn: options.queryFn,
+        enabled: (options.enabled ?? true) && roleAllowed,
+      },
+      session.key
+    )
+  );
 }

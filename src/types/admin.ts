@@ -11,7 +11,37 @@ export interface ApiResponse<T> {
   };
 }
 
-export type AccountRole = "tenant" | "landlord" | "agent" | "service_provider" | "admin";
+export type AccountRole =
+  | "tenant"
+  | "landlord"
+  | "agent"
+  | "service_provider"
+  | "admin"
+  | "accountant"
+  | "legal_practitioner";
+export type StaffProvisionRole = "admin" | "accountant" | "legal_practitioner";
+
+export interface OnboardStaffPayload {
+  full_name: string;
+  email: string;
+  phone_number: string;
+  role: StaffProvisionRole;
+  password: string;
+  reason?: string;
+}
+
+export interface OnboardedStaffData {
+  id: string;
+  full_name: string;
+  email: string;
+  phone_number: string;
+  role: StaffProvisionRole;
+  status: AccountStatus;
+  is_email_verified: boolean;
+  is_phone_verified: boolean;
+  created_by?: string;
+  created_at?: string;
+}
 export type AccountStatus = "active" | "suspended" | "banned" | "pending" | "deactivated" | "flagged";
 export type KycVerificationStatus = "unverified" | "pending" | "verified" | "rejected";
 
@@ -324,6 +354,29 @@ export interface UpdateWithdrawalFeePayload {
   cap_amount: number;
   min_withdrawal_amount: number;
   is_active?: boolean;
+}
+
+// ----------------- Inspection Fee Setup -----------------
+export interface InspectionFeeSettings {
+  code?: string;
+  name?: string;
+  is_monetized: boolean;
+  platform_percentage: number;
+  min_fee_ngn: number;
+  max_cap_ngn?: number;
+  updated_at?: string;
+  updated_by?: string;
+}
+
+export interface UpdateInspectionFeePayload {
+  is_monetized?: boolean;
+  platform_percentage?: number;
+  min_fee_ngn?: number;
+  max_cap_ngn?: number;
+}
+
+export interface UpdateFreemiumRulesPayload {
+  freemium_rules: Record<string, unknown>;
 }
 
 // ----------------- Dynamic Billing & State Pricing Plans -----------------

@@ -286,3 +286,62 @@ test('render boundary omits protected children in every unvalidated state, inclu
     assert.equal(markup.includes('PRIVATE ADMIN DATA'), false);
   }
 });
+
+test('provisioned accountant and legal_practitioner staff roles authenticate while mobile roles fail closed', async () => {
+  const staffLogin = (token, id, role) => ({
+    success: true,
+    data: {
+      access_token: token,
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user: { id, role },
+    },
+  });
+
+  for (const staffRole of ['accountant', 'legal_practitioner']) {
+    const { session } = setup({
+      login: async () => staffLogin(`tok-${staffRole}`, `usr-${staffRole}`, staffRole),
+      profile: async () => profile(`usr-${staffRole}`, staffRole),
+    });
+    assert.equal(await session.login({ email: `${staffRole}@taprent.ng`, password: 'StrongPassword123!' }), true);
+    assert.equal(session.getSnapshot().status, 'authenticated');
+    assert.equal(session.getSnapshot().user.role, staffRole);
+  }
+
+  for (const mobileRole of ['tenant', 'landlord', 'agent', 'service_provider']) {
+    let profileCalls = 0;
+    const { session } = setup({
+      login: async () => staffLogin(`tok-${mobileRole}`, `usr-${mobileRole}`, mobileRole),
+      profile: async () => { profileCalls++; return profile(`usr-${mobileRole}`, mobileRole); },
+    });
+    assert.equal(await session.login({ email: `${mobileRole}@taprent.ng`, password: 'StrongPassword123!' }), false);
+    assert.equal(session.getSnapshot().status, 'denied');
+    assert.equal(profileCalls, 0);
+  }
+});
+
+test('applyRotatedTokens persists new tokens from password change and re-validates profile', async () => {
+  const staffLogin = (token, id, role) => ({
+    success: true,
+    data: {
+      access_token: token,
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user: { id, role },
+    },
+  });
+  let lastToken = '';
+  const { session, values } = setup({
+    login: async () => staffLogin('tok-initial', 'usr-acc', 'accountant'),
+    profile: async token => {
+      lastToken = token;
+      return profile('usr-acc', 'accountant');
+    },
+  });
+  assert.equal(await session.login({ email: 'acc@taprent.ng', password: 'TempPassword123!' }), true);
+  assert.equal(lastToken, 'tok-initial');
+
+  const rotatedResponse = staffLogin('tok-rotated', 'usr-acc', 'accountant');
+  assert.equal(await session.applyRotatedTokens(rotatedResponse), true);
+  assert.equal(lastToken, 'tok-rotated');
+  assert.equal(values.get(ACCESS_TOKEN_KEY), 'tok-rotated');
+  assert.equal(session.getSnapshot().status, 'authenticated');
+});

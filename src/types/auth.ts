@@ -25,9 +25,16 @@ export interface VerifyOtpPayload {
   otp_code: string;
 }
 
+export interface ChangePasswordPayload {
+  current_password: string;
+  new_password: string;
+  confirm_password: string;
+}
+
 export interface AuthResponseData {
   access_token: string;
   expires_at: number;
   refresh_token?: string;
-  user: AdminUser;
+  token_type?: string;
+  user: AdminUser & { must_change_password?: boolean };
 }

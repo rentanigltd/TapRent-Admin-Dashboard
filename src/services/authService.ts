@@ -1,6 +1,6 @@
 import { adminFetch, apiFetch } from '@/lib/api-client';
 import { ApiResponse } from '@/types/admin';
-import { AuthResponseData, LoginPayload, SendOtpPayload, SignupPayload, VerifyOtpPayload } from '@/types/auth';
+import { AuthResponseData, ChangePasswordPayload, LoginPayload, SendOtpPayload, SignupPayload, VerifyOtpPayload } from '@/types/auth';
 
 export const authService = {
   async refresh(refreshToken: string, accessToken: string, signal: AbortSignal): Promise<unknown> {
@@ -58,6 +58,16 @@ export const authService = {
   async verifyOtp(payload: VerifyOtpPayload): Promise<ApiResponse<AuthResponseData>> {
     return adminFetch<ApiResponse<AuthResponseData>>('/auth/phone/verify-otp', {
       method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  /**
+   * Change Password (PATCH /user/password) — available to all authenticated staff roles
+   */
+  async changePassword(payload: ChangePasswordPayload): Promise<ApiResponse<AuthResponseData>> {
+    return adminFetch<ApiResponse<AuthResponseData>>('/user/password', {
+      method: 'PATCH',
       body: JSON.stringify(payload),
     });
   },

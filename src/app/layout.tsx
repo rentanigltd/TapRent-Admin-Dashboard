@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "RENTA | Super Admin Control Portal",
-  description: "Administrative control center for Renta property & user management",
+  title: "TAPRENT | Staff & Admin Control Portal",
+  description: "Administrative, Finance, and Legal control center for TAPRENT",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

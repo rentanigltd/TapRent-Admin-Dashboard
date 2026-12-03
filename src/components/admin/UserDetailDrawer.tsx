@@ -50,6 +50,8 @@ export function UserDetailDrawer({
 
   const roleColors: Record<AccountRole, string> = {
     admin: "bg-purple-100 text-purple-800 border-purple-200",
+    accountant: "bg-teal-100 text-teal-800 border-teal-200",
+    legal_practitioner: "bg-rose-100 text-rose-800 border-rose-200",
     landlord: "bg-blue-100 text-blue-800 border-blue-200",
     tenant: "bg-emerald-100 text-emerald-800 border-emerald-200",
     agent: "bg-amber-100 text-amber-800 border-amber-200",

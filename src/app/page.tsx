@@ -23,6 +23,8 @@ import { UserFiltersBar } from "@/components/admin/UserFiltersBar";
 import { KycVerificationQueue } from "@/components/admin/KycVerificationQueue";
 import { InspectionSlotsForm } from "@/components/admin/InspectionSlotsForm";
 import { AuditLogsView } from "@/components/admin/AuditLogsView";
+import { OnboardStaffView } from "@/components/admin/OnboardStaffView";
+import { ChangePasswordView } from "@/components/admin/ChangePasswordView";
 import { Toast, ToastMessage } from "@/components/admin/Toast";
 
 export default function AdminDashboardPage() {
@@ -30,9 +32,19 @@ export default function AdminDashboardPage() {
   return isAuthenticated ? <AdminDashboardContent /> : null;
 }
 
+function getDefaultTabForRole(role?: string, mustChangePassword?: boolean): DashboardTab {
+  if (mustChangePassword) return "security";
+  if (role === "accountant") return "finance";
+  if (role === "legal_practitioner") return "legal";
+  return "overview";
+}
+
 function AdminDashboardContent() {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
+  const isAdmin = user?.role === "admin";
+  const [activeTab, setActiveTab] = useState<DashboardTab>(() =>
+    getDefaultTabForRole(user?.role, user?.must_change_password)
+  );
 
   // Filters & Pagination State
   const [roleFilter, setRoleFilter] = useState<AccountRole | "">("");
@@ -49,8 +61,8 @@ function AdminDashboardContent() {
   };
 
   // Slots Batch Form State
-  const [propertyId, setPropertyId] = useState("prop-101");
-  const [slotDate, setSlotDate] = useState("2026-09-25");
+  const [propertyId, setPropertyId] = useState("");
+  const [slotDate, setSlotDate] = useState("");
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("15:00");
   const [slotDuration, setSlotDuration] = useState(30);
@@ -83,14 +95,14 @@ function AdminDashboardContent() {
   const createBatchSlotsMutation = useCreateBatchSlots();
 
   const stats = statsData?.data || {
-    total_users: 14280,
-    total_properties: 3892,
-    active_landlords: 2840,
-    active_tenants: 9850,
-    active_agents: 1120,
-    service_providers: 470,
-    pending_kyc_count: 128,
-    escrow_volume_naira: 42800000,
+    total_users: 0,
+    total_properties: 0,
+    active_landlords: 0,
+    active_tenants: 0,
+    active_agents: 0,
+    service_providers: 0,
+    pending_kyc_count: 0,
+    escrow_volume_naira: 0,
   };
 
   const usersList = usersData?.data?.users || [];
@@ -256,40 +268,54 @@ function AdminDashboardContent() {
               <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
                 {activeTab === "overview" && "Super Admin Control Center"}
                 {activeTab === "users" && "User Directory & Account Controls"}
+                {activeTab === "staff" && "Internal Staff Onboarding"}
                 {activeTab === "verifications" && "KYC & Identity Verifications"}
                 {activeTab === "slots" && "Property Inspection Schedules"}
                 {activeTab === "audit" && "System Audit Trails"}
+                {activeTab === "finance" && "Finance & Accounting Workspace"}
+                {activeTab === "legal" && "Legal Practitioner Review Suite"}
+                {activeTab === "security" && "Account Security"}
               </h2>
               <p className="text-xs text-slate-500 mt-1">
                 {activeTab === "overview" &&
                   "Real-time overview of users, verification requests, and property inspection schedules."}
                 {activeTab === "users" &&
                   "Search registered accounts, modify roles, enforce account status, and assign custom referral codes."}
+                {activeTab === "staff" &&
+                  "Provision new Admin, Accountant, and Legal Practitioner accounts for the TAPRENT Staff Portal."}
                 {activeTab === "verifications" &&
                   "Inspect submitted government ID credentials, verify documents, and record dispute notes."}
                 {activeTab === "slots" &&
                   "Generate and configure bulk booking slots for physical property inspections."}
                 {activeTab === "audit" &&
                   "Review immutable system logs for administrative security actions."}
+                {activeTab === "finance" &&
+                  "Role-scoped workspace for TAPRENT Finance & Accounting operations."}
+                {activeTab === "legal" &&
+                  "Role-scoped workspace for TAPRENT Legal document vetting and stamping."}
+                {activeTab === "security" &&
+                  "Manage your TAPRENT staff password and keep your session credentials secure."}
               </p>
             </div>
-            <div className="flex gap-3">
-              <button
-                onClick={handleRefresh}
-                className="flex items-center gap-2 px-4 py-2 bg-[#0F3D26] hover:bg-[#0A2A1A] rounded-lg text-xs font-semibold text-white shadow-xs transition-all cursor-pointer"
-              >
-                <ArrowUpRight className="w-3.5 h-3.5" /> Refresh Live Metrics
-              </button>
-            </div>
+            {isAdmin && (
+              <div className="flex gap-3">
+                <button
+                  onClick={handleRefresh}
+                  className="flex items-center gap-2 px-4 py-2 bg-[#0F3D26] hover:bg-[#1A5C3A] rounded-lg text-xs font-semibold text-white shadow-xs transition-all cursor-pointer"
+                >
+                  <ArrowUpRight className="w-3.5 h-3.5" /> Refresh Live Metrics
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Metric Stats Cards Grid Component */}
-          {activeTab === "overview" && (
+          {isAdmin && activeTab === "overview" && (
             <StatsGrid stats={stats} isLoading={isLoadingStats} />
           )}
 
           {/* User Management View */}
-          {(activeTab === "overview" || activeTab === "users") && (
+          {isAdmin && (activeTab === "overview" || activeTab === "users") && (
             <div className="space-y-4">
               {activeTab === "users" && (
                 <UserFiltersBar
@@ -332,8 +358,16 @@ function AdminDashboardContent() {
             </div>
           )}
 
+          {/* Admin-Only Staff Onboarding Tab */}
+          {isAdmin && activeTab === "staff" && (
+            <OnboardStaffView
+              onSuccessToast={(msg) => showToast("success", msg)}
+              onErrorToast={(msg) => showToast("error", msg)}
+            />
+          )}
+
           {/* Dedicated KYC Verification Tab */}
-          {activeTab === "verifications" && (
+          {isAdmin && activeTab === "verifications" && (
             <KycVerificationQueue
               onSuccessToast={(msg) => showToast("success", msg)}
               onErrorToast={(msg) => showToast("error", msg)}
@@ -341,7 +375,7 @@ function AdminDashboardContent() {
           )}
 
           {/* Inspection Slots Batch Creation Form Component */}
-          {activeTab === "slots" && (
+          {isAdmin && activeTab === "slots" && (
             <InspectionSlotsForm
               propertyId={propertyId}
               setPropertyId={setPropertyId}
@@ -359,8 +393,44 @@ function AdminDashboardContent() {
           )}
 
           {/* System Audit Logs List Component */}
-          {(activeTab === "overview" || activeTab === "audit") && (
+          {isAdmin && (activeTab === "overview" || activeTab === "audit") && (
             <AuditLogsView auditLogs={auditLogs} isLoadingLogs={isLoadingLogs} />
+          )}
+
+          {/* Accountant Role-Scoped Workspace (Phase 3 will mount full /finance/* views) */}
+          {user?.role === "accountant" && activeTab === "finance" && (
+            <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-xs space-y-2">
+              <h3 className="text-base font-bold text-slate-900">
+                Welcome, {user.full_name}
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed max-w-2xl">
+                Your Accountant session is verified and isolated from Super Admin endpoints. The
+                full Finance &amp; Accounting suite (Overview, Wallets, Freeze Controls,
+                Transactions, Verification, and CSV Export) is queued for Phase 3.
+              </p>
+            </div>
+          )}
+
+          {/* Legal Practitioner Role-Scoped Workspace (Phase 4 will mount full /legal/* views) */}
+          {user?.role === "legal_practitioner" && activeTab === "legal" && (
+            <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-xs space-y-2">
+              <h3 className="text-base font-bold text-slate-900">
+                Welcome, {user.full_name}
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed max-w-2xl">
+                Your Legal Practitioner session is verified and isolated from Super Admin endpoints.
+                The full Legal Review Suite (Profile, Open Review Queue, Document 360 Review,
+                Approve &amp; Stamp, and Disapprove) is queued for Phase 4.
+              </p>
+            </div>
+          )}
+
+          {/* Account Security / Change Password (All Portal Staff Roles) */}
+          {activeTab === "security" && (
+            <ChangePasswordView
+              onSuccessToast={(msg) => showToast("success", msg)}
+              onErrorToast={(msg) => showToast("error", msg)}
+            />
           )}
         </div>
       </main>

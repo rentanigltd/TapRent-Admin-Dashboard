@@ -10,7 +10,7 @@ import { AdminSession, INITIAL_SESSION } from '@/lib/admin-session';
 import { SESSION_STORAGE_KEYS, supportsSessionLock, withSessionLock } from '@/lib/session-credentials';
 import type { SessionState } from '@/lib/admin-session';
 import type { AdminIdentity } from '@/lib/auth-contract';
-import type { LoginPayload, SignupPayload } from '@/types/auth';
+import type { ChangePasswordPayload, LoginPayload, SignupPayload } from '@/types/auth';
 import { AdminSessionBoundary } from '@/components/admin/AdminSessionBoundary';
 
 interface AuthContextType {
@@ -20,6 +20,7 @@ interface AuthContextType {
   isLoading: boolean;
   login: (payload: LoginPayload) => Promise<void>;
   register: (payload: SignupPayload) => Promise<void>;
+  changePassword: (payload: ChangePasswordPayload) => Promise<string>;
   logout: () => void;
   retrySession: () => Promise<void>;
 }
@@ -85,13 +86,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
   const logout = () => { void controller.logout(); router.replace('/login'); };
+  const changePassword = async (payload: ChangePasswordPayload): Promise<string> => {
+    const res = await authService.changePassword(payload);
+    if (res?.data?.access_token) {
+      await controller.applyRotatedTokens(res);
+    }
+    return res?.message || 'Password updated successfully.';
+  };
   // The former registration shortcut must not establish a session outside validation.
-  // Administrator provisioning has no documented public contract; no replacement is invented.
+  // Staff provisioning is exclusively performed by an authenticated Super Admin via POST /admin/staff.
   const register = async () => { throw new Error('Public administrator registration is unavailable. Contact your administrator for access.'); };
   const publicRoute = pathname === '/login' || pathname === '/signup';
 
   return (
-    <AuthContext.Provider value={{ user: session.user, session, isAuthenticated: session.status === 'authenticated', isLoading: session.status === 'checking', login, register, logout, retrySession }}>
+    <AuthContext.Provider value={{ user: session.user, session, isAuthenticated: session.status === 'authenticated', isLoading: session.status === 'checking', login, register, changePassword, logout, retrySession }}>
       {publicRoute ? children : (
         <AdminSessionBoundary state={session} onRetry={() => { void retrySession(); }} onSignIn={logout}>
           <React.Fragment key={session.key}>{children}</React.Fragment>

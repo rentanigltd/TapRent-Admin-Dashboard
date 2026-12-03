@@ -17,10 +17,13 @@ import {
   CreateBillingPlanPayload,
   CreateSingleSlotPayload,
   FlaggedReviewsResponseData,
+  InspectionFeeSettings,
   LedgerTransaction,
   ModerationReportDetailResponseData,
   ModerationReportFilterParams,
   ModerationReportsResponseData,
+  OnboardedStaffData,
+  OnboardStaffPayload,
   PendingServiceProviderProfile,
   PendingServiceProvidersResponseData,
   PlatformService,
@@ -30,6 +33,8 @@ import {
   SetStatePricePayload,
   StatePriceOverride,
   ToggleServiceMonetizationPayload,
+  UpdateFreemiumRulesPayload,
+  UpdateInspectionFeePayload,
   UpdateRolePayload,
   UpdateStatusPayload,
   UpdateWithdrawalFeePayload,
@@ -178,6 +183,18 @@ export const adminService = {
     return adminFetch<ApiResponse<AdminUser>>(`/admin/users/${userId}/verify`, {
       method: "POST",
       body: JSON.stringify(payloadBody),
+    });
+  },
+
+  /**
+   * POST /admin/staff - Onboard / Provision Internal Staff Account (Admin Only)
+   */
+  async onboardStaff(
+    payload: OnboardStaffPayload
+  ): Promise<ApiResponse<OnboardedStaffData>> {
+    return adminFetch<ApiResponse<OnboardedStaffData>>("/admin/staff", {
+      method: "POST",
+      body: JSON.stringify(payload),
     });
   },
 
@@ -434,6 +451,30 @@ export const adminService = {
     );
   },
 
+  /**
+   * GET /admin/billing/inspection-fee-settings - Get Current Inspection Fee Settings
+   */
+  async getInspectionFeeSettings(): Promise<ApiResponse<InspectionFeeSettings>> {
+    return adminFetch<ApiResponse<InspectionFeeSettings>>(
+      "/admin/billing/inspection-fee-settings"
+    );
+  },
+
+  /**
+   * PUT /admin/billing/inspection-fee-settings - Update Inspection Fee Settings
+   */
+  async updateInspectionFeeSettings(
+    payload: UpdateInspectionFeePayload
+  ): Promise<ApiResponse<InspectionFeeSettings>> {
+    return adminFetch<ApiResponse<InspectionFeeSettings>>(
+      "/admin/billing/inspection-fee-settings",
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
   // ==========================================
   // 8. DYNAMIC BILLING & STATE PRICING PLANS
   // ==========================================
@@ -456,6 +497,22 @@ export const adminService = {
   ): Promise<ApiResponse<{ is_monetized: boolean; service_code: string }>> {
     return adminFetch<ApiResponse<{ is_monetized: boolean; service_code: string }>>(
       `/admin/billing/services/${serviceCode}/monetization`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  /**
+   * PATCH /admin/billing/services/:service_code/freemium-rules - Update Service Freemium Rules
+   */
+  async updateServiceFreemiumRules(
+    serviceCode: string,
+    payload: UpdateFreemiumRulesPayload
+  ): Promise<ApiResponse<PlatformService>> {
+    return adminFetch<ApiResponse<PlatformService>>(
+      `/admin/billing/services/${serviceCode}/freemium-rules`,
       {
         method: "PATCH",
         body: JSON.stringify(payload),

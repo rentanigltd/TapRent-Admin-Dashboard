@@ -273,6 +273,26 @@ export class AdminSession {
     return this.run(generation => this.locked(() => this.validate(generation, false), this.controller.signal));
   };
 
+  /**
+   * Persists rotated credentials returned by `PATCH /user/password` and re-validates
+   * the session through `/user/profile` without weakening fail-closed invariants.
+   */
+  applyRotatedTokens = (response: unknown): Promise<boolean> => {
+    const previous = this.candidate;
+    if (!previous || this.state.status !== 'authenticated') return Promise.resolve(false);
+    return this.run(generation => this.locked(async () => {
+      if (generation !== this.generation) return false;
+      const stored = this.store.read();
+      if (!stored.credentials) return false;
+      const renewed = this.normalize(parseAdminLogin(response));
+      if (previous.credentials.userId && renewed.userId !== previous.credentials.userId) {
+        throw new IdentityError();
+      }
+      this.save({ ...renewed, refreshBlocked: false }, stored);
+      return this.validate(generation, false);
+    }, this.controller.signal));
+  };
+
   logout = (): Promise<LogoutResult> => {
     let credentials: Credentials | null = null;
     try { credentials = this.store.read().credentials; } catch { /* Still sign out locally. */ }
