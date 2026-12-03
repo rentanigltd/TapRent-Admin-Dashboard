@@ -123,7 +123,8 @@ export interface AuditLogItem {
   action: string;
   details?: string | Record<string, unknown> | null;
   ip_address?: string;
-  timestamp: string;
+  timestamp?: string;
+  created_at?: string;
 }
 
 export interface AuditLogFilterParams {

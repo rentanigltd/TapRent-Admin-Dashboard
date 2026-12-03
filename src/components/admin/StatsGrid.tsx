@@ -10,12 +10,33 @@ interface StatsGridProps {
   isLoading: boolean;
 }
 
+function toSafeNumber(value: unknown): number {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return 0;
+}
+
+function formatCompactNaira(amount: number): string {
+  if (amount >= 1_000_000_000) return `₦${(amount / 1_000_000_000).toFixed(1)}B`;
+  if (amount >= 1_000_000) return `₦${(amount / 1_000_000).toFixed(1)}M`;
+  if (amount >= 1_000) return `₦${(amount / 1_000).toFixed(1)}K`;
+  return `₦${amount.toLocaleString()}`;
+}
+
 export function StatsGrid({ stats, isLoading }: StatsGridProps) {
+  const totalUsers = toSafeNumber(stats.total_users ?? stats.users?.total);
+  const totalProperties = toSafeNumber(stats.total_properties);
+  const pendingKyc = toSafeNumber(stats.pending_kyc_count);
+  const escrowOrRevenue = toSafeNumber(stats.escrow_volume_naira ?? stats.total_revenue);
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
       <StatCard
         title="Total Platform Users"
-        value={isLoading ? '...' : stats.total_users.toLocaleString()}
+        value={isLoading ? '...' : totalUsers.toLocaleString()}
         icon={Users}
         subtext="+12.4% new registrations"
         subtextIcon={TrendingUp}
@@ -23,7 +44,7 @@ export function StatsGrid({ stats, isLoading }: StatsGridProps) {
 
       <StatCard
         title="Active Listings"
-        value={isLoading ? '...' : stats.total_properties.toLocaleString()}
+        value={isLoading ? '...' : totalProperties.toLocaleString()}
         icon={Building2}
         iconBgColor="bg-subtle border-hairline"
         iconTextColor="text-brand-dark"
@@ -34,7 +55,7 @@ export function StatsGrid({ stats, isLoading }: StatsGridProps) {
 
       <StatCard
         title="Pending KYC Audits"
-        value={isLoading ? '...' : stats.pending_kyc_count}
+        value={isLoading ? '...' : pendingKyc.toLocaleString()}
         icon={FileCheck}
         iconBgColor="bg-accent-pale border-accent/25"
         iconTextColor="text-accent-dark"
@@ -46,7 +67,7 @@ export function StatsGrid({ stats, isLoading }: StatsGridProps) {
 
       <StatCard
         title="Escrow Protected Volume"
-        value={`₦${(stats.escrow_volume_naira / 1000000).toFixed(1)}M`}
+        value={isLoading ? '...' : formatCompactNaira(escrowOrRevenue)}
         icon={ShieldCheck}
         subtext="100% Escrow Secured"
         subtextIcon={TrendingUp}
