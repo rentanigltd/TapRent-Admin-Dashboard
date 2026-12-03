@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Building2, Lock, Mail, Eye, EyeOff, ShieldCheck, ArrowRight, Loader2 } from 'lucide-react';
+import Image from 'next/image';
+import { Lock, Mail, Eye, EyeOff, ShieldCheck, ArrowRight, Loader2 } from 'lucide-react';
 import { useAuth } from '@/providers/AuthProvider';
 
 export default function AdminLoginPage() {
@@ -35,92 +36,131 @@ export default function AdminLoginPage() {
   const busy = isSubmitting || isLoading;
 
   return (
-    <div className="min-h-screen bg-[#0F3D26] flex items-center justify-center p-4">
-      {/* Background Subtle Gradient Overlay */}
-      <div className="absolute inset-0 bg-radial from-emerald-900/30 via-transparent to-black/60 pointer-events-none" />
+    <div className="min-h-screen bg-brand-deep flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+      {/* Subtle Brand Depth Backdrop */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(26,92,58,0.45)_0%,_rgba(7,41,24,0)_65%)] pointer-events-none" />
 
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 relative z-10 border border-emerald-500/20">
+      <div className="w-full max-w-md bg-card rounded-2xl shadow-2xl p-6 sm:p-8 relative z-10 border border-hairline">
         {/* Brand Header */}
-        <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-[#0F3D26] text-white flex items-center justify-center mx-auto mb-4 border border-emerald-400/30 shadow-lg">
-            <Building2 className="w-8 h-8 text-emerald-400" />
+        <div className="text-center mb-7">
+          <div className="w-14 h-14 rounded-2xl overflow-hidden mx-auto mb-4 ring-1 ring-hairline shadow-sm bg-brand-dark">
+            <Image
+              src="/brand/app-logo.jpg"
+              alt="TapRent logo"
+              width={56}
+              height={56}
+              className="w-14 h-14 object-cover"
+              priority
+            />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">TAPRENT Staff Portal</h1>
-          <p className="text-xs text-slate-500 mt-1">Sign in with your assigned Admin, Finance, or Legal credentials</p>
+          <p className="inline-flex items-center rounded-full bg-brand-pale px-3 py-1 text-[11px] font-semibold text-brand mb-2.5">
+            TapRent Internal Portal
+          </p>
+          <h1 className="text-2xl font-bold text-ink tracking-tight">Staff Sign In</h1>
+          <p className="text-xs sm:text-sm text-slate mt-1.5">
+            Sign in with your assigned Admin, Finance, or Legal credentials.
+          </p>
         </div>
 
-        {/* Error Alert */}
+        {/* Error / Status Alert */}
         {(error || session.message) && (
-          <div role={isLoading ? 'status' : 'alert'} className="mb-6 p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700">
+          <div
+            role={isLoading ? 'status' : 'alert'}
+            className={`mb-5 p-3.5 rounded-xl border text-xs font-medium ${
+              isLoading
+                ? 'bg-brand-pale border-brand/20 text-brand-dark'
+                : 'bg-error-bg border-error/20 text-error'
+            }`}
+          >
             {isLoading ? session.message : error || session.message}
-            {session.canRetry && <button type="button" onClick={() => { setError(null); void retrySession(); }} className="block mt-3 text-emerald-800 underline">Retry session check</button>}
+            {session.canRetry && (
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  void retrySession();
+                }}
+                className="block mt-2.5 font-semibold text-brand hover:text-brand-dark underline cursor-pointer"
+              >
+                Retry session check
+              </button>
+            )}
           </div>
         )}
 
         {/* Login Form */}
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs font-medium">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-slate-700 font-semibold mb-1">Staff Email Address</label>
+            <label htmlFor="staff-email" className="block text-xs font-medium text-slate mb-1.5">
+              Staff Email Address
+            </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-ash absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
+                id="staff-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="staff@taprent.ng"
                 disabled={busy}
                 required
-                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-emerald-600 font-medium disabled:opacity-60"
+                className="tr-input h-11 w-full text-sm pl-10 pr-4 disabled:opacity-60"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-slate-700 font-semibold mb-1">Password</label>
+            <label htmlFor="staff-password" className="block text-xs font-medium text-slate mb-1.5">
+              Password
+            </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-ash absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
+                id="staff-password"
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
                 disabled={busy}
                 required
-                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg pl-9 pr-10 py-2.5 focus:outline-none focus:border-emerald-600 font-medium disabled:opacity-60"
+                className="tr-input h-11 w-full text-sm pl-10 pr-11 disabled:opacity-60"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ash hover:text-ink p-1 rounded-md cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-[11px] pt-1">
-            <label className="flex items-center gap-2 text-slate-600 font-medium cursor-pointer">
-              <input type="checkbox" defaultChecked className="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />
+          <div className="flex items-center justify-between text-xs pt-1">
+            <label className="flex items-center gap-2 text-slate font-medium cursor-pointer">
+              <input
+                type="checkbox"
+                defaultChecked
+                className="rounded border-input-border text-brand focus:ring-brand accent-brand"
+              />
               Remember session
             </label>
-            <span className="text-slate-400 font-medium">
-              Need help? Contact Super Admin
-            </span>
+            <span className="text-ash">Need help? Contact Super Admin</span>
           </div>
 
           <button
             type="submit"
             disabled={busy}
-            className="w-full py-3 bg-[#0F3D26] hover:bg-[#1A5C3A] text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-xs cursor-pointer disabled:opacity-50 mt-4"
+            className="tr-btn-primary w-full h-11 mt-2 flex items-center justify-center gap-2 text-sm cursor-pointer disabled:opacity-50"
           >
             {busy ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-emerald-300" />
+                <Loader2 className="w-4 h-4 animate-spin text-brand-light" />
                 <span>Authenticating Staff Credentials...</span>
               </>
             ) : (
               <>
-                <span>Sign In to TAPRENT Portal</span>
+                <span>Sign In to TapRent Portal</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
@@ -128,16 +168,16 @@ export default function AdminLoginPage() {
         </form>
 
         {/* Access Notice */}
-        <div className="mt-8 pt-6 border-t border-slate-100 text-center">
-          <p className="text-xs text-slate-500">
+        <div className="mt-7 pt-5 border-t border-hairline text-center">
+          <p className="text-xs leading-relaxed text-ash">
             Internal staff access only. New Admin, Finance, and Legal accounts are onboarded exclusively by a Super Admin.
           </p>
         </div>
 
         {/* Security Badge */}
-        <div className="mt-6 flex items-center justify-center gap-1.5 text-[10px] text-emerald-800 font-semibold">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-          <span>TAPRENT Encrypted Administrative Gateway</span>
+        <div className="mt-5 flex items-center justify-center gap-1.5 text-[11px] text-brand font-medium">
+          <ShieldCheck className="w-3.5 h-3.5 text-brand" />
+          <span>TapRent Encrypted Administrative Gateway</span>
         </div>
       </div>
     </div>

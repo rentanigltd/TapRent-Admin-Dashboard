@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { Building2, ShieldCheck, KeyRound, ArrowRight, Loader2, RefreshCw } from 'lucide-react';
+import { ShieldCheck, KeyRound, ArrowRight, Loader2, RefreshCw } from 'lucide-react';
 import { authService } from '@/services/authService';
 import { useAuth } from '@/providers/AuthProvider';
 
@@ -45,8 +46,9 @@ export default function VerifyOtpPage() {
       } else {
         setError(res.message || 'OTP verification failed.');
       }
-    } catch (err: any) {
-      setError(err.message || 'Invalid or expired OTP code.');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Invalid or expired OTP code.';
+      setError(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -68,57 +70,70 @@ export default function VerifyOtpPage() {
       } else {
         setError(res.message || 'Failed to resend OTP.');
       }
-    } catch (err: any) {
-      setError(err.message || 'Unable to resend OTP.');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unable to resend OTP.';
+      setError(message);
     } finally {
       setIsResending(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#0F3D26] flex items-center justify-center p-4">
-      {/* Background Subtle Gradient Overlay */}
-      <div className="absolute inset-0 bg-radial from-emerald-900/30 via-transparent to-black/60 pointer-events-none" />
+    <div className="min-h-screen bg-brand-deep flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(26,92,58,0.45)_0%,_rgba(7,41,24,0)_65%)] pointer-events-none" />
 
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 relative z-10 border border-emerald-500/20">
+      <div className="w-full max-w-md bg-card rounded-2xl shadow-2xl p-6 sm:p-8 relative z-10 border border-hairline">
         {/* Brand Header */}
         <div className="text-center mb-6">
-          <div className="w-14 h-14 rounded-2xl bg-[#0F3D26] text-white flex items-center justify-center mx-auto mb-3 border border-emerald-400/30 shadow-lg">
-            <Building2 className="w-8 h-8 text-emerald-400" />
+          <div className="w-14 h-14 rounded-2xl overflow-hidden mx-auto mb-4 ring-1 ring-hairline shadow-sm bg-brand-dark">
+            <Image
+              src="/brand/app-logo.jpg"
+              alt="TapRent logo"
+              width={56}
+              height={56}
+              className="w-14 h-14 object-cover"
+              priority
+            />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Account Verification</h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Enter the OTP code sent to <span className="font-semibold text-slate-800">{user?.email || user?.phone_number || 'your contact'}</span>
+          <h1 className="text-2xl font-bold text-ink tracking-tight">Account Verification</h1>
+          <p className="text-xs sm:text-sm text-slate mt-1.5">
+            Enter the OTP code sent to{' '}
+            <span className="font-semibold text-ink">
+              {user?.email || user?.phone_number || 'your contact'}
+            </span>
           </p>
         </div>
 
         {/* Alerts */}
         {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs font-semibold text-red-700">
+          <div role="alert" className="mb-4 p-3.5 bg-error-bg border border-error/20 rounded-xl text-xs font-medium text-error">
             {error}
           </div>
         )}
 
         {successMsg && (
-          <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs font-semibold text-emerald-700">
+          <div role="status" className="mb-4 p-3.5 bg-brand-pale border border-brand/20 rounded-xl text-xs font-medium text-brand-dark">
             {successMsg}
           </div>
         )}
 
         {/* Verification Form */}
-        <form onSubmit={handleVerify} className="space-y-4 text-xs font-medium">
+        <form onSubmit={handleVerify} className="space-y-4">
           <div>
-            <label className="block text-slate-700 font-semibold mb-1 text-center">OTP Verification Code</label>
+            <label htmlFor="otp-code" className="block text-xs font-medium text-slate mb-1.5 text-center">
+              OTP Verification Code
+            </label>
             <div className="relative max-w-xs mx-auto">
-              <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <KeyRound className="w-4 h-4 text-ash absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
+                id="otp-code"
                 type="text"
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value)}
                 placeholder="1 2 3 4 5 6"
                 maxLength={6}
                 required
-                className="w-full bg-slate-50 border border-slate-300 text-slate-900 text-center tracking-widest text-base font-bold rounded-lg pl-9 pr-4 py-3 focus:outline-none focus:border-emerald-600"
+                className="tr-input h-12 w-full text-center tracking-widest text-base font-bold pl-10 pr-4 font-mono"
               />
             </div>
           </div>
@@ -126,11 +141,11 @@ export default function VerifyOtpPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-3 bg-[#0F3D26] hover:bg-[#0A2A1A] text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-xs cursor-pointer disabled:opacity-50 mt-4"
+            className="tr-btn-primary w-full h-11 mt-2 flex items-center justify-center gap-2 text-sm cursor-pointer disabled:opacity-50"
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-emerald-300" />
+                <Loader2 className="w-4 h-4 animate-spin text-brand-light" />
                 <span>Verifying Account...</span>
               </>
             ) : (
@@ -143,11 +158,12 @@ export default function VerifyOtpPage() {
         </form>
 
         {/* Resend OTP Action */}
-        <div className="mt-6 pt-5 border-t border-slate-100 text-center">
+        <div className="mt-6 pt-5 border-t border-hairline text-center">
           <button
+            type="button"
             onClick={handleResendOtp}
             disabled={isResending}
-            className="inline-flex items-center gap-1.5 text-xs text-emerald-700 font-bold hover:underline cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 text-xs text-brand font-semibold hover:text-brand-dark hover:underline cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isResending ? 'animate-spin' : ''}`} />
             <span>Resend OTP Verification Code</span>
@@ -155,9 +171,9 @@ export default function VerifyOtpPage() {
         </div>
 
         {/* Security Badge */}
-        <div className="mt-4 flex items-center justify-center gap-1.5 text-[10px] text-emerald-800 font-semibold">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-          <span>Renta Two-Factor Identity Verification Protocol</span>
+        <div className="mt-5 flex items-center justify-center gap-1.5 text-[11px] text-brand font-medium">
+          <ShieldCheck className="w-3.5 h-3.5 text-brand" />
+          <span>TapRent Two-Factor Identity Verification Protocol</span>
         </div>
       </div>
     </div>

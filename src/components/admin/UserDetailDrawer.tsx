@@ -53,15 +53,15 @@ export function UserDetailDrawer({
     accountant: "bg-teal-100 text-teal-800 border-teal-200",
     legal_practitioner: "bg-rose-100 text-rose-800 border-rose-200",
     landlord: "bg-blue-100 text-blue-800 border-blue-200",
-    tenant: "bg-emerald-100 text-emerald-800 border-emerald-200",
+    tenant: "bg-emerald-100 text-brand-dark border-brand/25",
     agent: "bg-amber-100 text-amber-800 border-amber-200",
     service_provider: "bg-indigo-100 text-indigo-800 border-indigo-200",
   };
 
   const statusColors: Record<AccountStatus, string> = {
-    active: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    active: "bg-brand-pale text-brand border-brand/25",
     suspended: "bg-red-50 text-red-700 border-red-200",
-    deactivated: "bg-slate-100 text-slate-700 border-slate-300",
+    deactivated: "bg-subtle text-charcoal border-input-border",
     flagged: "bg-amber-50 text-amber-700 border-amber-200",
     pending: "bg-yellow-50 text-yellow-700 border-yellow-200",
     banned: "bg-red-100 text-red-800 border-red-300",
@@ -71,29 +71,29 @@ export function UserDetailDrawer({
     <div className="fixed inset-0 z-50 overflow-hidden">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity cursor-pointer animate-in fade-in"
+        className="fixed inset-0 bg-brand-deep/45 backdrop-blur-xs transition-opacity cursor-pointer"
         onClick={onClose}
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <aside className="w-screen max-w-md bg-white border-l border-slate-200 shadow-2xl flex flex-col justify-between overflow-y-auto animate-in slide-in-from-right duration-200">
+        <aside className="w-screen max-w-md bg-card border-l border-hairline shadow-2xl flex flex-col justify-between overflow-y-auto animate-in slide-in-from-right duration-200">
           <div>
             {/* Header */}
-            <div className="p-6 border-b border-slate-100 flex items-start justify-between bg-slate-50/50">
+            <div className="p-6 border-b border-hairline flex items-start justify-between bg-canvas/50">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-[#0F3D26] text-white flex items-center justify-center font-bold text-base shadow-sm">
+                <div className="w-12 h-12 rounded-xl bg-brand-dark text-white flex items-center justify-center font-bold text-base shadow-sm">
                   {initials || "U"}
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-slate-900 leading-tight">
+                  <h2 className="text-base font-bold text-ink leading-tight">
                     {user.full_name}
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">{user.email}</p>
+                  <p className="text-xs text-ash mt-0.5">{user.email}</p>
                 </div>
               </div>
               <button
                 onClick={onClose}
-                className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                className="text-silver hover:text-charcoal p-1.5 rounded-lg hover:bg-subtle transition-colors cursor-pointer"
                 aria-label="Close user profile"
               >
                 <X className="w-4 h-4" />
@@ -101,7 +101,7 @@ export function UserDetailDrawer({
             </div>
 
             {/* Quick Badges & Actions */}
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+            <div className="p-6 border-b border-hairline flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
                 <span
                   className={`px-2.5 py-1 rounded-md text-[11px] font-bold border capitalize ${roleColors[user.role]}`}
@@ -117,13 +117,13 @@ export function UserDetailDrawer({
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => onOpenActionModal(user, "role")}
-                  className="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                  className="px-2.5 py-1 rounded-lg border border-hairline text-charcoal hover:bg-subtle text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   <KeyRound className="w-3 h-3 text-purple-600" /> Change Role
                 </button>
                 <button
                   onClick={() => onOpenActionModal(user, "status")}
-                  className="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                  className="px-2.5 py-1 rounded-lg border border-hairline text-charcoal hover:bg-subtle text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   <AlertTriangle className="w-3 h-3 text-amber-600" /> Status
                 </button>
@@ -134,56 +134,56 @@ export function UserDetailDrawer({
             <div className="p-6 space-y-6 text-xs">
               {/* Contact & Verification Information */}
               <div>
-                <h3 className="font-bold text-slate-900 uppercase tracking-wider text-[11px] mb-3 text-slate-400">
+                <h3 className="font-bold text-ink uppercase tracking-wider text-[11px] mb-3 text-silver">
                   Account Verification & Contact
                 </h3>
-                <div className="space-y-2.5 bg-slate-50/80 p-3.5 rounded-xl border border-slate-100">
+                <div className="space-y-2.5 bg-canvas/80 p-3.5 rounded-xl border border-hairline">
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2 text-slate-600">
-                      <Phone className="w-3.5 h-3.5 text-slate-400" /> Phone:
+                    <span className="flex items-center gap-2 text-slate">
+                      <Phone className="w-3.5 h-3.5 text-silver" /> Phone:
                     </span>
-                    <span className="font-semibold text-slate-900">{user.phone_number}</span>
+                    <span className="font-semibold text-ink">{user.phone_number}</span>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-600 pl-5.5">Phone Verification:</span>
+                    <span className="text-slate pl-5.5">Phone Verification:</span>
                     {user.is_phone_verified ? (
-                      <span className="flex items-center gap-1 text-emerald-700 font-bold text-[11px]">
+                      <span className="flex items-center gap-1 text-brand font-bold text-[11px]">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Verified
                       </span>
                     ) : (
-                      <span className="flex items-center gap-1 text-slate-500 font-medium text-[11px]">
-                        <XCircle className="w-3.5 h-3.5 text-slate-400" /> Unverified
+                      <span className="flex items-center gap-1 text-ash font-medium text-[11px]">
+                        <XCircle className="w-3.5 h-3.5 text-silver" /> Unverified
                       </span>
                     )}
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2 text-slate-600">
-                      <Mail className="w-3.5 h-3.5 text-slate-400" /> Email Verification:
+                    <span className="flex items-center gap-2 text-slate">
+                      <Mail className="w-3.5 h-3.5 text-silver" /> Email Verification:
                     </span>
                     {user.is_email_verified ? (
-                      <span className="flex items-center gap-1 text-emerald-700 font-bold text-[11px]">
+                      <span className="flex items-center gap-1 text-brand font-bold text-[11px]">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Verified
                       </span>
                     ) : (
-                      <span className="flex items-center gap-1 text-slate-500 font-medium text-[11px]">
-                        <XCircle className="w-3.5 h-3.5 text-slate-400" /> Unverified
+                      <span className="flex items-center gap-1 text-ash font-medium text-[11px]">
+                        <XCircle className="w-3.5 h-3.5 text-silver" /> Unverified
                       </span>
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between pt-1 border-t border-slate-200/60">
-                    <span className="flex items-center gap-2 text-slate-600">
-                      <Tag className="w-3.5 h-3.5 text-slate-400" /> Referral Code:
+                  <div className="flex items-center justify-between pt-1 border-t border-hairline/60">
+                    <span className="flex items-center gap-2 text-slate">
+                      <Tag className="w-3.5 h-3.5 text-silver" /> Referral Code:
                     </span>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200">
+                      <span className="font-mono font-bold text-ink bg-card px-2 py-0.5 rounded border border-hairline">
                         {user.referral_code || "None"}
                       </span>
                       <button
                         onClick={() => onOpenActionModal(user, "referral")}
-                        className="text-emerald-700 hover:text-emerald-800 font-semibold text-[11px] cursor-pointer"
+                        className="text-brand hover:text-brand-dark font-semibold text-[11px] cursor-pointer"
                       >
                         Edit
                       </button>
@@ -195,7 +195,7 @@ export function UserDetailDrawer({
               {/* KYC Information Section */}
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-bold uppercase tracking-wider text-[11px] text-slate-400">
+                  <h3 className="font-bold uppercase tracking-wider text-[11px] text-silver">
                     KYC & Identity Verification
                   </h3>
                   {user.kyc?.verification_status !== "verified" && (
@@ -208,13 +208,13 @@ export function UserDetailDrawer({
                   )}
                 </div>
 
-                <div className="space-y-2.5 bg-slate-50/80 p-3.5 rounded-xl border border-slate-100">
+                <div className="space-y-2.5 bg-canvas/80 p-3.5 rounded-xl border border-hairline">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-600">KYC Status:</span>
+                    <span className="text-slate">KYC Status:</span>
                     <span
                       className={`font-bold capitalize text-[11px] px-2 py-0.5 rounded ${
                         user.kyc?.verification_status === "verified"
-                          ? "bg-emerald-100 text-emerald-800"
+                          ? "bg-emerald-100 text-brand-dark"
                           : user.kyc?.verification_status === "rejected"
                           ? "bg-red-100 text-red-800"
                           : "bg-amber-100 text-amber-800"
@@ -225,22 +225,22 @@ export function UserDetailDrawer({
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-600">Document Type:</span>
-                    <span className="font-semibold text-slate-900 uppercase">
+                    <span className="text-slate">Document Type:</span>
+                    <span className="font-semibold text-ink uppercase">
                       {user.kyc?.id_type || "None"}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-600">ID Number:</span>
+                    <span className="text-slate">ID Number:</span>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono font-bold text-slate-900">
+                      <span className="font-mono font-bold text-ink">
                         {maskIdNumber(user.kyc?.id_number)}
                       </span>
                       {user.kyc?.id_number && (
                         <button
                           onClick={() => setShowFullIdNumber(!showFullIdNumber)}
-                          className="text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer"
+                          className="text-silver hover:text-charcoal p-0.5 cursor-pointer"
                           title={showFullIdNumber ? "Hide number" : "Reveal number"}
                         >
                           {showFullIdNumber ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -250,8 +250,8 @@ export function UserDetailDrawer({
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-600">State / LGA:</span>
-                    <span className="font-semibold text-slate-900">
+                    <span className="text-slate">State / LGA:</span>
+                    <span className="font-semibold text-ink">
                       {user.kyc?.state || "N/A"} {user.kyc?.lga ? `(${user.kyc.lga})` : ""}
                     </span>
                   </div>
@@ -264,11 +264,11 @@ export function UserDetailDrawer({
                   )}
 
                   {user.kyc?.id_image_url && (
-                    <div className="pt-2 border-t border-slate-200">
-                      <span className="text-slate-600 block mb-1.5">Document Preview:</span>
+                    <div className="pt-2 border-t border-hairline">
+                      <span className="text-slate block mb-1.5">Document Preview:</span>
                       <div
                         onClick={() => onOpenKycReview(user)}
-                        className="h-28 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity relative group"
+                        className="h-28 rounded-lg overflow-hidden border border-hairline bg-subtle flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity relative group"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -276,7 +276,7 @@ export function UserDetailDrawer({
                           alt="Identity Document"
                           className="w-full h-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white font-bold text-xs transition-opacity">
+                        <div className="absolute inset-0 bg-brand-deep/45 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white font-semibold text-xs transition-opacity">
                           Click to Inspect & Verify
                         </div>
                       </div>
@@ -287,23 +287,23 @@ export function UserDetailDrawer({
 
               {/* Audit Metadata */}
               <div>
-                <h3 className="font-bold text-slate-900 uppercase tracking-wider text-[11px] mb-2 text-slate-400">
+                <h3 className="font-bold text-ink uppercase tracking-wider text-[11px] mb-2 text-silver">
                   System Record
                 </h3>
-                <div className="space-y-1.5 text-slate-500 text-[11px] bg-slate-50/50 p-3 rounded-lg border border-slate-100">
+                <div className="space-y-1.5 text-ash text-[11px] bg-canvas/50 p-3 rounded-lg border border-hairline">
                   <div className="flex justify-between">
                     <span>User ID:</span>
-                    <span className="font-mono text-slate-700">{user.id}</span>
+                    <span className="font-mono text-charcoal">{user.id}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Created:</span>
-                    <span className="text-slate-700">
+                    <span className="text-charcoal">
                       {user.created_at ? new Date(user.created_at).toLocaleString() : "N/A"}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Last Updated:</span>
-                    <span className="text-slate-700">
+                    <span className="text-charcoal">
                       {user.updated_at ? new Date(user.updated_at).toLocaleString() : "N/A"}
                     </span>
                   </div>
@@ -313,10 +313,10 @@ export function UserDetailDrawer({
           </div>
 
           {/* Drawer Footer */}
-          <div className="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end">
+          <div className="p-4 border-t border-hairline bg-canvas flex items-center justify-end">
             <button
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-semibold text-slate-700 text-xs transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-hairline bg-card hover:bg-subtle font-semibold text-charcoal text-xs transition-colors cursor-pointer"
             >
               Close
             </button>

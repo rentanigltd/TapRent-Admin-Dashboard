@@ -106,10 +106,10 @@ export function FinanceTransactionsView({
 
   return (
     <div className="space-y-5">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-slate-100 flex flex-wrap items-center gap-3 text-xs">
+      <div className="bg-card rounded-2xl border border-hairline shadow-xs overflow-hidden">
+        <div className="p-4 border-b border-hairline flex flex-wrap items-center gap-3 text-xs">
           <div className="relative flex-1 min-w-[220px]">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-silver absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
@@ -118,7 +118,7 @@ export function FinanceTransactionsView({
                 setPage(1);
               }}
               placeholder="Search by reference, user name, or property..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
+              className="w-full bg-canvas border border-hairline rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
             />
           </div>
 
@@ -128,7 +128,7 @@ export function FinanceTransactionsView({
               setStatus(e.target.value);
               setPage(1);
             }}
-            className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-medium text-slate-700"
+            className="bg-canvas border border-hairline rounded-lg px-3 py-2 font-medium text-charcoal"
           >
             <option value="">All Statuses</option>
             <option value="completed">Completed</option>
@@ -142,7 +142,7 @@ export function FinanceTransactionsView({
               setPaymentChannel(e.target.value);
               setPage(1);
             }}
-            className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-medium text-slate-700"
+            className="bg-canvas border border-hairline rounded-lg px-3 py-2 font-medium text-charcoal"
           >
             <option value="">All Channels</option>
             <option value="paystack">Paystack</option>
@@ -153,7 +153,7 @@ export function FinanceTransactionsView({
           <button
             type="button"
             onClick={() => void txnsQuery.refetch()}
-            className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
+            className="p-2 rounded-lg border border-hairline text-slate hover:bg-subtle cursor-pointer"
             title="Refresh transactions"
           >
             <RefreshCw className="w-4 h-4" />
@@ -163,7 +163,7 @@ export function FinanceTransactionsView({
             type="button"
             disabled={isExporting}
             onClick={() => void handleExportCsv()}
-            className="px-3.5 py-2 rounded-lg bg-[#0F3D26] hover:bg-[#1A5C3A] text-white font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-3.5 py-2 rounded-lg bg-brand hover:bg-brand-dark text-white font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             {isExporting ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -175,8 +175,8 @@ export function FinanceTransactionsView({
         </div>
 
         {txnsQuery.isLoading ? (
-          <div className="p-10 flex items-center justify-center gap-2 text-xs text-slate-500">
-            <Loader2 className="w-4 h-4 animate-spin text-[#1A5C3A]" />
+          <div className="p-10 flex items-center justify-center gap-2 text-xs text-ash">
+            <Loader2 className="w-4 h-4 animate-spin text-brand" />
             <span>Loading financial transactions...</span>
           </div>
         ) : txnsQuery.error ? (
@@ -189,13 +189,13 @@ export function FinanceTransactionsView({
             </span>
           </div>
         ) : transactions.length === 0 ? (
-          <div className="p-10 text-center text-xs text-slate-500">
+          <div className="p-10 text-center text-xs text-ash">
             No transactions match the selected filters.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200">
+              <thead className="bg-canvas text-ash uppercase text-[10px] border-b border-hairline">
                 <tr>
                   <th className="px-6 py-3">Reference &amp; Date</th>
                   <th className="px-4 py-3">User</th>
@@ -205,27 +205,27 @@ export function FinanceTransactionsView({
                   <th className="px-6 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-hairline">
                 {transactions.map((tx) => (
-                  <tr key={tx.app_txn_id} className="hover:bg-slate-50/70">
+                  <tr key={tx.app_txn_id} className="hover:bg-subtle/70">
                     <td className="px-6 py-3.5">
-                      <p className="font-bold text-slate-900">{tx.transaction_reference}</p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="font-bold text-ink">{tx.transaction_reference}</p>
+                      <p className="text-[11px] text-silver">
                         {new Date(tx.transaction_date).toLocaleString()}
                       </p>
                     </td>
-                    <td className="px-4 py-3.5 font-medium text-slate-800">
+                    <td className="px-4 py-3.5 font-medium text-charcoal">
                       {tx.user_name || tx.user_id}
                     </td>
-                    <td className="px-4 py-3.5 text-slate-600">
-                      <p className="font-semibold text-slate-800">
+                    <td className="px-4 py-3.5 text-slate">
+                      <p className="font-semibold text-charcoal">
                         {tx.category.replace(/_/g, " ")}
                       </p>
-                      <p className="text-[11px] text-slate-500">{tx.payment_channel}</p>
+                      <p className="text-[11px] text-ash">{tx.payment_channel}</p>
                     </td>
                     <td className="px-4 py-3.5">
-                      <p className="font-bold text-slate-900">{formatNgn(tx.gross_amount)}</p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="font-bold text-ink">{formatNgn(tx.gross_amount)}</p>
+                      <p className="text-[11px] text-ash">
                         Fee: {formatNgn(tx.platform_fee)} · Net: {formatNgn(tx.net_amount)}
                       </p>
                     </td>
@@ -233,7 +233,7 @@ export function FinanceTransactionsView({
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                           tx.status === "completed" || tx.status === "success"
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            ? "bg-brand-pale text-brand border border-brand/25"
                             : tx.status === "failed"
                               ? "bg-red-50 text-red-700 border border-red-200"
                               : "bg-amber-50 text-amber-800 border border-amber-200"
@@ -249,7 +249,7 @@ export function FinanceTransactionsView({
                           setSelectedTxnId(tx.app_txn_id);
                           setVerificationResult(null);
                         }}
-                        className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg border border-hairline text-charcoal hover:bg-subtle font-semibold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>Inspect / Verify</span>
@@ -263,14 +263,14 @@ export function FinanceTransactionsView({
         )}
 
         {transactions.length > 0 && (
-          <div className="px-6 py-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <div className="px-6 py-3 border-t border-hairline flex items-center justify-between text-xs text-ash">
             <span>Page {page}</span>
             <div className="flex gap-2">
               <button
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="px-3 py-1 rounded border border-slate-200 disabled:opacity-40 cursor-pointer"
+                className="px-3 py-1 rounded border border-hairline disabled:opacity-40 cursor-pointer"
               >
                 Previous
               </button>
@@ -278,7 +278,7 @@ export function FinanceTransactionsView({
                 type="button"
                 disabled={transactions.length < 20}
                 onClick={() => setPage((p) => p + 1)}
-                className="px-3 py-1 rounded border border-slate-200 disabled:opacity-40 cursor-pointer"
+                className="px-3 py-1 rounded border border-hairline disabled:opacity-40 cursor-pointer"
               >
                 Next
               </button>
@@ -289,16 +289,16 @@ export function FinanceTransactionsView({
 
       {/* Transaction Detail + Dual-Mode Verify + Retry Transfer Modal */}
       {selectedTxnId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-xl max-h-[85vh] flex flex-col border border-slate-200 overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-              <h4 className="text-sm font-bold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-deep/55 backdrop-blur-xs backdrop-blur-xs">
+          <div className="bg-card rounded-2xl shadow-xl w-full max-w-xl max-h-[85vh] flex flex-col border border-hairline overflow-hidden">
+            <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
+              <h4 className="text-sm font-bold text-ink">
                 Transaction Reconciliation &amp; Detail
               </h4>
               <button
                 type="button"
                 onClick={() => setSelectedTxnId("")}
-                className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                className="text-silver hover:text-charcoal p-1 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -306,56 +306,56 @@ export function FinanceTransactionsView({
 
             <div className="p-6 overflow-y-auto space-y-4 text-xs">
               {detailQuery.isLoading ? (
-                <div className="py-8 flex items-center justify-center gap-2 text-slate-500">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#1A5C3A]" />
+                <div className="py-8 flex items-center justify-center gap-2 text-ash">
+                  <Loader2 className="w-4 h-4 animate-spin text-brand" />
                   <span>Loading transaction detail...</span>
                 </div>
               ) : detailQuery.data?.data ? (
                 <>
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-2 gap-3">
+                  <div className="p-4 rounded-xl bg-canvas border border-hairline grid grid-cols-2 gap-3">
                     <div>
-                      <p className="text-slate-500">Reference</p>
-                      <p className="font-bold text-slate-900">
+                      <p className="text-ash">Reference</p>
+                      <p className="font-bold text-ink">
                         {detailQuery.data.data.transaction_reference}
                       </p>
                     </div>
                     <div>
-                      <p className="text-slate-500">Status</p>
-                      <p className="font-bold uppercase text-slate-900">
+                      <p className="text-ash">Status</p>
+                      <p className="font-bold uppercase text-ink">
                         {detailQuery.data.data.status}
                       </p>
                     </div>
                     <div>
-                      <p className="text-slate-500">Gross / Platform Fee / Net</p>
-                      <p className="font-bold text-slate-900">
+                      <p className="text-ash">Gross / Platform Fee / Net</p>
+                      <p className="font-bold text-ink">
                         {formatNgn(detailQuery.data.data.gross_amount)} /{" "}
                         {formatNgn(detailQuery.data.data.platform_fee)} /{" "}
                         {formatNgn(detailQuery.data.data.net_amount)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-slate-500">Channel / Origin</p>
-                      <p className="font-semibold text-slate-800">
+                      <p className="text-ash">Channel / Origin</p>
+                      <p className="font-semibold text-charcoal">
                         {detailQuery.data.data.payment_channel} (
                         {detailQuery.data.data.record_origin || "ledger"})
                       </p>
                     </div>
                     {detailQuery.data.data.narration && (
                       <div className="col-span-2">
-                        <p className="text-slate-500">Narration</p>
-                        <p className="text-slate-800">{detailQuery.data.data.narration}</p>
+                        <p className="text-ash">Narration</p>
+                        <p className="text-charcoal">{detailQuery.data.data.narration}</p>
                       </div>
                     )}
                   </div>
 
                   {verificationResult && (
-                    <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5 text-emerald-950">
+                    <div className="p-4 rounded-xl bg-brand-pale border border-brand/25 space-y-1.5 text-emerald-950">
                       <div className="flex items-center gap-1.5 font-bold">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+                        <CheckCircle2 className="w-4 h-4 text-brand" />
                         <span>Verification Result ({verificationResult.verification_mode})</span>
                       </div>
                       <p>{verificationResult.summary_message}</p>
-                      <p className="text-[11px] text-emerald-800">
+                      <p className="text-[11px] text-brand-dark">
                         Status: {verificationResult.local_status_before} →{" "}
                         {verificationResult.local_status_after} · Gateway:{" "}
                         {verificationResult.gateway_status || "n/a"} · Ledger Balanced:{" "}
@@ -369,7 +369,7 @@ export function FinanceTransactionsView({
                       type="button"
                       disabled={verifyMutation.isPending}
                       onClick={() => void handleVerify(detailQuery.data!.data!.app_txn_id)}
-                      className="px-4 py-2 rounded-lg bg-[#0F3D26] hover:bg-[#1A5C3A] text-white font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2 rounded-lg bg-brand hover:bg-brand-dark text-white font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       {verifyMutation.isPending ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -400,7 +400,7 @@ export function FinanceTransactionsView({
                   </div>
                 </>
               ) : (
-                <p className="text-slate-500">Unable to load transaction detail.</p>
+                <p className="text-ash">Unable to load transaction detail.</p>
               )}
             </div>
           </div>

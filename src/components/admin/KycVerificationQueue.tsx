@@ -51,22 +51,22 @@ export function KycVerificationQueue({
   return (
     <div className="space-y-4">
       {/* Top Banner & Search */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-5 bg-white border border-slate-200 rounded-xl shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-5 bg-card border border-hairline rounded-xl shadow-2xs">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-bold text-slate-900">KYC Verification Queue</h3>
+            <h3 className="text-base font-bold text-ink">KYC Verification Queue</h3>
             <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
               {total} Pending
             </span>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-ash mt-0.5">
             Review applicant identity documents, National Identity Numbers (NIN), and certificates.
           </p>
         </div>
 
         {/* Search Filter */}
         <div className="relative w-72">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-silver absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search pending applicants..."
@@ -75,17 +75,17 @@ export function KycVerificationQueue({
               setSearch(e.target.value);
               setPage(1);
             }}
-            className="w-full bg-slate-50 text-slate-800 text-xs rounded-lg pl-8 pr-3 py-2 border border-slate-200 focus:outline-none focus:border-emerald-600 transition-colors"
+            className="w-full bg-canvas text-charcoal text-xs rounded-lg pl-8 pr-3 py-2 border border-hairline focus:outline-none focus:border-brand focus:bg-card transition-colors"
           />
         </div>
       </div>
 
       {/* Verification Queue Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div className="tr-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider">
+              <tr className="bg-canvas border-b border-hairline text-slate font-semibold uppercase tracking-wider">
                 <th className="p-4">Applicant</th>
                 <th className="p-4">Role</th>
                 <th className="p-4">ID Type & Number</th>
@@ -94,10 +94,10 @@ export function KycVerificationQueue({
                 <th className="p-4 text-right">Review Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-medium">
+            <tbody className="divide-y divide-hairline font-medium">
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="p-12 text-center text-slate-400">
+                  <td colSpan={6} className="p-12 text-center text-silver">
                     <div className="flex items-center justify-center gap-2">
                       <Clock className="w-4 h-4 animate-spin text-emerald-600" />
                       Loading pending verification queue...
@@ -106,11 +106,11 @@ export function KycVerificationQueue({
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-12 text-center text-slate-400">
+                  <td colSpan={6} className="p-12 text-center text-silver">
                     <div className="max-w-sm mx-auto space-y-2">
                       <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto" />
-                      <p className="font-bold text-slate-700">No Pending Verifications</p>
-                      <p className="text-slate-500 text-[11px]">
+                      <p className="font-bold text-charcoal">No Pending Verifications</p>
+                      <p className="text-ash text-[11px]">
                         All submitted identity documents have been reviewed. New applications will appear here automatically.
                       </p>
                     </div>
@@ -118,22 +118,22 @@ export function KycVerificationQueue({
                 </tr>
               ) : (
                 users.map((user) => (
-                  <tr key={user.id} className="hover:bg-slate-50/80 transition-colors">
+                  <tr key={user.id} className="hover:bg-subtle/80 transition-colors">
                     <td className="p-4">
-                      <p className="font-semibold text-slate-900">{user.full_name}</p>
-                      <p className="text-[11px] text-slate-500">{user.email}</p>
-                      <p className="text-[10px] text-slate-400">{user.phone_number}</p>
+                      <p className="font-semibold text-ink">{user.full_name}</p>
+                      <p className="text-[11px] text-ash">{user.email}</p>
+                      <p className="text-[10px] text-silver">{user.phone_number}</p>
                     </td>
 
                     <td className="p-4">
-                      <span className="capitalize px-2 py-0.5 rounded font-bold text-[11px] bg-slate-100 text-slate-700 border border-slate-200">
+                      <span className="capitalize px-2 py-0.5 rounded font-bold text-[11px] bg-subtle text-charcoal border border-hairline">
                         {user.role.replace("_", " ")}
                       </span>
                     </td>
 
                     <td className="p-4">
-                      <p className="font-bold text-slate-800 uppercase">{user.kyc?.id_type || "N/A"}</p>
-                      <p className="font-mono text-[11px] text-slate-500">
+                      <p className="font-bold text-charcoal uppercase">{user.kyc?.id_type || "N/A"}</p>
+                      <p className="font-mono text-[11px] text-ash">
                         {user.kyc?.id_number
                           ? user.kyc.id_number.length > 4
                             ? user.kyc.id_number.substring(0, 3) + "****" + user.kyc.id_number.substring(user.kyc.id_number.length - 2)
@@ -146,7 +146,7 @@ export function KycVerificationQueue({
                       {user.kyc?.id_image_url ? (
                         <div
                           onClick={() => setActiveReviewUser(user)}
-                          className="w-14 h-9 rounded border border-slate-200 overflow-hidden bg-slate-100 cursor-pointer hover:opacity-80 transition-opacity flex items-center justify-center relative group"
+                          className="w-14 h-9 rounded border border-hairline overflow-hidden bg-subtle cursor-pointer hover:opacity-80 transition-opacity flex items-center justify-center relative group"
                           title="Click to inspect document"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -155,12 +155,12 @@ export function KycVerificationQueue({
                             alt="ID Thumbnail"
                             className="w-full h-full object-cover"
                           />
-                          <div className="absolute inset-0 bg-slate-900/30 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white">
+                          <div className="absolute inset-0 bg-brand-deep/35 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white">
                             <Eye className="w-3.5 h-3.5" />
                           </div>
                         </div>
                       ) : (
-                        <span className="text-slate-400 text-[11px] italic">No document</span>
+                        <span className="text-silver text-[11px] italic">No document</span>
                       )}
                     </td>
 
@@ -171,7 +171,7 @@ export function KycVerificationQueue({
                           Ready for Review
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-subtle text-ash border border-hairline">
                           Awaiting Submission
                         </span>
                       )}
@@ -181,7 +181,7 @@ export function KycVerificationQueue({
                       {user.kyc?.id_image_url || user.kyc?.id_number ? (
                         <button
                           onClick={() => setActiveReviewUser(user)}
-                          className="px-3 py-1.5 bg-[#0F3D26] hover:bg-[#0A2A1A] text-white rounded-lg font-bold text-xs shadow-2xs transition-all cursor-pointer flex items-center gap-1.5 ml-auto"
+                          className="px-3 py-1.5 bg-brand hover:bg-brand-dark text-white rounded-lg font-bold text-xs shadow-2xs transition-all cursor-pointer flex items-center gap-1.5 ml-auto"
                         >
                           <ShieldCheck className="w-3.5 h-3.5" />
                           Review Document
@@ -189,7 +189,7 @@ export function KycVerificationQueue({
                       ) : (
                         <button
                           disabled
-                          className="px-3 py-1.5 bg-slate-100 text-slate-400 rounded-lg font-medium text-xs border border-slate-200 cursor-not-allowed ml-auto"
+                          className="px-3 py-1.5 bg-subtle text-silver rounded-lg font-medium text-xs border border-hairline cursor-not-allowed ml-auto"
                           title="Applicant has not submitted identity documents yet"
                         >
                           No Submission

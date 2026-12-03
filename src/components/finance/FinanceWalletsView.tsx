@@ -89,14 +89,14 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
     <div className="space-y-5">
       {/* Sub-navigation */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl bg-white border border-slate-200 p-1">
+        <div className="inline-flex rounded-xl bg-card border border-hairline p-1">
           <button
             type="button"
             onClick={() => setSubTab("wallets")}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
               subTab === "wallets"
-                ? "bg-[#0F3D26] text-white"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-brand-dark text-white"
+                : "text-slate hover:text-ink"
             }`}
           >
             <Wallet className="w-3.5 h-3.5" />
@@ -107,8 +107,8 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
             onClick={() => setSubTab("logs")}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
               subTab === "logs"
-                ? "bg-[#0F3D26] text-white"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-brand-dark text-white"
+                : "text-slate hover:text-ink"
             }`}
           >
             <History className="w-3.5 h-3.5" />
@@ -122,7 +122,7 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
             void walletsQuery.refetch();
             void logsQuery.refetch();
           }}
-          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
+          className="px-3 py-1.5 rounded-lg border border-hairline bg-card text-xs font-semibold text-charcoal hover:bg-subtle flex items-center gap-1.5 cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Refresh</span>
@@ -130,10 +130,10 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
       </div>
 
       {subTab === "wallets" ? (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div className="p-4 border-b border-slate-100 flex flex-wrap items-center gap-3 text-xs">
+        <div className="bg-card rounded-2xl border border-hairline shadow-xs overflow-hidden">
+          <div className="p-4 border-b border-hairline flex flex-wrap items-center gap-3 text-xs">
             <div className="relative flex-1 min-w-[220px]">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-silver absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
@@ -142,7 +142,7 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
                   setPage(1);
                 }}
                 placeholder="Search wallet holder by name, email, or phone..."
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
+                className="w-full bg-canvas border border-hairline rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
               />
             </div>
 
@@ -152,7 +152,7 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
                 setFrozenFilter(e.target.value as "all" | "frozen" | "active");
                 setPage(1);
               }}
-              className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-medium text-slate-700 focus:outline-none focus:border-[#1A5C3A]"
+              className="bg-canvas border border-hairline rounded-lg px-3 py-2 font-medium text-charcoal focus:outline-none focus:border-[#1A5C3A]"
             >
               <option value="all">All Wallet States</option>
               <option value="active">Active Wallets</option>
@@ -161,8 +161,8 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
           </div>
 
           {walletsQuery.isLoading ? (
-            <div className="p-10 flex items-center justify-center gap-2 text-xs text-slate-500">
-              <Loader2 className="w-4 h-4 animate-spin text-[#1A5C3A]" />
+            <div className="p-10 flex items-center justify-center gap-2 text-xs text-ash">
+              <Loader2 className="w-4 h-4 animate-spin text-brand" />
               <span>Loading user wallets...</span>
             </div>
           ) : walletsQuery.error ? (
@@ -175,13 +175,13 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
               </span>
             </div>
           ) : wallets.length === 0 ? (
-            <div className="p-10 text-center text-xs text-slate-500">
+            <div className="p-10 text-center text-xs text-ash">
               No wallets match the selected filter.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200">
+                <thead className="bg-canvas text-ash uppercase text-[10px] border-b border-hairline">
                   <tr>
                     <th className="px-6 py-3">Account Holder</th>
                     <th className="px-4 py-3">Role</th>
@@ -191,20 +191,20 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
                     <th className="px-6 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-hairline">
                   {wallets.map((w) => (
-                    <tr key={w.user_id} className="hover:bg-slate-50/70">
+                    <tr key={w.user_id} className="hover:bg-subtle/70">
                       <td className="px-6 py-3.5">
-                        <p className="font-bold text-slate-900">{w.name}</p>
-                        <p className="text-[11px] text-slate-500">{w.email}</p>
+                        <p className="font-bold text-ink">{w.name}</p>
+                        <p className="text-[11px] text-ash">{w.email}</p>
                       </td>
-                      <td className="px-4 py-3.5 uppercase text-[11px] font-semibold text-slate-600">
+                      <td className="px-4 py-3.5 uppercase text-[11px] font-semibold text-slate">
                         {w.role}
                       </td>
-                      <td className="px-4 py-3.5 font-bold text-slate-900">
+                      <td className="px-4 py-3.5 font-bold text-ink">
                         {formatNgn(w.individual_wallet_balance)}
                       </td>
-                      <td className="px-4 py-3.5 text-slate-600">
+                      <td className="px-4 py-3.5 text-slate">
                         {formatNgn(w.escrow_balance)} / {formatNgn(w.pending_balance)}
                       </td>
                       <td className="px-4 py-3.5">
@@ -212,7 +212,7 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                             w.is_frozen
                               ? "bg-red-50 text-red-700 border border-red-200"
-                              : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              : "bg-brand-pale text-brand border border-brand/25"
                           }`}
                         >
                           {w.is_frozen ? "FROZEN" : "ACTIVE"}
@@ -223,7 +223,7 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
                           <button
                             type="button"
                             onClick={() => setSelectedUserId(w.user_id)}
-                            className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold inline-flex items-center gap-1 cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-lg border border-hairline text-charcoal hover:bg-subtle font-semibold inline-flex items-center gap-1 cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>Inspect</span>
@@ -239,7 +239,7 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
                             }}
                             className={`px-2.5 py-1.5 rounded-lg font-bold inline-flex items-center gap-1 cursor-pointer ${
                               w.is_frozen
-                                ? "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
+                                ? "bg-brand-pale text-brand-dark border border-brand/25 hover:bg-emerald-100"
                                 : "bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
                             }`}
                           >
@@ -265,14 +265,14 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
           )}
 
           {wallets.length > 0 && (
-            <div className="px-6 py-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <div className="px-6 py-3 border-t border-hairline flex items-center justify-between text-xs text-ash">
               <span>Page {page}</span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="px-3 py-1 rounded border border-slate-200 disabled:opacity-40 cursor-pointer"
+                  className="px-3 py-1 rounded border border-hairline disabled:opacity-40 cursor-pointer"
                 >
                   Previous
                 </button>
@@ -280,7 +280,7 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
                   type="button"
                   disabled={wallets.length < 20}
                   onClick={() => setPage((p) => p + 1)}
-                  className="px-3 py-1 rounded border border-slate-200 disabled:opacity-40 cursor-pointer"
+                  className="px-3 py-1 rounded border border-hairline disabled:opacity-40 cursor-pointer"
                 >
                   Next
                 </button>
@@ -289,18 +289,18 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="bg-card rounded-2xl border border-hairline shadow-xs overflow-hidden">
           {logsQuery.isLoading ? (
-            <div className="p-10 flex items-center justify-center gap-2 text-xs text-slate-500">
-              <Loader2 className="w-4 h-4 animate-spin text-[#1A5C3A]" />
+            <div className="p-10 flex items-center justify-center gap-2 text-xs text-ash">
+              <Loader2 className="w-4 h-4 animate-spin text-brand" />
               <span>Loading wallet freeze logs...</span>
             </div>
           ) : freezeLogs.length === 0 ? (
-            <div className="p-10 text-center text-xs text-slate-500">
+            <div className="p-10 text-center text-xs text-ash">
               No wallet freeze/unfreeze events recorded yet.
             </div>
           ) : (
-            <div className="divide-y divide-slate-100 text-xs">
+            <div className="divide-y divide-hairline text-xs">
               {freezeLogs.map((log) => (
                 <div key={log.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="space-y-0.5">
@@ -309,19 +309,19 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                           log.action === "freeze"
                             ? "bg-red-50 text-red-700 border border-red-200"
-                            : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            : "bg-brand-pale text-brand border border-brand/25"
                         }`}
                       >
                         {log.action}
                       </span>
-                      <span className="font-bold text-slate-900">
+                      <span className="font-bold text-ink">
                         {log.target_user_name || log.target_user_id}
                       </span>
-                      <span className="text-slate-400">by {log.actor_name || log.actor_id}</span>
+                      <span className="text-silver">by {log.actor_name || log.actor_id}</span>
                     </div>
-                    {log.note && <p className="text-slate-600">{log.note}</p>}
+                    {log.note && <p className="text-slate">{log.note}</p>}
                   </div>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-silver">
                     {new Date(log.created_at).toLocaleString()}
                   </span>
                 </div>
@@ -333,14 +333,14 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
 
       {/* Wallet 360 Detail Modal */}
       {selectedUserId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col border border-slate-200 overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-              <h4 className="text-sm font-bold text-slate-900">Wallet 360 Detail</h4>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-deep/55 backdrop-blur-xs backdrop-blur-xs">
+          <div className="bg-card rounded-2xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col border border-hairline overflow-hidden">
+            <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
+              <h4 className="text-sm font-bold text-ink">Wallet 360 Detail</h4>
               <button
                 type="button"
                 onClick={() => setSelectedUserId("")}
-                className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                className="text-silver hover:text-charcoal p-1 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -348,37 +348,37 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
 
             <div className="p-6 overflow-y-auto space-y-5 text-xs">
               {detailQuery.isLoading ? (
-                <div className="py-8 flex items-center justify-center gap-2 text-slate-500">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#1A5C3A]" />
+                <div className="py-8 flex items-center justify-center gap-2 text-ash">
+                  <Loader2 className="w-4 h-4 animate-spin text-brand" />
                   <span>Loading wallet details...</span>
                 </div>
               ) : detailQuery.data?.data ? (
                 <>
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                  <div className="p-4 rounded-xl bg-canvas border border-hairline grid grid-cols-2 sm:grid-cols-3 gap-4">
                     <div>
-                      <p className="text-slate-500">Holder</p>
-                      <p className="font-bold text-slate-900">
+                      <p className="text-ash">Holder</p>
+                      <p className="font-bold text-ink">
                         {detailQuery.data.data.user_wallet.name}
                       </p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-ash">
                         {detailQuery.data.data.user_wallet.email}
                       </p>
                     </div>
                     <div>
-                      <p className="text-slate-500">Available / Escrow</p>
-                      <p className="font-bold text-slate-900">
+                      <p className="text-ash">Available / Escrow</p>
+                      <p className="font-bold text-ink">
                         {formatNgn(detailQuery.data.data.user_wallet.individual_wallet_balance)}
                       </p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-ash">
                         Escrow: {formatNgn(detailQuery.data.data.user_wallet.escrow_balance)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-slate-500">Linked Bank</p>
-                      <p className="font-bold text-slate-900">
+                      <p className="text-ash">Linked Bank</p>
+                      <p className="font-bold text-ink">
                         {detailQuery.data.data.user_wallet.masked_bank_account?.bank_name || "None"}
                       </p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-ash">
                         {detailQuery.data.data.user_wallet.masked_bank_account
                           ?.masked_account_number || "—"}
                       </p>
@@ -386,31 +386,31 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
                   </div>
 
                   <div>
-                    <h5 className="font-bold text-slate-800 mb-2">
+                    <h5 className="font-bold text-charcoal mb-2">
                       Recent Transactions ({detailQuery.data.data.recent_transactions?.length || 0})
                     </h5>
                     {(detailQuery.data.data.recent_transactions || []).length === 0 ? (
-                      <p className="text-slate-500">No recent transactions.</p>
+                      <p className="text-ash">No recent transactions.</p>
                     ) : (
-                      <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl">
+                      <div className="divide-y divide-hairline border border-hairline rounded-xl">
                         {detailQuery.data.data.recent_transactions.slice(0, 8).map((tx) => (
                           <div
                             key={tx.app_txn_id}
                             className="px-4 py-2.5 flex items-center justify-between"
                           >
                             <div>
-                              <p className="font-semibold text-slate-800">
+                              <p className="font-semibold text-charcoal">
                                 {tx.transaction_reference}
                               </p>
-                              <p className="text-[11px] text-slate-500">
+                              <p className="text-[11px] text-ash">
                                 {tx.category} · {tx.payment_channel}
                               </p>
                             </div>
                             <div className="text-right">
-                              <p className="font-bold text-slate-900">
+                              <p className="font-bold text-ink">
                                 {formatNgn(tx.gross_amount)}
                               </p>
-                              <p className="text-[10px] uppercase text-slate-500">{tx.status}</p>
+                              <p className="text-[10px] uppercase text-ash">{tx.status}</p>
                             </div>
                           </div>
                         ))}
@@ -419,7 +419,7 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
                   </div>
                 </>
               ) : (
-                <p className="text-slate-500">Unable to load wallet detail.</p>
+                <p className="text-ash">Unable to load wallet detail.</p>
               )}
             </div>
           </div>
@@ -428,24 +428,24 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
 
       {/* Freeze / Unfreeze Confirmation Modal */}
       {freezeAction && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md border border-slate-200 overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-              <h4 className="text-sm font-bold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-deep/55 backdrop-blur-xs backdrop-blur-xs">
+          <div className="bg-card rounded-2xl shadow-xl w-full max-w-md border border-hairline overflow-hidden">
+            <div className="px-5 py-4 border-b border-hairline flex items-center justify-between">
+              <h4 className="text-sm font-bold text-ink">
                 {freezeAction.mode === "freeze" ? "Freeze Wallet" : "Unfreeze Wallet"} —{" "}
                 {freezeAction.wallet.name}
               </h4>
               <button
                 type="button"
                 onClick={() => setFreezeAction(null)}
-                className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                className="text-silver hover:text-charcoal p-1 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleConfirmFreezeAction} className="p-5 space-y-4 text-xs">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1.5">
+                <label className="block font-semibold text-charcoal mb-1.5">
                   Audit Note / Justification *
                 </label>
                 <textarea
@@ -454,14 +454,14 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
                   rows={3}
                   required
                   placeholder="Enter the reason for this wallet status change..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 focus:outline-none focus:border-[#1A5C3A] resize-none"
+                  className="w-full bg-canvas border border-hairline rounded-lg p-3 focus:outline-none focus:border-[#1A5C3A] resize-none"
                 />
               </div>
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setFreezeAction(null)}
-                  className="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-hairline text-slate font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -471,7 +471,7 @@ export function FinanceWalletsView({ onSuccessToast, onErrorToast }: FinanceWall
                   className={`px-4 py-2 rounded-lg text-white font-bold cursor-pointer disabled:opacity-50 ${
                     freezeAction.mode === "freeze"
                       ? "bg-red-600 hover:bg-red-700"
-                      : "bg-[#0F3D26] hover:bg-[#1A5C3A]"
+                      : "bg-brand hover:bg-brand-dark"
                   }`}
                 >
                   {freezeMutation.isPending || unfreezeMutation.isPending

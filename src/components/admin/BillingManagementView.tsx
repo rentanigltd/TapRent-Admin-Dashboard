@@ -177,17 +177,17 @@ export function BillingManagementView({
   return (
     <div className="space-y-6">
       {/* 1. Platform Services & Monetization Kill-Switch + Freemium Rules */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+      <div className="bg-card rounded-2xl border border-hairline shadow-xs overflow-hidden">
+        <div className="px-6 py-5 border-b border-hairline flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#0F3D26]/10 flex items-center justify-center">
-              <SlidersHorizontal className="w-5 h-5 text-[#0F3D26]" />
+            <div className="w-10 h-10 rounded-xl bg-brand-dark/10 flex items-center justify-center">
+              <SlidersHorizontal className="w-5 h-5 text-brand-dark" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-bold text-ink">
                 Platform Services, Monetization &amp; Freemium Rules
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-ash">
                 Toggle service monetization kill-switches and configure free-tier rules per service
               </p>
             </div>
@@ -195,15 +195,15 @@ export function BillingManagementView({
           <button
             type="button"
             onClick={() => void servicesQuery.refetch()}
-            className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg cursor-pointer"
+            className="p-2 text-ash hover:text-ink hover:bg-subtle rounded-lg cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
         </div>
 
         {servicesQuery.isLoading ? (
-          <div className="p-8 flex items-center justify-center gap-2 text-xs text-slate-500">
-            <Loader2 className="w-4 h-4 animate-spin text-[#1A5C3A]" />
+          <div className="p-8 flex items-center justify-center gap-2 text-xs text-ash">
+            <Loader2 className="w-4 h-4 animate-spin text-brand" />
             <span>Loading platform services...</span>
           </div>
         ) : servicesQuery.error ? (
@@ -216,32 +216,32 @@ export function BillingManagementView({
             </span>
           </div>
         ) : services.length === 0 ? (
-          <div className="p-8 text-center text-xs text-slate-500">
+          <div className="p-8 text-center text-xs text-ash">
             No platform services configured yet.
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-hairline">
             {services.map((svc) => (
               <div key={svc.code} className="p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-slate-900">{svc.name}</span>
-                      <code className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px]">
+                      <span className="font-bold text-sm text-ink">{svc.name}</span>
+                      <code className="px-2 py-0.5 rounded bg-subtle text-slate text-[11px]">
                         {svc.code}
                       </code>
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                           svc.is_monetized
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            : "bg-slate-100 text-slate-600 border border-slate-200"
+                            ? "bg-brand-pale text-brand border border-brand/25"
+                            : "bg-subtle text-slate border border-hairline"
                         }`}
                       >
                         {svc.is_monetized ? "MONETIZED" : "FREE / OFF"}
                       </span>
                     </div>
                     {svc.description && (
-                      <p className="text-xs text-slate-500 mt-1">{svc.description}</p>
+                      <p className="text-xs text-ash mt-1">{svc.description}</p>
                     )}
                   </div>
 
@@ -249,7 +249,7 @@ export function BillingManagementView({
                     <button
                       type="button"
                       onClick={() => handleOpenFreemiumEditor(svc)}
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg border border-hairline text-xs font-semibold text-charcoal hover:bg-subtle cursor-pointer"
                     >
                       Edit Freemium Rules
                     </button>
@@ -260,7 +260,7 @@ export function BillingManagementView({
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                         svc.is_monetized
                           ? "bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
-                          : "bg-[#0F3D26] text-white hover:bg-[#1A5C3A]"
+                          : "bg-brand-dark text-white hover:bg-brand"
                       }`}
                     >
                       {svc.is_monetized ? "Disable Monetization" : "Enable Monetization"}
@@ -269,21 +269,21 @@ export function BillingManagementView({
                 </div>
 
                 {editingServiceCode === svc.code && (
-                  <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3 text-xs">
-                    <label className="block font-semibold text-slate-700">
+                  <div className="p-4 bg-canvas border border-hairline rounded-xl space-y-3 text-xs">
+                    <label className="block font-semibold text-charcoal">
                       Freemium Rules JSON ({svc.code})
                     </label>
                     <textarea
                       value={freemiumJson}
                       onChange={(e) => setFreemiumJson(e.target.value)}
                       rows={5}
-                      className="w-full font-mono text-[11px] bg-white border border-slate-200 rounded-lg p-3 focus:outline-none focus:border-[#1A5C3A]"
+                      className="w-full font-mono text-[11px] bg-card border border-hairline rounded-lg p-3 focus:outline-none focus:border-[#1A5C3A]"
                     />
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setEditingServiceCode(null)}
-                        className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 font-semibold cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg border border-hairline bg-card text-slate font-semibold cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -291,7 +291,7 @@ export function BillingManagementView({
                         type="button"
                         disabled={updateFreemium.isPending}
                         onClick={() => void handleSaveFreemiumRules()}
-                        className="px-3.5 py-1.5 rounded-lg bg-[#0F3D26] hover:bg-[#1A5C3A] text-white font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        className="px-3.5 py-1.5 rounded-lg bg-brand hover:bg-brand-dark text-white font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                       >
                         {updateFreemium.isPending ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -310,15 +310,15 @@ export function BillingManagementView({
       </div>
 
       {/* 2. Dynamic Billing Plans + Create Plan */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div className="px-6 py-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-card rounded-2xl border border-hairline shadow-xs overflow-hidden">
+        <div className="px-6 py-5 border-b border-hairline flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#0F3D26]/10 flex items-center justify-center">
-              <CreditCard className="w-5 h-5 text-[#0F3D26]" />
+            <div className="w-10 h-10 rounded-xl bg-brand-dark/10 flex items-center justify-center">
+              <CreditCard className="w-5 h-5 text-brand-dark" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Dynamic Billing Plans Catalog</h3>
-              <p className="text-xs text-slate-500">
+              <h3 className="text-sm font-bold text-ink">Dynamic Billing Plans Catalog</h3>
+              <p className="text-xs text-ash">
                 Manage subscription, boost (15d / 30d / 3m), and standalone property posting plans
               </p>
             </div>
@@ -327,7 +327,7 @@ export function BillingManagementView({
           <button
             type="button"
             onClick={() => setShowCreatePlan((prev) => !prev)}
-            className="px-3.5 py-2 bg-[#0F3D26] hover:bg-[#1A5C3A] text-white text-xs font-bold rounded-lg flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 bg-brand hover:bg-brand-dark text-white text-xs font-bold rounded-lg flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>{showCreatePlan ? "Close Form" : "Create Plan"}</span>
@@ -337,49 +337,49 @@ export function BillingManagementView({
         {showCreatePlan && (
           <form
             onSubmit={handleCreatePlan}
-            className="p-6 bg-slate-50 border-b border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs"
+            className="p-6 bg-canvas border-b border-hairline grid grid-cols-1 md:grid-cols-3 gap-4 text-xs"
           >
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Service Code *</label>
+              <label className="block font-semibold text-charcoal mb-1">Service Code *</label>
               <input
                 type="text"
                 value={serviceCode}
                 onChange={(e) => setServiceCode(e.target.value)}
                 placeholder="e.g. property_posting, property_boost"
                 required
-                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
+                className="w-full bg-card border border-hairline rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Plan Code *</label>
+              <label className="block font-semibold text-charcoal mb-1">Plan Code *</label>
               <input
                 type="text"
                 value={planCode}
                 onChange={(e) => setPlanCode(e.target.value)}
                 placeholder="e.g. boost_15d"
                 required
-                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
+                className="w-full bg-card border border-hairline rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Plan Name *</label>
+              <label className="block font-semibold text-charcoal mb-1">Plan Name *</label>
               <input
                 type="text"
                 value={planName}
                 onChange={(e) => setPlanName(e.target.value)}
                 placeholder="e.g. 15-Day Property Boost"
                 required
-                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
+                className="w-full bg-card border border-hairline rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Billing Type</label>
+              <label className="block font-semibold text-charcoal mb-1">Billing Type</label>
               <select
                 value={billingType}
                 onChange={(e) =>
                   setBillingType(e.target.value as "duration_pass" | "recurring" | "pay_per_use")
                 }
-                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
+                className="w-full bg-card border border-hairline rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
               >
                 <option value="duration_pass">Duration Pass</option>
                 <option value="recurring">Recurring Subscription</option>
@@ -387,27 +387,27 @@ export function BillingManagementView({
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Duration (Days)</label>
+              <label className="block font-semibold text-charcoal mb-1">Duration (Days)</label>
               <input
                 type="number"
                 min="0"
                 value={durationDays}
                 onChange={(e) => setDurationDays(e.target.value)}
-                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
+                className="w-full bg-card border border-hairline rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Units Credited</label>
+              <label className="block font-semibold text-charcoal mb-1">Units Credited</label>
               <input
                 type="number"
                 min="0"
                 value={unitsCredited}
                 onChange={(e) => setUnitsCredited(e.target.value)}
-                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
+                className="w-full bg-card border border-hairline rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
               />
             </div>
             <div className="md:col-span-3 flex items-center justify-between pt-2">
-              <label className="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+              <label className="inline-flex items-center gap-2 font-semibold text-charcoal cursor-pointer">
                 <input
                   type="checkbox"
                   checked={planActive}
@@ -419,7 +419,7 @@ export function BillingManagementView({
               <button
                 type="submit"
                 disabled={createPlan.isPending}
-                className="px-4 py-2 bg-[#0F3D26] hover:bg-[#1A5C3A] text-white font-bold rounded-lg flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 bg-brand hover:bg-brand-dark text-white font-bold rounded-lg flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {createPlan.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>Create Billing Plan</span>
@@ -429,18 +429,18 @@ export function BillingManagementView({
         )}
 
         {plansQuery.isLoading ? (
-          <div className="p-8 flex items-center justify-center gap-2 text-xs text-slate-500">
-            <Loader2 className="w-4 h-4 animate-spin text-[#1A5C3A]" />
+          <div className="p-8 flex items-center justify-center gap-2 text-xs text-ash">
+            <Loader2 className="w-4 h-4 animate-spin text-brand" />
             <span>Loading billing plans...</span>
           </div>
         ) : plans.length === 0 ? (
-          <div className="p-8 text-center text-xs text-slate-500">
+          <div className="p-8 text-center text-xs text-ash">
             No billing plans returned by the server.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] border-b border-slate-200">
+              <thead className="bg-canvas text-ash uppercase text-[10px] border-b border-hairline">
                 <tr>
                   <th className="px-6 py-3">Plan</th>
                   <th className="px-4 py-3">Service</th>
@@ -450,24 +450,24 @@ export function BillingManagementView({
                   <th className="px-6 py-3 text-right">State Pricing</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-hairline">
                 {plans.map((plan) => (
-                  <tr key={plan.id} className="hover:bg-slate-50/70">
+                  <tr key={plan.id} className="hover:bg-subtle/70">
                     <td className="px-6 py-3.5">
-                      <p className="font-bold text-slate-900">{plan.name}</p>
-                      <code className="text-[10px] text-slate-500">{plan.code}</code>
+                      <p className="font-bold text-ink">{plan.name}</p>
+                      <code className="text-[10px] text-ash">{plan.code}</code>
                     </td>
-                    <td className="px-4 py-3.5 font-medium text-slate-700">{plan.service_code}</td>
-                    <td className="px-4 py-3.5 text-slate-600">{plan.billing_type}</td>
-                    <td className="px-4 py-3.5 text-slate-600">
+                    <td className="px-4 py-3.5 font-medium text-charcoal">{plan.service_code}</td>
+                    <td className="px-4 py-3.5 text-slate">{plan.billing_type}</td>
+                    <td className="px-4 py-3.5 text-slate">
                       {plan.duration_days}d · {plan.units_credited} units
                     </td>
                     <td className="px-4 py-3.5">
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                           plan.is_active
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            : "bg-slate-100 text-slate-500 border border-slate-200"
+                            ? "bg-brand-pale text-brand border border-brand/25"
+                            : "bg-subtle text-ash border border-hairline"
                         }`}
                       >
                         {plan.is_active ? "ACTIVE" : "INACTIVE"}
@@ -479,8 +479,8 @@ export function BillingManagementView({
                         onClick={() => setSelectedPlanId(plan.id)}
                         className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer ${
                           selectedPlanId === plan.id
-                            ? "bg-[#0F3D26] text-white"
-                            : "border border-slate-200 text-slate-700 hover:bg-slate-100"
+                            ? "bg-brand-dark text-white"
+                            : "border border-hairline text-charcoal hover:bg-subtle"
                         }`}
                       >
                         {selectedPlanId === plan.id ? "Selected" : "Manage Prices"}
@@ -496,20 +496,20 @@ export function BillingManagementView({
 
       {/* 3. State Price Overrides for Selected Plan */}
       {selectedPlanId && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+        <div className="bg-card rounded-2xl border border-hairline shadow-xs p-6 space-y-4">
           <div className="flex items-center gap-2.5">
-            <MapPin className="w-5 h-5 text-[#0F3D26]" />
+            <MapPin className="w-5 h-5 text-brand-dark" />
             <div>
-              <h4 className="text-sm font-bold text-slate-900">
+              <h4 className="text-sm font-bold text-ink">
                 Localized State Price Overrides
               </h4>
-              <p className="text-xs text-slate-500">Plan ID: {selectedPlanId}</p>
+              <p className="text-xs text-ash">Plan ID: {selectedPlanId}</p>
             </div>
           </div>
 
           <form
             onSubmit={handleSaveStatePrice}
-            className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200"
+            className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-canvas p-4 rounded-xl border border-hairline"
           >
             <input
               type="text"
@@ -517,7 +517,7 @@ export function BillingManagementView({
               onChange={(e) => setOverrideState(e.target.value)}
               placeholder="State (e.g. Lagos, Rivers, Abuja)"
               required
-              className="bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
+              className="bg-card border border-hairline rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
             />
             <input
               type="number"
@@ -526,31 +526,31 @@ export function BillingManagementView({
               onChange={(e) => setOverridePrice(e.target.value)}
               placeholder="Price in NGN (e.g. 5000)"
               required
-              className="bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
+              className="bg-card border border-hairline rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
             />
             <button
               type="submit"
               disabled={setStatePrice.isPending}
-              className="px-4 py-2 bg-[#0F3D26] hover:bg-[#1A5C3A] text-white font-bold rounded-lg cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 bg-brand hover:bg-brand-dark text-white font-bold rounded-lg cursor-pointer disabled:opacity-50"
             >
               {setStatePrice.isPending ? "Saving..." : "Set State Price"}
             </button>
           </form>
 
           {statePricesQuery.isLoading ? (
-            <div className="py-4 text-xs text-slate-500 flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin text-[#1A5C3A]" />
+            <div className="py-4 text-xs text-ash flex items-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin text-brand" />
               <span>Loading state prices...</span>
             </div>
           ) : statePrices.length === 0 ? (
-            <p className="text-xs text-slate-500">No state price overrides set for this plan.</p>
+            <p className="text-xs text-ash">No state price overrides set for this plan.</p>
           ) : (
-            <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden text-xs">
+            <div className="divide-y divide-hairline border border-hairline rounded-xl overflow-hidden text-xs">
               {statePrices.map((sp) => (
                 <div key={sp.id || sp.state} className="px-4 py-3 flex items-center justify-between">
                   <div>
-                    <span className="font-bold text-slate-900">{sp.state}</span>
-                    <span className="ml-3 text-emerald-800 font-semibold">
+                    <span className="font-bold text-ink">{sp.state}</span>
+                    <span className="ml-3 text-brand-dark font-semibold">
                       ₦{Number(sp.price || 0).toLocaleString()} {sp.currency || "NGN"}
                     </span>
                   </div>

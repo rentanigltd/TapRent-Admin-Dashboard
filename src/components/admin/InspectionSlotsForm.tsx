@@ -33,72 +33,72 @@ export function InspectionSlotsForm({
   isPending,
 }: InspectionSlotsFormProps) {
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-2xs max-w-2xl">
-      <h3 className="text-base font-bold text-slate-900 mb-1">Create Inspection Slots Batch</h3>
-      <p className="text-xs text-slate-500 mb-6">
+    <div className="bg-card rounded-xl border border-hairline p-6 shadow-2xs max-w-2xl">
+      <h3 className="text-base font-bold text-ink mb-1">Create Inspection Slots Batch</h3>
+      <p className="text-xs text-ash mb-6">
         Bulk generate open inspection time slots for property viewings.
       </p>
 
       <form onSubmit={onSubmit} className="space-y-4 text-xs">
         <div>
-          <label className="block font-semibold text-slate-700 mb-1">Property ID</label>
+          <label className="block font-semibold text-charcoal mb-1">Property ID</label>
           <input
             type="text"
             value={propertyId}
             onChange={(e) => setPropertyId(e.target.value)}
             required
-            className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-medium text-slate-800 focus:outline-none focus:border-emerald-600"
+            className="w-full bg-canvas border border-input-border rounded-lg p-2.5 font-medium text-charcoal focus:outline-none focus:border-brand focus:bg-card"
           />
         </div>
 
         <div className="grid grid-cols-3 gap-4">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Date (YYYY-MM-DD)</label>
+            <label className="block font-semibold text-charcoal mb-1">Date (YYYY-MM-DD)</label>
             <input
               type="date"
               value={slotDate}
               onChange={(e) => setSlotDate(e.target.value)}
               required
-              className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-medium text-slate-800 focus:outline-none focus:border-emerald-600"
+              className="w-full bg-canvas border border-input-border rounded-lg p-2.5 font-medium text-charcoal focus:outline-none focus:border-brand focus:bg-card"
             />
           </div>
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Start Time</label>
+            <label className="block font-semibold text-charcoal mb-1">Start Time</label>
             <input
               type="time"
               value={startTime}
               onChange={(e) => setStartTime(e.target.value)}
               required
-              className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-medium text-slate-800 focus:outline-none focus:border-emerald-600"
+              className="w-full bg-canvas border border-input-border rounded-lg p-2.5 font-medium text-charcoal focus:outline-none focus:border-brand focus:bg-card"
             />
           </div>
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">End Time</label>
+            <label className="block font-semibold text-charcoal mb-1">End Time</label>
             <input
               type="time"
               value={endTime}
               onChange={(e) => setEndTime(e.target.value)}
               required
-              className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-medium text-slate-800 focus:outline-none focus:border-emerald-600"
+              className="w-full bg-canvas border border-input-border rounded-lg p-2.5 font-medium text-charcoal focus:outline-none focus:border-brand focus:bg-card"
             />
           </div>
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-700 mb-1">Slot Duration (Minutes)</label>
+          <label className="block font-semibold text-charcoal mb-1">Slot Duration (Minutes)</label>
           <input
             type="number"
             value={slotDuration}
             onChange={(e) => setSlotDuration(Number(e.target.value))}
             required
-            className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-medium text-slate-800 focus:outline-none focus:border-emerald-600"
+            className="w-full bg-canvas border border-input-border rounded-lg p-2.5 font-medium text-charcoal focus:outline-none focus:border-brand focus:bg-card"
           />
         </div>
 
         <button
           type="submit"
           disabled={isPending}
-          className="px-5 py-2.5 bg-[#0F3D26] text-white font-semibold rounded-lg hover:bg-[#0A2A1A] transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
+          className="px-5 py-2.5 bg-brand-dark text-white font-semibold rounded-lg hover:bg-[#0A2A1A] transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
         >
           <Plus className="w-4 h-4" />
           {isPending ? 'Generating Slots...' : 'Generate Inspection Slots'}

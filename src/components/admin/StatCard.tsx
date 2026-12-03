@@ -19,27 +19,31 @@ export function StatCard({
   title,
   value,
   icon: Icon,
-  iconBgColor = 'bg-emerald-50 border-emerald-100',
-  iconTextColor = 'text-emerald-700',
+  iconBgColor = 'bg-brand-pale border-brand/15',
+  iconTextColor = 'text-brand',
   subtext,
   subtextIcon: SubIcon,
-  subtextColor = 'text-emerald-600',
-  valueTextColor = 'text-slate-900',
+  subtextColor = 'text-brand',
+  valueTextColor = 'text-ink',
 }: StatCardProps) {
   return (
-    <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-2xs">
-      <div className="flex justify-between items-start">
-        <div>
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{title}</p>
-          <h3 className={`text-2xl font-bold mt-2 ${valueTextColor}`}>{value}</h3>
+    <div className="tr-card p-5 transition-colors hover:border-brand/30">
+      <div className="flex justify-between items-start gap-3">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold text-ash uppercase tracking-wider truncate">
+            {title}
+          </p>
+          <h3 className={`text-2xl font-bold tracking-tight mt-2 ${valueTextColor}`}>
+            {value}
+          </h3>
         </div>
-        <div className={`p-2.5 rounded-lg border ${iconBgColor}`}>
+        <div className={`p-2.5 rounded-xl border shrink-0 ${iconBgColor}`}>
           <Icon className={`w-5 h-5 ${iconTextColor}`} />
         </div>
       </div>
-      <div className={`mt-4 flex items-center text-xs font-semibold gap-1 ${subtextColor}`}>
-        {SubIcon && <SubIcon className="w-3.5 h-3.5" />}
-        <span>{subtext}</span>
+      <div className={`mt-4 pt-3 border-t border-hairline flex items-center text-xs font-medium gap-1.5 ${subtextColor}`}>
+        {SubIcon && <SubIcon className="w-3.5 h-3.5 shrink-0" />}
+        <span className="truncate">{subtext}</span>
       </div>
     </div>
   );

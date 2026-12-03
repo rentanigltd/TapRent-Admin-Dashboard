@@ -28,31 +28,32 @@ export function Toast({ toast, onClose }: ToastProps) {
   if (!toast) return null;
 
   const icons = {
-    success: <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />,
-    error: <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />,
-    info: <Info className="w-4 h-4 text-blue-600 shrink-0" />,
+    success: <CheckCircle2 className="w-4 h-4 text-brand shrink-0" />,
+    error: <AlertCircle className="w-4 h-4 text-error shrink-0" />,
+    info: <Info className="w-4 h-4 text-accent-dark shrink-0" />,
   };
 
   const bgStyles = {
-    success: "bg-emerald-50 border-emerald-200 text-emerald-950",
-    error: "bg-red-50 border-red-200 text-red-950",
-    info: "bg-blue-50 border-blue-200 text-blue-950",
+    success: "bg-brand-pale border-brand/25 text-brand-deep",
+    error: "bg-error-bg border-error/25 text-error",
+    info: "bg-accent-pale border-accent/30 text-ink",
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 max-w-md animate-in fade-in slide-in-from-bottom-4 duration-200">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 max-w-md w-[calc(100vw-2rem)] sm:w-auto">
       <div
-        className={`flex items-start gap-3 p-4 rounded-xl border shadow-lg text-xs font-medium ${bgStyles[toast.type]}`}
+        className={`flex items-start gap-3 p-4 rounded-2xl border shadow-lg text-xs sm:text-sm font-medium ${bgStyles[toast.type]}`}
         role="alert"
       >
         <div className="mt-0.5">{icons[toast.type]}</div>
         <div className="flex-1 pr-2 leading-relaxed">{toast.message}</div>
         <button
+          type="button"
           onClick={onClose}
-          className="text-slate-400 hover:text-slate-700 p-0.5 rounded cursor-pointer transition-colors"
+          className="text-ash hover:text-ink p-0.5 rounded-md cursor-pointer transition-colors"
           aria-label="Close notification"
         >
-          <X className="w-3.5 h-3.5" />
+          <X className="w-4 h-4" />
         </button>
       </div>
     </div>

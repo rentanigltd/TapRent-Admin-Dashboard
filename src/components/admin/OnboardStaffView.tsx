@@ -97,14 +97,14 @@ export function OnboardStaffView({ onSuccessToast, onErrorToast }: OnboardStaffV
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* Main Onboarding Form */}
-      <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div className="px-6 py-5 border-b border-slate-100 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#0F3D26]/10 flex items-center justify-center">
-            <UserPlus className="w-5 h-5 text-[#0F3D26]" />
+      <div className="lg:col-span-2 bg-card rounded-2xl border border-hairline shadow-xs overflow-hidden">
+        <div className="px-6 py-5 border-b border-hairline flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-brand-dark/10 flex items-center justify-center">
+            <UserPlus className="w-5 h-5 text-brand-dark" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Provision Internal Staff Account</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-sm font-bold text-ink">Provision Internal Staff Account</h3>
+            <p className="text-xs text-ash">
               Only Super Admins can onboard new Admin, Finance, or Legal staff. Provisioned accounts
               are immediately active and verified to sign in.
             </p>
@@ -119,11 +119,11 @@ export function OnboardStaffView({ onSuccessToast, onErrorToast }: OnboardStaffV
           )}
 
           {provisionedStaff && (
-            <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+            <div className="p-4 bg-brand-pale border border-brand/25 rounded-xl flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-brand shrink-0 mt-0.5" />
               <div className="space-y-1 text-emerald-950">
                 <p className="font-bold">Staff Account Provisioned</p>
-                <p className="text-emerald-800">
+                <p className="text-brand-dark">
                   <span className="font-semibold">{provisionedStaff.full_name}</span> (
                   {provisionedStaff.email}) has been onboarded as{" "}
                   <span className="uppercase font-bold">
@@ -137,7 +137,7 @@ export function OnboardStaffView({ onSuccessToast, onErrorToast }: OnboardStaffV
 
           {/* Role Selection Cards */}
           <div>
-            <label className="block font-semibold text-slate-700 mb-2">Assigned Staff Role *</label>
+            <label className="block font-semibold text-charcoal mb-2">Assigned Staff Role *</label>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {ROLE_OPTIONS.map((opt) => {
                 const selected = role === opt.value;
@@ -148,14 +148,14 @@ export function OnboardStaffView({ onSuccessToast, onErrorToast }: OnboardStaffV
                     onClick={() => setRole(opt.value)}
                     className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                       selected
-                        ? "border-[#1A5C3A] bg-emerald-50/70 ring-1 ring-[#1A5C3A]"
-                        : "border-slate-200 bg-slate-50/50 hover:border-slate-300"
+                        ? "border-[#1A5C3A] bg-brand-pale/70 ring-1 ring-[#1A5C3A]"
+                        : "border-hairline bg-canvas/50 hover:border-input-border"
                     }`}
                   >
-                    <p className={`font-bold text-xs ${selected ? "text-[#0F3D26]" : "text-slate-800"}`}>
+                    <p className={`font-bold text-xs ${selected ? "text-brand-dark" : "text-charcoal"}`}>
                       {opt.label}
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                    <p className="text-[11px] text-ash mt-1 leading-relaxed">
                       {opt.description}
                     </p>
                   </button>
@@ -166,9 +166,9 @@ export function OnboardStaffView({ onSuccessToast, onErrorToast }: OnboardStaffV
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1.5">Full Name *</label>
+              <label className="block font-semibold text-charcoal mb-1.5">Full Name *</label>
               <div className="relative">
-                <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <User className="w-4 h-4 text-silver absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={fullName}
@@ -176,15 +176,15 @@ export function OnboardStaffView({ onSuccessToast, onErrorToast }: OnboardStaffV
                   placeholder="e.g. Chiamaka Okafor"
                   required
                   disabled={onboardMutation.isPending}
-                  className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-lg pl-9 pr-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+                  className="w-full bg-canvas border border-hairline text-ink rounded-lg pl-9 pr-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1.5">Work Email *</label>
+              <label className="block font-semibold text-charcoal mb-1.5">Work Email *</label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-silver absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   value={email}
@@ -192,7 +192,7 @@ export function OnboardStaffView({ onSuccessToast, onErrorToast }: OnboardStaffV
                   placeholder="staff@taprent.ng"
                   required
                   disabled={onboardMutation.isPending}
-                  className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-lg pl-9 pr-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+                  className="w-full bg-canvas border border-hairline text-ink rounded-lg pl-9 pr-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
                 />
               </div>
             </div>
@@ -200,9 +200,9 @@ export function OnboardStaffView({ onSuccessToast, onErrorToast }: OnboardStaffV
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1.5">Phone Number *</label>
+              <label className="block font-semibold text-charcoal mb-1.5">Phone Number *</label>
               <div className="relative">
-                <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Phone className="w-4 h-4 text-silver absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="tel"
                   value={phoneNumber}
@@ -210,17 +210,17 @@ export function OnboardStaffView({ onSuccessToast, onErrorToast }: OnboardStaffV
                   placeholder="08031234567"
                   required
                   disabled={onboardMutation.isPending}
-                  className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-lg pl-9 pr-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+                  className="w-full bg-canvas border border-hairline text-ink rounded-lg pl-9 pr-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1.5">
+              <label className="block font-semibold text-charcoal mb-1.5">
                 Temporary Password *
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-silver absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
@@ -229,12 +229,12 @@ export function OnboardStaffView({ onSuccessToast, onErrorToast }: OnboardStaffV
                   required
                   minLength={8}
                   disabled={onboardMutation.isPending}
-                  className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-lg pl-9 pr-10 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+                  className="w-full bg-canvas border border-hairline text-ink rounded-lg pl-9 pr-10 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-silver hover:text-charcoal cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -243,18 +243,18 @@ export function OnboardStaffView({ onSuccessToast, onErrorToast }: OnboardStaffV
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1.5">
+            <label className="block font-semibold text-charcoal mb-1.5">
               Onboarding Note / Reason (Audit Log)
             </label>
             <div className="relative">
-              <FileText className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+              <FileText className="w-4 h-4 text-silver absolute left-3 top-3" />
               <textarea
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 rows={2}
                 placeholder="e.g. Hired as Head of Accounting"
                 disabled={onboardMutation.isPending}
-                className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-lg pl-9 pr-3 py-2.5 focus:outline-none focus:border-[#1A5C3A] resize-none"
+                className="w-full bg-canvas border border-hairline text-ink rounded-lg pl-9 pr-3 py-2.5 focus:outline-none focus:border-[#1A5C3A] resize-none"
               />
             </div>
           </div>
@@ -263,7 +263,7 @@ export function OnboardStaffView({ onSuccessToast, onErrorToast }: OnboardStaffV
             <button
               type="submit"
               disabled={onboardMutation.isPending}
-              className="px-5 py-2.5 bg-[#0F3D26] hover:bg-[#1A5C3A] text-white font-bold rounded-lg shadow-xs transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 bg-brand hover:bg-brand-dark text-white font-bold rounded-lg shadow-xs transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {onboardMutation.isPending ? (
                 <>
@@ -282,40 +282,40 @@ export function OnboardStaffView({ onSuccessToast, onErrorToast }: OnboardStaffV
       </div>
 
       {/* Security & Access Guidelines Card */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4 h-fit">
+      <div className="bg-card rounded-2xl border border-hairline shadow-xs p-6 space-y-4 h-fit">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center">
-            <ShieldCheck className="w-5 h-5 text-[#1A5C3A]" />
+          <div className="w-9 h-9 rounded-xl bg-brand-pale flex items-center justify-center">
+            <ShieldCheck className="w-5 h-5 text-brand" />
           </div>
-          <h4 className="text-sm font-bold text-slate-900">Provisioning Policy</h4>
+          <h4 className="text-sm font-bold text-ink">Provisioning Policy</h4>
         </div>
-        <ul className="space-y-3 text-xs text-slate-600 leading-relaxed">
+        <ul className="space-y-3 text-xs text-slate leading-relaxed">
           <li className="flex gap-2">
-            <span className="font-bold text-[#1A5C3A]">1.</span>
+            <span className="font-bold text-brand">1.</span>
             <span>
               Public signup is permanently disabled. Only an authenticated Super Admin can create or
               assign privileged portal roles.
             </span>
           </li>
           <li className="flex gap-2">
-            <span className="font-bold text-[#1A5C3A]">2.</span>
+            <span className="font-bold text-brand">2.</span>
             <span>
               New staff accounts are pre-verified and can sign in immediately at{" "}
-              <code className="px-1 py-0.5 bg-slate-100 rounded text-[11px]">/login</code>.
+              <code className="px-1 py-0.5 bg-subtle rounded text-[11px]">/login</code>.
             </span>
           </li>
           <li className="flex gap-2">
-            <span className="font-bold text-[#1A5C3A]">3.</span>
+            <span className="font-bold text-brand">3.</span>
             <span>
               Instruct newly onboarded staff to update their temporary password under{" "}
-              <span className="font-semibold text-slate-800">Account Security</span> on first login.
+              <span className="font-semibold text-charcoal">Account Security</span> on first login.
             </span>
           </li>
           <li className="flex gap-2">
-            <span className="font-bold text-[#1A5C3A]">4.</span>
+            <span className="font-bold text-brand">4.</span>
             <span>
               To promote an existing TAPRENT user instead, use{" "}
-              <span className="font-semibold text-slate-800">User Management → Update Role</span>.
+              <span className="font-semibold text-charcoal">User Management → Update Role</span>.
             </span>
           </li>
         </ul>

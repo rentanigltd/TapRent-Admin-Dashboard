@@ -128,14 +128,14 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl bg-white border border-slate-200 p-1">
+        <div className="inline-flex rounded-xl bg-card border border-hairline p-1">
           <button
             type="button"
             onClick={() => setSubTab("reports")}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
               subTab === "reports"
-                ? "bg-[#0F3D26] text-white"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-brand-dark text-white"
+                : "text-slate hover:text-ink"
             }`}
           >
             <ShieldAlert className="w-3.5 h-3.5" />
@@ -146,8 +146,8 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
             onClick={() => setSubTab("reviews")}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
               subTab === "reviews"
-                ? "bg-[#0F3D26] text-white"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-brand-dark text-white"
+                : "text-slate hover:text-ink"
             }`}
           >
             <Flag className="w-3.5 h-3.5" />
@@ -161,7 +161,7 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
             void reportsQuery.refetch();
             void reviewsQuery.refetch();
           }}
-          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
+          className="px-3 py-1.5 rounded-lg border border-hairline bg-card text-xs font-semibold text-charcoal hover:bg-subtle flex items-center gap-1.5 cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Refresh</span>
@@ -169,15 +169,15 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
       </div>
 
       {subTab === "reports" ? (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div className="p-4 border-b border-slate-100 flex flex-wrap items-center gap-3 text-xs">
+        <div className="bg-card rounded-2xl border border-hairline shadow-xs overflow-hidden">
+          <div className="p-4 border-b border-hairline flex flex-wrap items-center gap-3 text-xs">
             <select
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value);
                 setReportsPage(1);
               }}
-              className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-medium text-slate-700"
+              className="bg-canvas border border-hairline rounded-lg px-3 py-2 font-medium text-charcoal"
             >
               <option value="">All Statuses</option>
               <option value="pending">Pending</option>
@@ -192,7 +192,7 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
                 setPriorityFilter(e.target.value);
                 setReportsPage(1);
               }}
-              className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-medium text-slate-700"
+              className="bg-canvas border border-hairline rounded-lg px-3 py-2 font-medium text-charcoal"
             >
               <option value="">All Priorities</option>
               <option value="critical">Critical</option>
@@ -203,8 +203,8 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
           </div>
 
           {reportsQuery.isLoading ? (
-            <div className="p-10 flex items-center justify-center gap-2 text-xs text-slate-500">
-              <Loader2 className="w-4 h-4 animate-spin text-[#1A5C3A]" />
+            <div className="p-10 flex items-center justify-center gap-2 text-xs text-ash">
+              <Loader2 className="w-4 h-4 animate-spin text-brand" />
               <span>Loading moderation reports...</span>
             </div>
           ) : reportsQuery.error ? (
@@ -219,32 +219,32 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
           ) : reports.length === 0 ? (
             <div className="p-12 text-center space-y-2">
               <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-              <p className="text-sm font-bold text-slate-900">No Reports Found</p>
-              <p className="text-xs text-slate-500">
+              <p className="text-sm font-bold text-ink">No Reports Found</p>
+              <p className="text-xs text-ash">
                 The moderation queue is clear for the selected filters.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-hairline">
               {reports.map((rep) => (
                 <div
                   key={rep.id}
-                  className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70"
+                  className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-subtle/70"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-sm text-slate-900">
+                      <span className="font-bold text-sm text-ink">
                         {rep.title || rep.reason_category.replace(/_/g, " ")}
                       </span>
                       <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold uppercase">
                         {rep.priority}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold uppercase">
+                      <span className="px-2 py-0.5 rounded-full bg-subtle text-charcoal text-[10px] font-bold uppercase">
                         {rep.status}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600 line-clamp-2">{rep.description}</p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-xs text-slate line-clamp-2">{rep.description}</p>
+                    <p className="text-[11px] text-silver">
                       Target: {rep.target_type} ({rep.target_id}) ·{" "}
                       {new Date(rep.created_at).toLocaleString()}
                     </p>
@@ -253,7 +253,7 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
                   <button
                     type="button"
                     onClick={() => setSelectedReportId(rep.id)}
-                    className="px-3.5 py-2 rounded-lg bg-[#0F3D26] hover:bg-[#1A5C3A] text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                    className="px-3.5 py-2 rounded-lg bg-brand hover:bg-brand-dark text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>Investigate</span>
@@ -264,10 +264,10 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="bg-card rounded-2xl border border-hairline shadow-xs overflow-hidden">
           {reviewsQuery.isLoading ? (
-            <div className="p-10 flex items-center justify-center gap-2 text-xs text-slate-500">
-              <Loader2 className="w-4 h-4 animate-spin text-[#1A5C3A]" />
+            <div className="p-10 flex items-center justify-center gap-2 text-xs text-ash">
+              <Loader2 className="w-4 h-4 animate-spin text-brand" />
               <span>Loading flagged reviews...</span>
             </div>
           ) : reviewsQuery.error ? (
@@ -282,11 +282,11 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
           ) : flaggedReviews.length === 0 ? (
             <div className="p-12 text-center space-y-2">
               <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-              <p className="text-sm font-bold text-slate-900">No Flagged Reviews</p>
-              <p className="text-xs text-slate-500">No user reviews are currently flagged.</p>
+              <p className="text-sm font-bold text-ink">No Flagged Reviews</p>
+              <p className="text-xs text-ash">No user reviews are currently flagged.</p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-hairline">
               {flaggedReviews.map((rev) => (
                 <div
                   key={rev.id}
@@ -298,17 +298,17 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
                         <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
                         {rev.rating}/5
                       </span>
-                      <span className="font-bold text-sm text-slate-900">
+                      <span className="font-bold text-sm text-ink">
                         {rev.headline || rev.reviewer_name || "Flagged Review"}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-700">{rev.review}</p>
+                    <p className="text-xs text-charcoal">{rev.review}</p>
                     {rev.flag_reason && (
                       <p className="text-[11px] text-red-700 font-medium">
                         Flag reason: {rev.flag_reason}
                       </p>
                     )}
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-silver">
                       Target: {rev.target_type} ({rev.target_id}) ·{" "}
                       {new Date(rev.created_at).toLocaleString()}
                     </p>
@@ -329,14 +329,14 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
           )}
 
           {flaggedReviews.length > 0 && (
-            <div className="px-6 py-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <div className="px-6 py-3 border-t border-hairline flex items-center justify-between text-xs text-ash">
               <span>Page {reviewsPage}</span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   disabled={reviewsPage <= 1}
                   onClick={() => setReviewsPage((p) => Math.max(1, p - 1))}
-                  className="px-3 py-1 rounded border border-slate-200 disabled:opacity-40 cursor-pointer"
+                  className="px-3 py-1 rounded border border-hairline disabled:opacity-40 cursor-pointer"
                 >
                   Previous
                 </button>
@@ -344,7 +344,7 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
                   type="button"
                   disabled={flaggedReviews.length < 20}
                   onClick={() => setReviewsPage((p) => p + 1)}
-                  className="px-3 py-1 rounded border border-slate-200 disabled:opacity-40 cursor-pointer"
+                  className="px-3 py-1 rounded border border-hairline disabled:opacity-40 cursor-pointer"
                 >
                   Next
                 </button>
@@ -356,14 +356,14 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
 
       {/* Report 360 Investigation Modal */}
       {selectedReportId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[88vh] flex flex-col border border-slate-200 overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-              <h4 className="text-sm font-bold text-slate-900">Report 360 Investigation</h4>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-deep/55 backdrop-blur-xs backdrop-blur-xs">
+          <div className="bg-card rounded-2xl shadow-xl w-full max-w-2xl max-h-[88vh] flex flex-col border border-hairline overflow-hidden">
+            <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
+              <h4 className="text-sm font-bold text-ink">Report 360 Investigation</h4>
               <button
                 type="button"
                 onClick={() => setSelectedReportId("")}
-                className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                className="text-silver hover:text-charcoal p-1 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -371,29 +371,29 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
 
             <div className="p-6 overflow-y-auto space-y-5 text-xs">
               {detailQuery.isLoading ? (
-                <div className="py-10 flex items-center justify-center gap-2 text-slate-500">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#1A5C3A]" />
+                <div className="py-10 flex items-center justify-center gap-2 text-ash">
+                  <Loader2 className="w-4 h-4 animate-spin text-brand" />
                   <span>Loading report details...</span>
                 </div>
               ) : detail?.report ? (
                 <>
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div className="p-4 rounded-xl bg-canvas border border-hairline space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-bold text-sm text-slate-900">
+                      <p className="font-bold text-sm text-ink">
                         {detail.report.title || detail.report.reason_category}
                       </p>
                       <button
                         type="button"
                         disabled={assignMutation.isPending}
                         onClick={() => void handleAssignToMe()}
-                        className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-semibold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg border border-hairline bg-card hover:bg-subtle font-semibold text-charcoal inline-flex items-center gap-1 cursor-pointer"
                       >
-                        <UserCheck className="w-3.5 h-3.5 text-[#1A5C3A]" />
+                        <UserCheck className="w-3.5 h-3.5 text-brand" />
                         <span>Assign to Me</span>
                       </button>
                     </div>
-                    <p className="text-slate-700">{detail.report.description}</p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-charcoal">{detail.report.description}</p>
+                    <p className="text-[11px] text-ash">
                       Status: <strong className="uppercase">{detail.report.status}</strong> ·
                       Priority: <strong className="uppercase">{detail.report.priority}</strong>
                     </p>
@@ -401,15 +401,15 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
 
                   {/* Investigation Notes */}
                   <div className="space-y-2">
-                    <h5 className="font-bold text-slate-800">
+                    <h5 className="font-bold text-charcoal">
                       Investigation Notes ({detail.notes?.length || 0})
                     </h5>
                     {(detail.notes || []).length > 0 && (
-                      <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl">
+                      <div className="divide-y divide-hairline border border-hairline rounded-xl">
                         {detail.notes!.map((n) => (
                           <div key={n.id} className="p-3">
-                            <p className="text-slate-800">{n.note}</p>
-                            <p className="text-[10px] text-slate-400 mt-1">
+                            <p className="text-charcoal">{n.note}</p>
+                            <p className="text-[10px] text-silver mt-1">
                               {n.admin_name || n.admin_id} ·{" "}
                               {new Date(n.created_at).toLocaleString()}
                             </p>
@@ -424,12 +424,12 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
                         value={noteText}
                         onChange={(e) => setNoteText(e.target.value)}
                         placeholder="Add an internal investigation note..."
-                        className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
+                        className="flex-1 bg-canvas border border-hairline rounded-lg px-3 py-2 focus:outline-none focus:border-[#1A5C3A]"
                       />
                       <button
                         type="submit"
                         disabled={addNoteMutation.isPending || !noteText.trim()}
-                        className="px-3.5 py-2 rounded-lg bg-slate-900 text-white font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-40"
+                        className="px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-40"
                       >
                         <MessageSquarePlus className="w-3.5 h-3.5" />
                         <span>Add Note</span>
@@ -440,16 +440,16 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
                   {/* Resolve Report Form */}
                   <form
                     onSubmit={handleResolveReport}
-                    className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3"
+                    className="p-4 rounded-xl border border-hairline bg-canvas space-y-3"
                   >
-                    <h5 className="font-bold text-slate-900">Resolve / Dismiss Report</h5>
+                    <h5 className="font-bold text-ink">Resolve / Dismiss Report</h5>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <select
                         value={resolutionStatus}
                         onChange={(e) =>
                           setResolutionStatus(e.target.value as "resolved" | "dismissed")
                         }
-                        className="bg-white border border-slate-200 rounded-lg px-3 py-2 font-medium"
+                        className="bg-card border border-hairline rounded-lg px-3 py-2 font-medium"
                       >
                         <option value="resolved">Resolved</option>
                         <option value="dismissed">Dismissed</option>
@@ -460,7 +460,7 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
                         onChange={(e) => setActionTaken(e.target.value)}
                         placeholder="Action taken (e.g. Listing removed)"
                         required
-                        className="bg-white border border-slate-200 rounded-lg px-3 py-2"
+                        className="bg-card border border-hairline rounded-lg px-3 py-2"
                       />
                     </div>
                     <textarea
@@ -468,13 +468,13 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
                       onChange={(e) => setResolutionNotes(e.target.value)}
                       rows={2}
                       placeholder="Optional closing notes..."
-                      className="w-full bg-white border border-slate-200 rounded-lg p-2.5 resize-none"
+                      className="w-full bg-card border border-hairline rounded-lg p-2.5 resize-none"
                     />
                     <div className="flex justify-end">
                       <button
                         type="submit"
                         disabled={resolveMutation.isPending}
-                        className="px-4 py-2 rounded-lg bg-[#0F3D26] hover:bg-[#1A5C3A] text-white font-bold cursor-pointer disabled:opacity-50"
+                        className="px-4 py-2 rounded-lg bg-brand hover:bg-brand-dark text-white font-bold cursor-pointer disabled:opacity-50"
                       >
                         {resolveMutation.isPending ? "Saving..." : "Submit Resolution"}
                       </button>

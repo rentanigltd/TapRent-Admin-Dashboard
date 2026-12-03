@@ -67,27 +67,27 @@ export function UserActionModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-slate-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-deep/55 backdrop-blur-xs backdrop-blur-xs animate-in fade-in duration-150">
+      <div className="bg-card rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-hairline">
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-slate-100">
+        <div className="flex items-center justify-between p-5 border-b border-hairline">
           <div className="flex items-center gap-2.5">
             {actionType === "role" && <KeyRound className="w-5 h-5 text-purple-600" />}
             {actionType === "status" && <AlertTriangle className="w-5 h-5 text-amber-600" />}
             {actionType === "referral" && <Check className="w-5 h-5 text-emerald-600" />}
             <div>
-              <h3 className="text-sm font-bold text-slate-900 leading-tight">
+              <h3 className="text-sm font-bold text-ink leading-tight">
                 {actionType === "role" && "Update Account Role"}
                 {actionType === "status" && "Update Account Status"}
                 {actionType === "referral" && "Assign Custom Referral Code"}
               </h3>
-              <p className="text-[11px] text-slate-500">{user.full_name} ({user.email})</p>
+              <p className="text-[11px] text-ash">{user.full_name} ({user.email})</p>
             </div>
           </div>
           <button
             onClick={onClose}
             disabled={isSubmitting}
-            className="text-slate-400 hover:text-slate-600 p-1 rounded-lg transition-colors cursor-pointer"
+            className="text-silver hover:text-charcoal p-1 rounded-lg transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -105,11 +105,11 @@ export function UserActionModal({
           {actionType === "role" && (
             <div className="space-y-3">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Select Role</label>
+                <label className="block font-semibold text-charcoal mb-1">Select Role</label>
                 <select
                   value={selectedRole}
                   onChange={(e) => setSelectedRole(e.target.value as AccountRole)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:outline-none focus:border-emerald-600 cursor-pointer"
+                  className="w-full bg-canvas border border-hairline rounded-lg p-2 text-xs font-medium focus:outline-none focus:border-brand focus:bg-card cursor-pointer"
                 >
                   <option value="tenant">Tenant</option>
                   <option value="landlord">Landlord</option>
@@ -131,13 +131,13 @@ export function UserActionModal({
               )}
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Reason for Role Change (Optional)</label>
+                <label className="block font-semibold text-charcoal mb-1">Reason for Role Change (Optional)</label>
                 <textarea
                   rows={2}
                   placeholder="e.g. Promoted to regional property agent"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs focus:outline-none focus:border-emerald-600"
+                  className="w-full bg-canvas border border-hairline rounded-lg p-2 text-xs focus:outline-none focus:border-brand focus:bg-card"
                 />
               </div>
             </div>
@@ -147,11 +147,11 @@ export function UserActionModal({
           {actionType === "status" && (
             <div className="space-y-3">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Select Status</label>
+                <label className="block font-semibold text-charcoal mb-1">Select Status</label>
                 <select
                   value={selectedStatus}
                   onChange={(e) => setSelectedStatus(e.target.value as AccountStatus)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:outline-none focus:border-emerald-600 cursor-pointer"
+                  className="w-full bg-canvas border border-hairline rounded-lg p-2 text-xs font-medium focus:outline-none focus:border-brand focus:bg-card cursor-pointer"
                 >
                   <option value="active">Active</option>
                   <option value="suspended">Suspended</option>
@@ -162,7 +162,7 @@ export function UserActionModal({
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">
+                <label className="block font-semibold text-charcoal mb-1">
                   Reason for Status Update <span className="text-red-500">*</span>
                 </label>
                 <textarea
@@ -171,7 +171,7 @@ export function UserActionModal({
                   placeholder="e.g. Suspicious listing activity reported by tenants"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs focus:outline-none focus:border-emerald-600"
+                  className="w-full bg-canvas border border-hairline rounded-lg p-2 text-xs focus:outline-none focus:border-brand focus:bg-card"
                 />
               </div>
             </div>
@@ -181,7 +181,7 @@ export function UserActionModal({
           {actionType === "referral" && (
             <div className="space-y-3">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">
+                <label className="block font-semibold text-charcoal mb-1">
                   Custom Referral Code <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -190,37 +190,37 @@ export function UserActionModal({
                   placeholder="e.g. INFLUENCER-VIP-2026"
                   value={referralCode}
                   onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-mono font-bold tracking-wider focus:outline-none focus:border-emerald-600 uppercase"
+                  className="w-full bg-canvas border border-hairline rounded-lg p-2 text-xs font-mono font-bold tracking-wider focus:outline-none focus:border-brand focus:bg-card uppercase"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Contract / Partnership Reason (Optional)</label>
+                <label className="block font-semibold text-charcoal mb-1">Contract / Partnership Reason (Optional)</label>
                 <input
                   type="text"
                   placeholder="e.g. Brand ambassador contract agreement"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs focus:outline-none focus:border-emerald-600"
+                  className="w-full bg-canvas border border-hairline rounded-lg p-2 text-xs focus:outline-none focus:border-brand focus:bg-card"
                 />
               </div>
             </div>
           )}
 
           {/* Footer Buttons */}
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-hairline">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-hairline text-slate hover:bg-subtle font-medium transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-lg bg-[#0F3D26] hover:bg-[#0A2A1A] text-white font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-brand hover:bg-brand-dark text-white font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting ? "Saving Changes..." : "Confirm Update"}
             </button>

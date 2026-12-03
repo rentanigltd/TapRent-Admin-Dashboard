@@ -65,14 +65,14 @@ export function ChangePasswordView({ onSuccessToast, onErrorToast }: ChangePassw
   };
 
   return (
-    <div className="max-w-xl bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-      <div className="px-6 py-5 border-b border-slate-100 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-[#0F3D26]/10 flex items-center justify-center">
-          <KeyRound className="w-5 h-5 text-[#0F3D26]" />
+    <div className="max-w-xl bg-card rounded-2xl border border-hairline shadow-xs overflow-hidden">
+      <div className="px-6 py-5 border-b border-hairline flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-brand-dark/10 flex items-center justify-center">
+          <KeyRound className="w-5 h-5 text-brand-dark" />
         </div>
         <div>
-          <h3 className="text-sm font-bold text-slate-900">Change Account Password</h3>
-          <p className="text-xs text-slate-500">
+          <h3 className="text-sm font-bold text-ink">Change Account Password</h3>
+          <p className="text-xs text-ash">
             Update your password for {user?.email}. Your active session will rotate automatically.
           </p>
         </div>
@@ -96,16 +96,16 @@ export function ChangePasswordView({ onSuccessToast, onErrorToast }: ChangePassw
         )}
 
         {successMsg && (
-          <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2 text-emerald-800 font-medium">
-            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+          <div className="p-3.5 bg-brand-pale border border-brand/25 rounded-xl flex items-center gap-2 text-brand-dark font-medium">
+            <CheckCircle2 className="w-4 h-4 text-brand shrink-0" />
             <span>{successMsg}</span>
           </div>
         )}
 
         <div>
-          <label className="block font-semibold text-slate-700 mb-1.5">Current Password</label>
+          <label className="block font-semibold text-charcoal mb-1.5">Current Password</label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Lock className="w-4 h-4 text-silver absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type={showCurrent ? "text" : "password"}
               value={currentPassword}
@@ -113,12 +113,12 @@ export function ChangePasswordView({ onSuccessToast, onErrorToast }: ChangePassw
               placeholder="Enter current password"
               required
               disabled={isSubmitting}
-              className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-lg pl-9 pr-10 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+              className="w-full bg-canvas border border-hairline text-ink rounded-lg pl-9 pr-10 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
             />
             <button
               type="button"
               onClick={() => setShowCurrent((p) => !p)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-silver hover:text-charcoal cursor-pointer"
             >
               {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -126,9 +126,9 @@ export function ChangePasswordView({ onSuccessToast, onErrorToast }: ChangePassw
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-700 mb-1.5">New Password</label>
+          <label className="block font-semibold text-charcoal mb-1.5">New Password</label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Lock className="w-4 h-4 text-silver absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type={showNew ? "text" : "password"}
               value={newPassword}
@@ -137,12 +137,12 @@ export function ChangePasswordView({ onSuccessToast, onErrorToast }: ChangePassw
               required
               minLength={8}
               disabled={isSubmitting}
-              className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-lg pl-9 pr-10 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+              className="w-full bg-canvas border border-hairline text-ink rounded-lg pl-9 pr-10 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
             />
             <button
               type="button"
               onClick={() => setShowNew((p) => !p)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-silver hover:text-charcoal cursor-pointer"
             >
               {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -150,9 +150,9 @@ export function ChangePasswordView({ onSuccessToast, onErrorToast }: ChangePassw
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-700 mb-1.5">Confirm New Password</label>
+          <label className="block font-semibold text-charcoal mb-1.5">Confirm New Password</label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Lock className="w-4 h-4 text-silver absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type={showConfirm ? "text" : "password"}
               value={confirmPassword}
@@ -161,12 +161,12 @@ export function ChangePasswordView({ onSuccessToast, onErrorToast }: ChangePassw
               required
               minLength={8}
               disabled={isSubmitting}
-              className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-lg pl-9 pr-10 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+              className="w-full bg-canvas border border-hairline text-ink rounded-lg pl-9 pr-10 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
             />
             <button
               type="button"
               onClick={() => setShowConfirm((p) => !p)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-silver hover:text-charcoal cursor-pointer"
             >
               {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -177,7 +177,7 @@ export function ChangePasswordView({ onSuccessToast, onErrorToast }: ChangePassw
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-5 py-2.5 bg-[#0F3D26] hover:bg-[#1A5C3A] text-white font-bold rounded-lg shadow-xs transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="px-5 py-2.5 bg-brand hover:bg-brand-dark text-white font-bold rounded-lg shadow-xs transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {isSubmitting ? (
               <>

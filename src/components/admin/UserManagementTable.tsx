@@ -73,15 +73,15 @@ export function UserManagementTable({
     accountant: "bg-teal-100 text-teal-800 border-teal-200",
     legal_practitioner: "bg-rose-100 text-rose-800 border-rose-200",
     landlord: "bg-blue-100 text-blue-800 border-blue-200",
-    tenant: "bg-emerald-100 text-emerald-800 border-emerald-200",
+    tenant: "bg-emerald-100 text-brand-dark border-brand/25",
     agent: "bg-amber-100 text-amber-800 border-amber-200",
     service_provider: "bg-indigo-100 text-indigo-800 border-indigo-200",
   };
 
   const statusBadgeStyles: Record<AccountStatus, string> = {
-    active: "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100",
+    active: "bg-brand-pale text-brand border-brand/25 hover:bg-emerald-100",
     suspended: "bg-red-50 text-red-700 border-red-200 hover:bg-red-100",
-    deactivated: "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200",
+    deactivated: "bg-subtle text-charcoal border-input-border hover:bg-muted",
     flagged: "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100",
     pending: "bg-yellow-50 text-yellow-700 border-yellow-200 hover:bg-yellow-100",
     banned: "bg-red-100 text-red-800 border-red-300 hover:bg-red-200",
@@ -89,12 +89,12 @@ export function UserManagementTable({
 
   return (
     <>
-      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div className="tr-card overflow-hidden">
         {/* Table Container */}
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider">
+              <tr className="bg-canvas border-b border-hairline text-slate font-semibold uppercase tracking-wider">
                 <th className="p-4">User Details</th>
                 <th className="p-4">Role</th>
                 <th className="p-4">KYC Status</th>
@@ -103,10 +103,10 @@ export function UserManagementTable({
                 <th className="p-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-medium">
+            <tbody className="divide-y divide-hairline font-medium">
               {isLoadingUsers ? (
                 <tr>
-                  <td colSpan={6} className="p-12 text-center text-slate-400">
+                  <td colSpan={6} className="p-12 text-center text-silver">
                     <div className="flex items-center justify-center gap-2">
                       <Clock className="w-4 h-4 animate-spin text-emerald-600" />
                       Loading user accounts...
@@ -115,19 +115,19 @@ export function UserManagementTable({
                 </tr>
               ) : usersList.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-12 text-center text-slate-400">
+                  <td colSpan={6} className="p-12 text-center text-silver">
                     No user records found matching criteria.
                   </td>
                 </tr>
               ) : (
                 usersList.map((user) => (
-                  <tr key={user.id} className="hover:bg-slate-50/80 transition-colors">
+                  <tr key={user.id} className="hover:bg-subtle/80 transition-colors">
                     {/* User Details */}
                     <td className="p-4">
                       <div className="flex items-start gap-2.5">
                         <div
                           onClick={() => handleOpenDrawer(user)}
-                          className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-bold flex items-center justify-center shrink-0 cursor-pointer hover:bg-emerald-100 hover:text-emerald-800 transition-colors"
+                          className="w-8 h-8 rounded-lg bg-subtle text-charcoal font-bold flex items-center justify-center shrink-0 cursor-pointer hover:bg-emerald-100 hover:text-brand-dark transition-colors"
                           title="Click to view full 360 profile"
                         >
                           {(user.full_name || user.email || "U").charAt(0).toUpperCase()}
@@ -135,12 +135,12 @@ export function UserManagementTable({
                         <div>
                           <p
                             onClick={() => handleOpenDrawer(user)}
-                            className="font-semibold text-slate-900 hover:text-emerald-700 cursor-pointer transition-colors"
+                            className="font-semibold text-ink hover:text-brand cursor-pointer transition-colors"
                           >
                             {user.full_name || "Unnamed User"}
                           </p>
-                          <p className="text-[11px] text-slate-500">{user.email}</p>
-                          <p className="text-[10px] text-slate-400 font-mono">{user.phone_number}</p>
+                          <p className="text-[11px] text-ash">{user.email}</p>
+                          <p className="text-[10px] text-silver font-mono">{user.phone_number}</p>
                         </div>
                       </div>
                     </td>
@@ -149,7 +149,7 @@ export function UserManagementTable({
                     <td className="p-4">
                       <button
                         onClick={() => handleOpenAction(user, "role")}
-                        className={`px-2.5 py-1 rounded-md font-bold text-[11px] border capitalize cursor-pointer transition-opacity hover:opacity-80 ${roleBadgeStyles[user.role] || "bg-slate-50 text-slate-700 border-slate-200"}`}
+                        className={`px-2.5 py-1 rounded-md font-bold text-[11px] border capitalize cursor-pointer transition-opacity hover:opacity-80 ${roleBadgeStyles[user.role] || "bg-canvas text-charcoal border-hairline"}`}
                         title="Click to change role"
                       >
                         {(user.role || "renter").replace("_", " ")}
@@ -159,7 +159,7 @@ export function UserManagementTable({
                     {/* KYC Status Indicator */}
                     <td className="p-4">
                       {user.kyc?.verification_status === "verified" ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                        <span className="inline-flex items-center gap-1 text-brand font-semibold">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                           Verified ({user.kyc.id_type || "ID"})
                         </span>
@@ -184,7 +184,7 @@ export function UserManagementTable({
                     <td className="p-4">
                       <button
                         onClick={() => handleOpenAction(user, "status")}
-                        className={`px-2.5 py-1 rounded border font-semibold text-[11px] uppercase transition-colors cursor-pointer ${statusBadgeStyles[user.status] || "bg-slate-50 text-slate-700 border-slate-200"}`}
+                        className={`px-2.5 py-1 rounded border font-semibold text-[11px] uppercase transition-colors cursor-pointer ${statusBadgeStyles[user.status] || "bg-canvas text-charcoal border-hairline"}`}
                         title="Click to change account status"
                       >
                         {user.status || "active"}
@@ -194,12 +194,12 @@ export function UserManagementTable({
                     {/* Referral Code */}
                     <td className="p-4">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-[11px] text-slate-700 font-semibold bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+                        <span className="font-mono text-[11px] text-charcoal font-semibold bg-canvas px-2 py-0.5 rounded border border-hairline">
                           {user.referral_code || "None"}
                         </span>
                         <button
                           onClick={() => handleOpenAction(user, "referral")}
-                          className="text-slate-400 hover:text-emerald-700 p-0.5 cursor-pointer"
+                          className="text-silver hover:text-brand p-0.5 cursor-pointer"
                           title="Assign custom referral code"
                         >
                           <Tag className="w-3.5 h-3.5" />
@@ -212,7 +212,7 @@ export function UserManagementTable({
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => handleOpenDrawer(user)}
-                          className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                          className="p-1.5 text-ash hover:text-ink hover:bg-subtle rounded-lg transition-colors cursor-pointer"
                           title="View 360 Profile"
                         >
                           <Eye className="w-4 h-4" />
@@ -220,7 +220,7 @@ export function UserManagementTable({
 
                         <button
                           onClick={() => handleOpenKycModal(user)}
-                          className="p-1.5 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
+                          className="p-1.5 text-brand hover:text-emerald-900 hover:bg-brand-pale rounded-lg transition-colors cursor-pointer"
                           title="Verify KYC"
                         >
                           <FileCheck className="w-4 h-4" />

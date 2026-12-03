@@ -1,26 +1,157 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Brand Forest Green Hierarchy (Aligned with TapRent Landing Page) */
+  --brand-primary: #1A5C3A;
+  --brand-primary-dark: #0F3D26;
+  --brand-deep: #072918;
+  --brand-light: #E8F5ED;
+  --brand-pale: #F2F9F5;
+
+  /* Brand Gold Accent Hierarchy */
+  --accent-gold: #C99A06;
+  --accent-gold-hover: #E5B80B;
+  --accent-gold-pale: #FFF8E8;
+  --accent-gold-dark: #9A7504;
+
+  /* Warm Stone / Sage Neutral Surfaces */
+  --surface-canvas: #F7F8F6;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #F3F4F2;
+  --surface-muted: #ECEEEB;
+
+  /* Borders */
+  --border-hairline: #E6E8E6;
+  --border-input: #D4D8D4;
+
+  /* Ink / Text Hierarchy */
+  --ink-primary: #1A1A1A;
+  --ink-secondary: #2C2C2C;
+  --ink-slate: #4A4A4A;
+  --ink-ash: #6B6B6B;
+  --ink-silver: #9A9A9A;
+
+  /* Semantic Status Colors */
+  --semantic-success: #059669;
+  --semantic-warning: #D97706;
+  --semantic-error: #B91C1C;
+  --semantic-error-bg: #FEF2F2;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brand: var(--brand-primary);
+  --color-brand-dark: var(--brand-primary-dark);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-light: var(--brand-light);
+  --color-brand-pale: var(--brand-pale);
+
+  --color-accent: var(--accent-gold);
+  --color-accent-hover: var(--accent-gold-hover);
+  --color-accent-pale: var(--accent-gold-pale);
+  --color-accent-dark: var(--accent-gold-dark);
+
+  --color-canvas: var(--surface-canvas);
+  --color-card: var(--surface-card);
+  --color-subtle: var(--surface-subtle);
+  --color-muted: var(--surface-muted);
+
+  --color-hairline: var(--border-hairline);
+  --color-input-border: var(--border-input);
+
+  --color-ink: var(--ink-primary);
+  --color-charcoal: var(--ink-secondary);
+  --color-slate: var(--ink-slate);
+  --color-ash: var(--ink-ash);
+  --color-silver: var(--ink-silver);
+
+  --color-success: var(--semantic-success);
+  --color-warning: var(--semantic-warning);
+  --color-error: var(--semantic-error);
+  --color-error-bg: var(--semantic-error-bg);
+
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* Reusable Admin Surface & Control Primitives (Landing Page Design Language) */
+.tr-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px 0 rgba(7, 41, 24, 0.04);
+}
+
+.tr-input {
+  background-color: var(--surface-canvas);
+  border: 1px solid var(--border-input);
+  color: var(--ink-primary);
+  border-radius: 0.75rem;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.tr-input::placeholder {
+  color: var(--ink-ash);
+}
+
+.tr-input:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  background-color: var(--surface-card);
+  box-shadow: 0 0 0 3px rgba(26, 92, 58, 0.12);
+}
+
+.tr-btn-primary {
+  background-color: var(--brand-primary);
+  color: #ffffff;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.tr-btn-primary:hover:not(:disabled) {
+  background-color: var(--brand-primary-dark);
+}
+
+.tr-btn-secondary {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-input);
+  color: var(--ink-primary);
+  border-radius: 0.75rem;
+  font-weight: 500;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.tr-btn-secondary:hover:not(:disabled) {
+  background-color: var(--surface-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

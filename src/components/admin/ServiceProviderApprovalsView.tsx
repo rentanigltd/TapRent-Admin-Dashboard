@@ -87,17 +87,17 @@ export function ServiceProviderApprovalsView({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+      <div className="bg-card rounded-2xl border border-hairline shadow-xs overflow-hidden">
+        <div className="px-6 py-5 border-b border-hairline flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#0F3D26]/10 flex items-center justify-center">
-              <Wrench className="w-5 h-5 text-[#0F3D26]" />
+            <div className="w-10 h-10 rounded-xl bg-brand-dark/10 flex items-center justify-center">
+              <Wrench className="w-5 h-5 text-brand-dark" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-bold text-ink">
                 Pending Service Provider Approvals ({totalCount})
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-ash">
                 Review artisan business credentials, trade categories, and certifications
               </p>
             </div>
@@ -106,7 +106,7 @@ export function ServiceProviderApprovalsView({
           <button
             type="button"
             onClick={() => void pendingQuery.refetch()}
-            className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg border border-hairline text-xs font-semibold text-charcoal hover:bg-subtle flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Refresh Queue</span>
@@ -114,8 +114,8 @@ export function ServiceProviderApprovalsView({
         </div>
 
         {pendingQuery.isLoading ? (
-          <div className="p-10 flex items-center justify-center gap-2 text-xs text-slate-500">
-            <Loader2 className="w-4 h-4 animate-spin text-[#1A5C3A]" />
+          <div className="p-10 flex items-center justify-center gap-2 text-xs text-ash">
+            <Loader2 className="w-4 h-4 animate-spin text-brand" />
             <span>Loading pending service providers...</span>
           </div>
         ) : pendingQuery.error ? (
@@ -131,7 +131,7 @@ export function ServiceProviderApprovalsView({
             <button
               type="button"
               onClick={() => void pendingQuery.refetch()}
-              className="px-4 py-2 bg-slate-900 text-white font-semibold rounded-lg cursor-pointer"
+              className="px-4 py-2 bg-brand hover:bg-brand-dark text-white font-semibold rounded-xl transition-colors cursor-pointer"
             >
               Retry
             </button>
@@ -139,13 +139,13 @@ export function ServiceProviderApprovalsView({
         ) : profiles.length === 0 ? (
           <div className="p-12 text-center space-y-2">
             <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-            <p className="text-sm font-bold text-slate-900">All Caught Up</p>
-            <p className="text-xs text-slate-500">
+            <p className="text-sm font-bold text-ink">All Caught Up</p>
+            <p className="text-xs text-ash">
               There are currently no pending service provider applications awaiting review.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-hairline">
             {profiles.map((sp) => {
               const busy = activeId === sp.id && reviewMutation.isPending;
               return (
@@ -155,8 +155,8 @@ export function ServiceProviderApprovalsView({
                 >
                   <div className="space-y-2 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="text-sm font-bold text-slate-900">{sp.business_name}</h4>
-                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#0F3D26] border border-emerald-200 text-[11px] font-bold uppercase">
+                      <h4 className="text-sm font-bold text-ink">{sp.business_name}</h4>
+                      <span className="px-2.5 py-0.5 rounded-full bg-brand-pale text-brand-dark border border-brand/25 text-[11px] font-bold uppercase">
                         {sp.category.replace(/_/g, " ")}
                       </span>
                       <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold uppercase">
@@ -164,13 +164,13 @@ export function ServiceProviderApprovalsView({
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600">
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate">
                       <span className="inline-flex items-center gap-1">
-                        <Briefcase className="w-3.5 h-3.5 text-slate-400" />
+                        <Briefcase className="w-3.5 h-3.5 text-silver" />
                         {sp.years_of_experience} yrs experience
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                        <MapPin className="w-3.5 h-3.5 text-silver" />
                         {sp.service_radius_km} km service radius
                       </span>
                       {sp.user?.email && <span>{sp.user.email}</span>}
@@ -182,7 +182,7 @@ export function ServiceProviderApprovalsView({
                         {sp.sub_categories.map((sub) => (
                           <span
                             key={sub}
-                            className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-medium"
+                            className="px-2 py-0.5 rounded bg-subtle text-slate text-[11px] font-medium"
                           >
                             {sub.replace(/_/g, " ")}
                           </span>
@@ -191,8 +191,8 @@ export function ServiceProviderApprovalsView({
                     )}
 
                     {Array.isArray(sp.certifications) && sp.certifications.length > 0 && (
-                      <div className="flex items-center gap-1.5 text-[11px] text-slate-600 pt-1">
-                        <Award className="w-3.5 h-3.5 text-[#1A5C3A] shrink-0" />
+                      <div className="flex items-center gap-1.5 text-[11px] text-slate pt-1">
+                        <Award className="w-3.5 h-3.5 text-brand shrink-0" />
                         <span>Certifications: {sp.certifications.join(", ")}</span>
                       </div>
                     )}
@@ -216,7 +216,7 @@ export function ServiceProviderApprovalsView({
                       type="button"
                       disabled={busy}
                       onClick={() => void handleApprove(sp)}
-                      className="px-4 py-2 rounded-lg bg-[#0F3D26] hover:bg-[#1A5C3A] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2 rounded-lg bg-brand hover:bg-brand-dark text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       {busy ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -233,14 +233,14 @@ export function ServiceProviderApprovalsView({
         )}
 
         {profiles.length > 0 && (
-          <div className="px-6 py-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <div className="px-6 py-3.5 border-t border-hairline flex items-center justify-between text-xs text-ash">
             <span>Page {page}</span>
             <div className="flex gap-2">
               <button
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="px-3 py-1 rounded border border-slate-200 disabled:opacity-40 cursor-pointer"
+                className="px-3 py-1 rounded border border-hairline disabled:opacity-40 cursor-pointer"
               >
                 Previous
               </button>
@@ -248,7 +248,7 @@ export function ServiceProviderApprovalsView({
                 type="button"
                 disabled={profiles.length < 20}
                 onClick={() => setPage((p) => p + 1)}
-                className="px-3 py-1 rounded border border-slate-200 disabled:opacity-40 cursor-pointer"
+                className="px-3 py-1 rounded border border-hairline disabled:opacity-40 cursor-pointer"
               >
                 Next
               </button>
@@ -259,16 +259,16 @@ export function ServiceProviderApprovalsView({
 
       {/* Reject Reason Modal */}
       {rejectTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md border border-slate-200 overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-              <h4 className="text-sm font-bold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-deep/55 backdrop-blur-xs backdrop-blur-xs">
+          <div className="bg-card rounded-2xl shadow-xl w-full max-w-md border border-hairline overflow-hidden">
+            <div className="px-5 py-4 border-b border-hairline flex items-center justify-between">
+              <h4 className="text-sm font-bold text-ink">
                 Reject {rejectTarget.business_name}
               </h4>
               <button
                 type="button"
                 onClick={() => setRejectTarget(null)}
-                className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                className="text-silver hover:text-charcoal p-1 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -276,7 +276,7 @@ export function ServiceProviderApprovalsView({
 
             <form onSubmit={handleConfirmReject} className="p-5 space-y-4 text-xs">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1.5">
+                <label className="block font-semibold text-charcoal mb-1.5">
                   Rejection Reason *
                 </label>
                 <textarea
@@ -285,7 +285,7 @@ export function ServiceProviderApprovalsView({
                   rows={3}
                   required
                   placeholder="e.g. Invalid vocational qualification certificate or unverified contact details."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 focus:outline-none focus:border-red-500 resize-none"
+                  className="w-full bg-canvas border border-hairline rounded-lg p-3 focus:outline-none focus:border-red-500 resize-none"
                 />
               </div>
 
@@ -293,7 +293,7 @@ export function ServiceProviderApprovalsView({
                 <button
                   type="button"
                   onClick={() => setRejectTarget(null)}
-                  className="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-hairline text-slate font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>

@@ -113,15 +113,15 @@ function WithdrawalFeeCard({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
-      <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between gap-3">
+    <div className="bg-card rounded-2xl border border-hairline shadow-xs overflow-hidden flex flex-col">
+      <div className="px-6 py-5 border-b border-hairline flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#0F3D26]/10 flex items-center justify-center">
-            <Wallet className="w-5 h-5 text-[#0F3D26]" />
+          <div className="w-10 h-10 rounded-xl bg-brand-dark/10 flex items-center justify-center">
+            <Wallet className="w-5 h-5 text-brand-dark" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Withdrawal Platform Fee</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-sm font-bold text-ink">Withdrawal Platform Fee</h3>
+            <p className="text-xs text-ash">
               Controls wallet payout fee percentage, cap, and minimum threshold
             </p>
           </div>
@@ -129,7 +129,7 @@ function WithdrawalFeeCard({
         <button
           type="button"
           onClick={onRetry}
-          className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+          className="p-2 text-ash hover:text-ink hover:bg-subtle rounded-lg transition-colors cursor-pointer"
           title="Reload withdrawal fee settings"
         >
           <RefreshCw className="w-4 h-4" />
@@ -137,8 +137,8 @@ function WithdrawalFeeCard({
       </div>
 
       {isLoading ? (
-        <div className="p-10 flex items-center justify-center gap-2 text-xs text-slate-500">
-          <Loader2 className="w-4 h-4 animate-spin text-[#1A5C3A]" />
+        <div className="p-10 flex items-center justify-center gap-2 text-xs text-ash">
+          <Loader2 className="w-4 h-4 animate-spin text-brand" />
           <span>Loading withdrawal fee configuration...</span>
         </div>
       ) : error ? (
@@ -152,17 +152,17 @@ function WithdrawalFeeCard({
           <button
             type="button"
             onClick={onRetry}
-            className="px-4 py-2 bg-slate-900 text-white font-semibold rounded-lg cursor-pointer"
+            className="px-4 py-2 bg-brand hover:bg-brand-dark text-white font-semibold rounded-xl transition-colors cursor-pointer"
           >
             Retry
           </button>
         </div>
       ) : (
         <form onSubmit={handleSave} className="p-6 space-y-4 text-xs flex-1 flex flex-col">
-          <div className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+          <div className="flex items-center justify-between p-3.5 bg-canvas border border-hairline rounded-xl">
             <div>
-              <p className="font-semibold text-slate-800">Withdrawal Fee Active</p>
-              <p className="text-[11px] text-slate-500">
+              <p className="font-semibold text-charcoal">Withdrawal Fee Active</p>
+              <p className="text-[11px] text-ash">
                 Apply platform withdrawal fee on wallet bank transfers
               </p>
             </div>
@@ -178,7 +178,7 @@ function WithdrawalFeeCard({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1.5">
+              <label className="block font-semibold text-charcoal mb-1.5">
                 Fee Percentage (%)
               </label>
               <input
@@ -189,12 +189,12 @@ function WithdrawalFeeCard({
                 value={feePercentage}
                 onChange={(e) => setFeePercentage(e.target.value)}
                 required
-                className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+                className="w-full bg-canvas border border-hairline text-ink rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1.5">
+              <label className="block font-semibold text-charcoal mb-1.5">
                 Maximum Cap (NGN ₦)
               </label>
               <input
@@ -204,13 +204,13 @@ function WithdrawalFeeCard({
                 value={capAmount}
                 onChange={(e) => setCapAmount(e.target.value)}
                 required
-                className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+                className="w-full bg-canvas border border-hairline text-ink rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1.5">
+            <label className="block font-semibold text-charcoal mb-1.5">
               Minimum Withdrawal Amount (NGN ₦)
             </label>
             <input
@@ -220,12 +220,12 @@ function WithdrawalFeeCard({
               value={minWithdrawal}
               onChange={(e) => setMinWithdrawal(e.target.value)}
               required
-              className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+              className="w-full bg-canvas border border-hairline text-ink rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
             />
           </div>
 
           {data?.updated_at && (
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-silver">
               Last updated: {new Date(data.updated_at).toLocaleString()}
             </p>
           )}
@@ -234,7 +234,7 @@ function WithdrawalFeeCard({
             <button
               type="submit"
               disabled={updateMutation.isPending}
-              className="px-4 py-2.5 bg-[#0F3D26] hover:bg-[#1A5C3A] text-white font-bold rounded-lg shadow-xs transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-4 py-2.5 bg-brand hover:bg-brand-dark text-white font-bold rounded-lg shadow-xs transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {updateMutation.isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -313,15 +313,15 @@ function InspectionFeeCard({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
-      <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between gap-3">
+    <div className="bg-card rounded-2xl border border-hairline shadow-xs overflow-hidden flex flex-col">
+      <div className="px-6 py-5 border-b border-hairline flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#0F3D26]/10 flex items-center justify-center">
-            <Percent className="w-5 h-5 text-[#0F3D26]" />
+          <div className="w-10 h-10 rounded-xl bg-brand-dark/10 flex items-center justify-center">
+            <Percent className="w-5 h-5 text-brand-dark" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Inspection Platform Fee</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-sm font-bold text-ink">Inspection Platform Fee</h3>
+            <p className="text-xs text-ash">
               Controls inspection monetization, platform commission %, minimum, and cap
             </p>
           </div>
@@ -329,7 +329,7 @@ function InspectionFeeCard({
         <button
           type="button"
           onClick={onRetry}
-          className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+          className="p-2 text-ash hover:text-ink hover:bg-subtle rounded-lg transition-colors cursor-pointer"
           title="Reload inspection fee settings"
         >
           <RefreshCw className="w-4 h-4" />
@@ -337,8 +337,8 @@ function InspectionFeeCard({
       </div>
 
       {isLoading ? (
-        <div className="p-10 flex items-center justify-center gap-2 text-xs text-slate-500">
-          <Loader2 className="w-4 h-4 animate-spin text-[#1A5C3A]" />
+        <div className="p-10 flex items-center justify-center gap-2 text-xs text-ash">
+          <Loader2 className="w-4 h-4 animate-spin text-brand" />
           <span>Loading inspection fee configuration...</span>
         </div>
       ) : error ? (
@@ -352,19 +352,19 @@ function InspectionFeeCard({
           <button
             type="button"
             onClick={onRetry}
-            className="px-4 py-2 bg-slate-900 text-white font-semibold rounded-lg cursor-pointer"
+            className="px-4 py-2 bg-brand hover:bg-brand-dark text-white font-semibold rounded-xl transition-colors cursor-pointer"
           >
             Retry
           </button>
         </div>
       ) : (
         <form onSubmit={handleSave} className="p-6 space-y-4 text-xs flex-1 flex flex-col">
-          <div className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+          <div className="flex items-center justify-between p-3.5 bg-canvas border border-hairline rounded-xl">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#1A5C3A]" />
+              <ShieldCheck className="w-4 h-4 text-brand" />
               <div>
-                <p className="font-semibold text-slate-800">Inspection Monetization Enabled</p>
-                <p className="text-[11px] text-slate-500">
+                <p className="font-semibold text-charcoal">Inspection Monetization Enabled</p>
+                <p className="text-[11px] text-ash">
                   Collect platform commission on paid inspection escrow release
                 </p>
               </div>
@@ -380,7 +380,7 @@ function InspectionFeeCard({
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1.5">
+            <label className="block font-semibold text-charcoal mb-1.5">
               Platform Commission Percentage (%)
             </label>
             <input
@@ -391,13 +391,13 @@ function InspectionFeeCard({
               value={platformPercentage}
               onChange={(e) => setPlatformPercentage(e.target.value)}
               required
-              className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+              className="w-full bg-canvas border border-hairline text-ink rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1.5">
+              <label className="block font-semibold text-charcoal mb-1.5">
                 Minimum Fee (NGN ₦)
               </label>
               <input
@@ -407,12 +407,12 @@ function InspectionFeeCard({
                 value={minFeeNgn}
                 onChange={(e) => setMinFeeNgn(e.target.value)}
                 required
-                className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+                className="w-full bg-canvas border border-hairline text-ink rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1.5">
+              <label className="block font-semibold text-charcoal mb-1.5">
                 Maximum Cap (NGN ₦, optional)
               </label>
               <input
@@ -422,13 +422,13 @@ function InspectionFeeCard({
                 value={maxCapNgn}
                 onChange={(e) => setMaxCapNgn(e.target.value)}
                 placeholder="No cap"
-                className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+                className="w-full bg-canvas border border-hairline text-ink rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
               />
             </div>
           </div>
 
           {data?.updated_at && (
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-silver">
               Last updated: {new Date(data.updated_at).toLocaleString()}
             </p>
           )}
@@ -437,7 +437,7 @@ function InspectionFeeCard({
             <button
               type="submit"
               disabled={updateMutation.isPending}
-              className="px-4 py-2.5 bg-[#0F3D26] hover:bg-[#1A5C3A] text-white font-bold rounded-lg shadow-xs transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-4 py-2.5 bg-brand hover:bg-brand-dark text-white font-bold rounded-lg shadow-xs transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {updateMutation.isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

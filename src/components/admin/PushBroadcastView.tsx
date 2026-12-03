@@ -77,14 +77,14 @@ export function PushBroadcastView({ onSuccessToast, onErrorToast }: PushBroadcas
   };
 
   return (
-    <div className="max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-      <div className="px-6 py-5 border-b border-slate-100 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-[#0F3D26]/10 flex items-center justify-center">
-          <Bell className="w-5 h-5 text-[#0F3D26]" />
+    <div className="max-w-2xl bg-card rounded-2xl border border-hairline shadow-xs overflow-hidden">
+      <div className="px-6 py-5 border-b border-hairline flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-brand-dark/10 flex items-center justify-center">
+          <Bell className="w-5 h-5 text-brand-dark" />
         </div>
         <div>
-          <h3 className="text-sm font-bold text-slate-900">Batch Push Notification Broadcaster</h3>
-          <p className="text-xs text-slate-500">
+          <h3 className="text-sm font-bold text-ink">Batch Push Notification Broadcaster</h3>
+          <p className="text-xs text-ash">
             Deliver targeted push &amp; in-app announcements via /admin/notifications/push-batch
           </p>
         </div>
@@ -92,43 +92,43 @@ export function PushBroadcastView({ onSuccessToast, onErrorToast }: PushBroadcas
 
       <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
         {lastSummary && (
-          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-2 font-medium">
+          <div className="p-3.5 rounded-xl bg-brand-pale border border-brand/25 text-brand-dark flex items-center gap-2 font-medium">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{lastSummary}</span>
           </div>
         )}
 
         <div>
-          <label className="block font-semibold text-slate-700 mb-1">Notification Title *</label>
+          <label className="block font-semibold text-charcoal mb-1">Notification Title *</label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. New Verified Listings Available!"
             required
-            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+            className="w-full bg-canvas border border-hairline rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
           />
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-700 mb-1">Message Body *</label>
+          <label className="block font-semibold text-charcoal mb-1">Message Body *</label>
           <textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             rows={3}
             placeholder="Write the announcement message..."
             required
-            className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 focus:outline-none focus:border-[#1A5C3A] resize-none"
+            className="w-full bg-canvas border border-hairline rounded-lg p-3 focus:outline-none focus:border-[#1A5C3A] resize-none"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Audience Target</label>
+            <label className="block font-semibold text-charcoal mb-1">Audience Target</label>
             <select
               value={targetType}
               onChange={(e) => setTargetType(e.target.value as "all" | "roles" | "users")}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 font-medium"
+              className="w-full bg-canvas border border-hairline rounded-lg px-3 py-2.5 font-medium"
             >
               <option value="all">All Registered Users</option>
               <option value="roles">Specific User Roles</option>
@@ -137,11 +137,11 @@ export function PushBroadcastView({ onSuccessToast, onErrorToast }: PushBroadcas
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Delivery Priority</label>
+            <label className="block font-semibold text-charcoal mb-1">Delivery Priority</label>
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value as "default" | "normal" | "high")}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 font-medium"
+              className="w-full bg-canvas border border-hairline rounded-lg px-3 py-2.5 font-medium"
             >
               <option value="high">High</option>
               <option value="normal">Normal</option>
@@ -152,7 +152,7 @@ export function PushBroadcastView({ onSuccessToast, onErrorToast }: PushBroadcas
 
         {targetType === "roles" && (
           <div>
-            <label className="block font-semibold text-slate-700 mb-1.5">Select Target Roles</label>
+            <label className="block font-semibold text-charcoal mb-1.5">Select Target Roles</label>
             <div className="flex flex-wrap gap-2">
               {TARGET_ROLE_OPTIONS.map((r) => {
                 const active = selectedRoles.includes(r);
@@ -163,8 +163,8 @@ export function PushBroadcastView({ onSuccessToast, onErrorToast }: PushBroadcas
                     onClick={() => toggleRole(r)}
                     className={`px-3 py-1.5 rounded-lg border text-xs font-semibold uppercase cursor-pointer ${
                       active
-                        ? "bg-[#0F3D26] text-white border-[#0F3D26]"
-                        : "bg-slate-50 text-slate-700 border-slate-200"
+                        ? "bg-brand-dark text-white border-[#0F3D26]"
+                        : "bg-canvas text-charcoal border-hairline"
                     }`}
                   >
                     {r.replace("_", " ")}
@@ -177,7 +177,7 @@ export function PushBroadcastView({ onSuccessToast, onErrorToast }: PushBroadcas
 
         {targetType === "users" && (
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
+            <label className="block font-semibold text-charcoal mb-1">
               Target User IDs (comma-separated)
             </label>
             <input
@@ -185,13 +185,13 @@ export function PushBroadcastView({ onSuccessToast, onErrorToast }: PushBroadcas
               value={userIdsCsv}
               onChange={(e) => setUserIdsCsv(e.target.value)}
               placeholder="usr_123, usr_456"
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+              className="w-full bg-canvas border border-hairline rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
             />
           </div>
         )}
 
         <div>
-          <label className="block font-semibold text-slate-700 mb-1">
+          <label className="block font-semibold text-charcoal mb-1">
             Optional Deep Link (e.g. rentamobileapp://listings)
           </label>
           <input
@@ -199,11 +199,11 @@ export function PushBroadcastView({ onSuccessToast, onErrorToast }: PushBroadcas
             value={deepLink}
             onChange={(e) => setDeepLink(e.target.value)}
             placeholder="rentamobileapp://listings"
-            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+            className="w-full bg-canvas border border-hairline rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
           />
         </div>
 
-        <label className="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+        <label className="inline-flex items-center gap-2 font-semibold text-charcoal cursor-pointer">
           <input
             type="checkbox"
             checked={saveInApp}
@@ -217,7 +217,7 @@ export function PushBroadcastView({ onSuccessToast, onErrorToast }: PushBroadcas
           <button
             type="submit"
             disabled={pushMutation.isPending}
-            className="px-5 py-2.5 bg-[#0F3D26] hover:bg-[#1A5C3A] text-white font-bold rounded-lg flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="px-5 py-2.5 bg-brand hover:bg-brand-dark text-white font-bold rounded-lg flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {pushMutation.isPending ? (
               <Loader2 className="w-4 h-4 animate-spin" />

@@ -59,6 +59,7 @@ function AdminDashboardContent() {
   const [activeTab, setActiveTab] = useState<DashboardTab>(() =>
     getDefaultTabForRole(user?.role, user?.must_change_password)
   );
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Filters & Pagination State
   const [roleFilter, setRoleFilter] = useState<AccountRole | "">("");
@@ -226,7 +227,7 @@ function AdminDashboardContent() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC]">
+    <div className="flex min-h-screen bg-canvas text-ink">
       {/* Toast Feedback Notification */}
       <Toast toast={toast} onClose={() => setToast(null)} />
 
@@ -235,6 +236,8 @@ function AdminDashboardContent() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         pendingKycCount={stats.pending_kyc_count}
+        mobileOpen={mobileNavOpen}
+        onCloseMobile={() => setMobileNavOpen(false)}
       />
 
       {/* Main Content Area */}
@@ -247,29 +250,32 @@ function AdminDashboardContent() {
             setPage(1);
           }}
           onRefresh={handleRefresh}
+          onOpenMobileMenu={() => setMobileNavOpen(true)}
         />
 
         {/* Dashboard Body */}
-        <div className="p-8 space-y-8 flex-1">
+        <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8 flex-1 max-w-[1600px] w-full mx-auto">
           {/* Verification Alert Banner */}
           {(!user?.is_phone_verified ||
             statsData?.error?.includes("verification") ||
             usersData?.error?.includes("verification")) && (
-              <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-center justify-between text-xs text-amber-900 font-medium shadow-xs">
-                <div className="flex items-center gap-2.5">
-                  <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0" />
+              <div className="p-4 bg-accent-pale border border-accent/30 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-ink font-medium">
+                <div className="flex items-start sm:items-center gap-3">
+                  <div className="p-2 rounded-xl bg-accent/15 text-accent-dark shrink-0">
+                    <ShieldAlert className="w-4 h-4" />
+                  </div>
                   <div>
-                    <p className="font-bold text-slate-900">
+                    <p className="font-semibold text-ink">
                       Account Verification Required
                     </p>
-                    <p className="text-amber-800 mt-0.5">
-                      Your admin account requires phone/email OTP verification to view live metrics.
+                    <p className="text-slate mt-0.5">
+                      Your staff account requires phone/email OTP verification to view live metrics.
                     </p>
                   </div>
                 </div>
                 <Link
                   href="/verify-otp"
-                  className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg transition-colors cursor-pointer shrink-0"
+                  className="inline-flex h-10 items-center justify-center px-4 bg-accent hover:bg-accent-dark text-white font-semibold rounded-xl transition-colors cursor-pointer shrink-0"
                 >
                   Verify Account Now
                 </Link>
@@ -277,9 +283,9 @@ function AdminDashboardContent() {
             )}
 
           {/* Top Banner */}
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-bold text-ink tracking-tight">
                 {activeTab === "overview" && "Super Admin Control Center"}
                 {activeTab === "users" && "User Directory & Account Controls"}
                 {activeTab === "staff" && "Internal Staff Onboarding"}
@@ -300,7 +306,7 @@ function AdminDashboardContent() {
                 {activeTab === "legal-profile" && "Legal Practitioner Credentials"}
                 {activeTab === "security" && "Account Security"}
               </h2>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs sm:text-sm text-slate mt-1">
                 {activeTab === "overview" &&
                   "Real-time overview of users, verification requests, and property inspection schedules."}
                 {activeTab === "users" &&
@@ -342,12 +348,13 @@ function AdminDashboardContent() {
               </p>
             </div>
             {isAdmin && (
-              <div className="flex gap-3">
+              <div className="flex gap-3 shrink-0">
                 <button
+                  type="button"
                   onClick={handleRefresh}
-                  className="flex items-center gap-2 px-4 py-2 bg-[#0F3D26] hover:bg-[#1A5C3A] rounded-lg text-xs font-semibold text-white shadow-xs transition-all cursor-pointer"
+                  className="tr-btn-primary inline-flex h-10 items-center gap-2 px-4 text-xs cursor-pointer"
                 >
-                  <ArrowUpRight className="w-3.5 h-3.5" /> Refresh Live Metrics
+                  <ArrowUpRight className="w-4 h-4" /> Refresh Live Metrics
                 </button>
               </div>
             )}

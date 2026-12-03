@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
+import Image from 'next/image';
 import {
-  Building2,
   BarChart3,
   Users,
   UserPlus,
@@ -21,6 +21,7 @@ import {
   BookOpen,
   Bell,
   LogOut,
+  X,
 } from 'lucide-react';
 
 import { useAuth } from '@/providers/AuthProvider';
@@ -50,6 +51,8 @@ interface SidebarProps {
   activeTab: DashboardTab;
   setActiveTab: (tab: DashboardTab) => void;
   pendingKycCount: number;
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
 const ROLE_SUBTITLE: Record<string, string> = {
@@ -58,10 +61,16 @@ const ROLE_SUBTITLE: Record<string, string> = {
   legal_practitioner: 'Legal Review Suite',
 };
 
-export function Sidebar({ activeTab, setActiveTab, pendingKycCount }: SidebarProps) {
+export function Sidebar({
+  activeTab,
+  setActiveTab,
+  pendingKycCount,
+  mobileOpen = false,
+  onCloseMobile,
+}: SidebarProps) {
   const { user, logout } = useAuth();
   const role = user?.role || 'admin';
-  const displayName = user?.full_name || 'TAPRENT Staff';
+  const displayName = user?.full_name || 'TapRent Staff';
   const displayEmail = user?.email || 'staff@taprent.ng';
   const initials = displayName
     .split(' ')
@@ -71,128 +80,171 @@ export function Sidebar({ activeTab, setActiveTab, pendingKycCount }: SidebarPro
     .substring(0, 2)
     .toUpperCase();
 
+  useEffect(() => {
+    if (!mobileOpen || !onCloseMobile) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onCloseMobile();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen, onCloseMobile]);
+
+  const handleSelectTab = (tab: DashboardTab) => {
+    setActiveTab(tab);
+    onCloseMobile?.();
+  };
+
   const navBtnClass = (tab: DashboardTab) =>
-    `w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all font-medium cursor-pointer ${
+    `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] transition-colors font-medium cursor-pointer ${
       activeTab === tab
-        ? 'bg-[#1A5C3A] text-white font-semibold shadow-xs'
-        : 'text-emerald-100/80 hover:bg-[#1A5C3A]/60 hover:text-white'
+        ? 'bg-brand text-white font-semibold shadow-xs ring-1 ring-white/15'
+        : 'text-white/75 hover:bg-white/10 hover:text-white'
     }`;
 
-  return (
-    <aside className="w-64 bg-[#0F3D26] text-white flex flex-col justify-between p-4 shadow-xl shrink-0">
+  const iconClass = (tab: DashboardTab) =>
+    `w-4 h-4 shrink-0 ${activeTab === tab ? 'text-white' : 'text-brand-light/70'}`;
+
+  const sidebarContent = (
+    <aside
+      aria-label="Primary portal navigation"
+      className="w-64 bg-brand-dark text-white flex flex-col justify-between p-4 shrink-0 h-full overflow-y-auto border-r border-brand-deep/80"
+    >
       <div>
-        {/* Brand Header */}
-        <div className="flex items-center gap-3 px-2 py-4 border-b border-[#1A5C3A]/60 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-[#1A5C3A] flex items-center justify-center border border-emerald-400/30 shadow-inner">
-            <Building2 className="w-6 h-6 text-emerald-200" />
+        {/* Brand Header (Aligned with TapRent Landing Page) */}
+        <div className="flex items-center justify-between gap-2 px-1.5 pb-4 pt-1 border-b border-white/12 mb-5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Image
+              src="/brand/app-logo.jpg"
+              alt="TapRent logo"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-lg object-cover ring-1 ring-white/20 shrink-0"
+              priority
+            />
+            <div className="min-w-0">
+              <h1 className="font-semibold text-base tracking-tight text-white leading-tight truncate">
+                TapRent
+              </h1>
+              <p className="text-[11px] text-white/65 font-medium truncate">
+                {ROLE_SUBTITLE[role] || 'Staff Portal'}
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="font-bold text-lg tracking-wide text-white leading-tight">TAPRENT</h1>
-            <p className="text-xs text-emerald-200/80 font-medium">
-              {ROLE_SUBTITLE[role] || 'Staff Portal'}
-            </p>
-          </div>
+
+          {onCloseMobile && (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              aria-label="Close navigation menu"
+              className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white transition-colors cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         {/* Role-Scoped Navigation Links */}
         <nav className="space-y-1">
           {role === 'admin' && (
             <>
-              <button onClick={() => setActiveTab('overview')} className={navBtnClass('overview')}>
-                <BarChart3 className="w-4 h-4 text-emerald-300" />
+              <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-white/50">
+                Operations
+              </p>
+              <button onClick={() => handleSelectTab('overview')} className={navBtnClass('overview')}>
+                <BarChart3 className={iconClass('overview')} />
                 Overview &amp; Analytics
               </button>
 
-              <button onClick={() => setActiveTab('users')} className={navBtnClass('users')}>
-                <Users className="w-4 h-4 text-emerald-300" />
+              <button onClick={() => handleSelectTab('users')} className={navBtnClass('users')}>
+                <Users className={iconClass('users')} />
                 User Management
               </button>
 
-              <button onClick={() => setActiveTab('staff')} className={navBtnClass('staff')}>
-                <UserPlus className="w-4 h-4 text-emerald-300" />
+              <button onClick={() => handleSelectTab('staff')} className={navBtnClass('staff')}>
+                <UserPlus className={iconClass('staff')} />
                 Onboard Staff
               </button>
 
               <button
-                onClick={() => setActiveTab('verifications')}
+                onClick={() => handleSelectTab('verifications')}
                 className={navBtnClass('verifications')}
               >
-                <FileCheck className="w-4 h-4 text-emerald-300" />
-                KYC &amp; Verifications
+                <FileCheck className={iconClass('verifications')} />
+                <span className="truncate">KYC &amp; Verifications</span>
                 {pendingKycCount > 0 && (
-                  <span className="ml-auto bg-amber-400 text-amber-950 font-bold text-[10px] px-2 py-0.5 rounded-full">
+                  <span className="ml-auto bg-accent-pale text-accent-dark font-semibold text-[10px] px-2 py-0.5 rounded-full">
                     {pendingKycCount}
                   </span>
                 )}
               </button>
 
-              <button onClick={() => setActiveTab('artisans')} className={navBtnClass('artisans')}>
-                <Wrench className="w-4 h-4 text-emerald-300" />
+              <button onClick={() => handleSelectTab('artisans')} className={navBtnClass('artisans')}>
+                <Wrench className={iconClass('artisans')} />
                 Artisan Approvals
               </button>
 
-              <button onClick={() => setActiveTab('fees')} className={navBtnClass('fees')}>
-                <Percent className="w-4 h-4 text-emerald-300" />
+              <button onClick={() => handleSelectTab('fees')} className={navBtnClass('fees')}>
+                <Percent className={iconClass('fees')} />
                 Fee Settings
               </button>
 
-              <button onClick={() => setActiveTab('billing')} className={navBtnClass('billing')}>
-                <CreditCard className="w-4 h-4 text-emerald-300" />
+              <button onClick={() => handleSelectTab('billing')} className={navBtnClass('billing')}>
+                <CreditCard className={iconClass('billing')} />
                 Billing &amp; Plans
               </button>
 
               <button
-                onClick={() => setActiveTab('moderation')}
+                onClick={() => handleSelectTab('moderation')}
                 className={navBtnClass('moderation')}
               >
-                <Flag className="w-4 h-4 text-emerald-300" />
+                <Flag className={iconClass('moderation')} />
                 Moderation &amp; Reviews
               </button>
 
-              <button onClick={() => setActiveTab('ledger')} className={navBtnClass('ledger')}>
-                <BookOpen className="w-4 h-4 text-emerald-300" />
+              <button onClick={() => handleSelectTab('ledger')} className={navBtnClass('ledger')}>
+                <BookOpen className={iconClass('ledger')} />
                 System Ledger
               </button>
 
-              <button onClick={() => setActiveTab('push')} className={navBtnClass('push')}>
-                <Bell className="w-4 h-4 text-emerald-300" />
+              <button onClick={() => handleSelectTab('push')} className={navBtnClass('push')}>
+                <Bell className={iconClass('push')} />
                 Push Broadcasts
               </button>
 
-              <button onClick={() => setActiveTab('slots')} className={navBtnClass('slots')}>
-                <Calendar className="w-4 h-4 text-emerald-300" />
+              <button onClick={() => handleSelectTab('slots')} className={navBtnClass('slots')}>
+                <Calendar className={iconClass('slots')} />
                 Inspection Slots
               </button>
 
-              <button onClick={() => setActiveTab('audit')} className={navBtnClass('audit')}>
-                <ShieldAlert className="w-4 h-4 text-emerald-300" />
+              <button onClick={() => handleSelectTab('audit')} className={navBtnClass('audit')}>
+                <ShieldAlert className={iconClass('audit')} />
                 System Audit Logs
               </button>
 
-              <div className="pt-3 mt-3 border-t border-[#1A5C3A]/50 space-y-1">
-                <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-emerald-300/70">
-                  Finance &amp; Treasury
+              <div className="pt-3 mt-3 border-t border-white/12 space-y-1">
+                <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-white/50">
+                  Finance &amp; Legal
                 </p>
-                <button onClick={() => setActiveTab('finance')} className={navBtnClass('finance')}>
-                  <BarChart3 className="w-4 h-4 text-emerald-300" />
+                <button onClick={() => handleSelectTab('finance')} className={navBtnClass('finance')}>
+                  <BarChart3 className={iconClass('finance')} />
                   Finance Overview
                 </button>
                 <button
-                  onClick={() => setActiveTab('finance-wallets')}
+                  onClick={() => handleSelectTab('finance-wallets')}
                   className={navBtnClass('finance-wallets')}
                 >
-                  <Wallet className="w-4 h-4 text-emerald-300" />
+                  <Wallet className={iconClass('finance-wallets')} />
                   Wallets &amp; Freeze
                 </button>
                 <button
-                  onClick={() => setActiveTab('finance-transactions')}
+                  onClick={() => handleSelectTab('finance-transactions')}
                   className={navBtnClass('finance-transactions')}
                 >
-                  <ArrowLeftRight className="w-4 h-4 text-emerald-300" />
+                  <ArrowLeftRight className={iconClass('finance-transactions')} />
                   Transactions &amp; CSV
                 </button>
-                <button onClick={() => setActiveTab('legal')} className={navBtnClass('legal')}>
-                  <Scale className="w-4 h-4 text-emerald-300" />
+                <button onClick={() => handleSelectTab('legal')} className={navBtnClass('legal')}>
+                  <Scale className={iconClass('legal')} />
                   Legal Review Queue
                 </button>
               </div>
@@ -201,29 +253,32 @@ export function Sidebar({ activeTab, setActiveTab, pendingKycCount }: SidebarPro
 
           {role === 'accountant' && (
             <>
-              <button onClick={() => setActiveTab('finance')} className={navBtnClass('finance')}>
-                <BarChart3 className="w-4 h-4 text-emerald-300" />
+              <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-white/50">
+                Treasury Workspace
+              </p>
+              <button onClick={() => handleSelectTab('finance')} className={navBtnClass('finance')}>
+                <BarChart3 className={iconClass('finance')} />
                 Finance Overview
               </button>
               <button
-                onClick={() => setActiveTab('finance-wallets')}
+                onClick={() => handleSelectTab('finance-wallets')}
                 className={navBtnClass('finance-wallets')}
               >
-                <Wallet className="w-4 h-4 text-emerald-300" />
+                <Wallet className={iconClass('finance-wallets')} />
                 Wallets &amp; Freeze
               </button>
               <button
-                onClick={() => setActiveTab('finance-transactions')}
+                onClick={() => handleSelectTab('finance-transactions')}
                 className={navBtnClass('finance-transactions')}
               >
-                <ArrowLeftRight className="w-4 h-4 text-emerald-300" />
+                <ArrowLeftRight className={iconClass('finance-transactions')} />
                 Transactions &amp; CSV
               </button>
               <button
-                onClick={() => setActiveTab('finance-profile')}
+                onClick={() => handleSelectTab('finance-profile')}
                 className={navBtnClass('finance-profile')}
               >
-                <UserCircle2 className="w-4 h-4 text-emerald-300" />
+                <UserCircle2 className={iconClass('finance-profile')} />
                 Accountant Profile
               </button>
             </>
@@ -231,23 +286,26 @@ export function Sidebar({ activeTab, setActiveTab, pendingKycCount }: SidebarPro
 
           {role === 'legal_practitioner' && (
             <>
-              <button onClick={() => setActiveTab('legal')} className={navBtnClass('legal')}>
-                <Scale className="w-4 h-4 text-emerald-300" />
+              <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-white/50">
+                Legal Workspace
+              </p>
+              <button onClick={() => handleSelectTab('legal')} className={navBtnClass('legal')}>
+                <Scale className={iconClass('legal')} />
                 Legal Review Queue
               </button>
               <button
-                onClick={() => setActiveTab('legal-profile')}
+                onClick={() => handleSelectTab('legal-profile')}
                 className={navBtnClass('legal-profile')}
               >
-                <UserCircle2 className="w-4 h-4 text-emerald-300" />
+                <UserCircle2 className={iconClass('legal-profile')} />
                 Legal Credentials
               </button>
             </>
           )}
 
-          <div className="pt-3 mt-3 border-t border-[#1A5C3A]/50">
-            <button onClick={() => setActiveTab('security')} className={navBtnClass('security')}>
-              <KeyRound className="w-4 h-4 text-emerald-300" />
+          <div className="pt-3 mt-3 border-t border-white/12">
+            <button onClick={() => handleSelectTab('security')} className={navBtnClass('security')}>
+              <KeyRound className={iconClass('security')} />
               Account Security
             </button>
           </div>
@@ -255,26 +313,56 @@ export function Sidebar({ activeTab, setActiveTab, pendingKycCount }: SidebarPro
       </div>
 
       {/* Staff Footer */}
-      <div className="pt-4 border-t border-[#1A5C3A]/60">
-        <div className="flex items-center justify-between p-2 rounded-lg bg-emerald-950/40">
+      <div className="pt-4 mt-4 border-t border-white/12">
+        <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-brand-deep/80 ring-1 ring-white/10">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="w-8 h-8 rounded-full bg-[#1A5C3A] flex items-center justify-center font-bold text-xs shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center font-semibold text-xs text-white shrink-0 ring-1 ring-white/15">
               {initials || 'ST'}
             </div>
             <div className="text-left truncate">
               <p className="text-xs font-semibold text-white truncate">{displayName}</p>
-              <p className="text-[10px] text-emerald-300 truncate">{displayEmail}</p>
+              <p className="text-[11px] text-white/60 truncate">{displayEmail}</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={logout}
-            className="text-emerald-300 hover:text-white p-1 rounded transition-colors cursor-pointer shrink-0"
+            className="text-white/70 hover:text-white hover:bg-white/10 p-1.5 rounded-lg transition-colors cursor-pointer shrink-0"
             title="Log out"
+            aria-label="Log out"
           >
             <LogOut className="w-4 h-4" />
           </button>
         </div>
       </div>
     </aside>
+  );
+
+  return (
+    <>
+      {/* Desktop Persistent Sidebar */}
+      <div className="hidden lg:block lg:sticky lg:top-0 lg:h-screen shrink-0">
+        {sidebarContent}
+      </div>
+
+      {/* Mobile / Tablet Slide-Over Drawer */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation drawer"
+        >
+          <div
+            className="fixed inset-0 bg-brand-deep/50 backdrop-blur-xs"
+            onClick={onCloseMobile}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 h-full max-w-[85vw] shadow-2xl">
+            {sidebarContent}
+          </div>
+        </div>
+      )}
+    </>
   );
 }
