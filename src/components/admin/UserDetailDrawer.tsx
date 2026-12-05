@@ -14,6 +14,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { AdminUser, AccountRole, AccountStatus } from "@/types/admin";
+import { useAdminUser } from "@/hooks/useAdminApi";
 
 interface UserDetailDrawerProps {
   user: AdminUser | null;
@@ -24,15 +25,24 @@ interface UserDetailDrawerProps {
 }
 
 export function UserDetailDrawer({
-  user,
+  user: initialUser,
   isOpen,
   onClose,
   onOpenActionModal,
   onOpenKycReview,
 }: UserDetailDrawerProps) {
   const [showFullIdNumber, setShowFullIdNumber] = useState(false);
+  const { data: detailRes } = useAdminUser(isOpen && initialUser ? initialUser.id : "");
 
-  if (!isOpen || !user) return null;
+  if (!isOpen || !initialUser) return null;
+
+  const user: AdminUser = detailRes?.data
+    ? {
+        ...initialUser,
+        ...detailRes.data,
+        kyc: detailRes.data.kyc ?? initialUser.kyc,
+      }
+    : initialUser;
 
   const initials = user.full_name
     .split(" ")

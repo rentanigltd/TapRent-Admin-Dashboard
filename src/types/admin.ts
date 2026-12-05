@@ -69,9 +69,12 @@ export interface AdminUser {
   role: AccountRole;
   status: AccountStatus;
   referral_code?: string;
+  referred_by?: string | null;
   is_phone_verified: boolean;
   is_email_verified?: boolean;
-  kyc?: UserKycDetails;
+  kyc?: UserKycDetails | null;
+  tenant_profile?: Record<string, unknown> | null;
+  recent_audit_logs?: AuditLogItem[];
   created_at: string;
   updated_at: string;
 }

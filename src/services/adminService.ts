@@ -48,6 +48,9 @@ import {
 
 interface RawUserDetailResponse {
   user?: AdminUser;
+  kyc?: AdminUser["kyc"];
+  tenant_profile?: Record<string, unknown> | null;
+  recent_audit_logs?: AuditLogItem[];
   id?: string;
 }
 
@@ -128,7 +131,12 @@ export const adminService = {
     const rawData = res.data as RawUserDetailResponse;
     const resolvedUser: AdminUser =
       rawData && rawData.user && !rawData.id
-        ? rawData.user
+        ? {
+            ...rawData.user,
+            kyc: rawData.kyc ?? rawData.user.kyc,
+            tenant_profile: rawData.tenant_profile ?? rawData.user.tenant_profile,
+            recent_audit_logs: rawData.recent_audit_logs ?? rawData.user.recent_audit_logs,
+          }
         : (res.data as AdminUser);
 
     return {
