@@ -40,10 +40,11 @@ export function ServiceProviderApprovalsView({
   const totalCount = pendingQuery.data?.data?.total_count ?? profiles.length;
 
   const handleApprove = async (profile: PendingServiceProviderProfile) => {
+    const targetId = profile.user_id || profile.id;
     setActiveId(profile.id);
     try {
       await reviewMutation.mutateAsync({
-        id: profile.id,
+        id: targetId,
         payload: { action: "approve" },
       });
       onSuccessToast(`Approved ${profile.business_name} successfully.`);
@@ -64,10 +65,11 @@ export function ServiceProviderApprovalsView({
       return;
     }
 
+    const targetId = rejectTarget.user_id || rejectTarget.id;
     setActiveId(rejectTarget.id);
     try {
       await reviewMutation.mutateAsync({
-        id: rejectTarget.id,
+        id: targetId,
         payload: {
           action: "reject",
           reason: rejectReason.trim(),
