@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, CheckCircle2, XCircle, ZoomIn, ZoomOut, RotateCcw, ShieldCheck } from "lucide-react";
+import { X, CheckCircle2, XCircle, ZoomIn, ZoomOut, RotateCcw, ShieldCheck, Loader2 } from "lucide-react";
 import { AdminUser, VerifyUserPayload } from "@/types/admin";
+import { useAdminUser } from "@/hooks/useAdminApi";
 
 interface KycReviewModalProps {
   user: AdminUser | null;
@@ -12,7 +13,7 @@ interface KycReviewModalProps {
 }
 
 export function KycReviewModal({
-  user,
+  user: initialUser,
   isOpen,
   onClose,
   onConfirmVerification,
@@ -25,7 +26,32 @@ export function KycReviewModal({
   const [errorMsg, setErrorMsg] = useState("");
   const [imageError, setImageError] = useState(false);
 
-  if (!isOpen || !user) return null;
+  const modalKey = isOpen && initialUser ? initialUser.id : "";
+  const [prevModalKey, setPrevModalKey] = useState("");
+  if (modalKey !== prevModalKey) {
+    setPrevModalKey(modalKey);
+    if (isOpen && initialUser) {
+      setAction("approve");
+      setCustomReason("");
+      setZoomLevel(1);
+      setErrorMsg("");
+      setImageError(false);
+    }
+  }
+
+  const { data: detailRes, isLoading: isLoadingDetail } = useAdminUser(
+    isOpen && initialUser ? initialUser.id : ""
+  );
+
+  if (!isOpen || !initialUser) return null;
+
+  const user: AdminUser = detailRes?.data
+    ? {
+        ...initialUser,
+        ...detailRes.data,
+        kyc: detailRes.data.kyc ?? initialUser.kyc,
+      }
+    : initialUser;
 
   const rejectionPresets = [
     "Unreadable or blurry document image",
@@ -134,7 +160,12 @@ export function KycReviewModal({
             </div>
 
             <div className="h-64 rounded-xl border border-hairline bg-subtle overflow-hidden flex items-center justify-center relative shadow-inner">
-              {user.kyc?.id_image_url && !imageError ? (
+              {isLoadingDetail && !user.kyc ? (
+                <div className="flex items-center gap-2 text-ash text-xs font-medium">
+                  <Loader2 className="w-4 h-4 animate-spin text-brand" />
+                  <span>Loading KYC document...</span>
+                </div>
+              ) : user.kyc?.id_image_url && !imageError ? (
                 <div className="overflow-auto w-full h-full flex items-center justify-center p-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -221,7 +252,7 @@ export function KycReviewModal({
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Confirm Approval
                   </p>
                   <p className="text-[11px] leading-relaxed text-brand-dark">
-                    Approving marks the user as <strong>Verified</strong> on the Renta platform. This unlocks listings, rental bookings, and escrow transactions.
+                    Approving marks the user as <strong>Verified</strong> on the TapRent platform. This unlocks listings, rental bookings, and escrow transactions.
                   </p>
                 </div>
               )}
