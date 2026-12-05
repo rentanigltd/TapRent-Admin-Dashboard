@@ -47,13 +47,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const session = useSyncExternalStore(controller.subscribe, controller.getSnapshot, () => INITIAL_SESSION);
 
   useEffect(() => {
+    const REVALIDATE_IDLE_MS = 5 * 60 * 1000; // Re-check after 5 minutes away
+    let hiddenAt: number | null = null;
+
     const unbind = bindAdminAccess(controller.access);
     void controller.restore();
     const storageChanged = (event: StorageEvent) => {
       if (event.storageArea === window.localStorage && (event.key === null || SESSION_STORAGE_KEYS.includes(event.key))) void controller.restore();
     };
-    const revalidate = () => {
-      if (document.visibilityState === 'visible' && controller.getSnapshot().status !== 'checking') void controller.restore();
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenAt = Date.now();
+        return;
+      }
+      const awayMs = hiddenAt !== null ? Date.now() - hiddenAt : 0;
+      hiddenAt = null;
+      const status = controller.getSnapshot().status;
+      if (status === 'checking') return;
+      // Only force a full re-check if the tab was away long enough or is not authenticated.
+      if (status !== 'authenticated' || awayMs >= REVALIDATE_IDLE_MS) {
+        void controller.restore();
+      }
     };
     // Remove protected DOM before a cross-document navigation can freeze it in BFCache.
     const hidePage = () => flushSync(() => controller.stop());
@@ -61,16 +75,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (event.persisted) void controller.restore();
     };
     window.addEventListener('storage', storageChanged);
-    window.addEventListener('focus', revalidate);
     window.addEventListener('pagehide', hidePage);
     window.addEventListener('pageshow', showPage);
-    document.addEventListener('visibilitychange', revalidate);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
       window.removeEventListener('storage', storageChanged);
-      window.removeEventListener('focus', revalidate);
       window.removeEventListener('pagehide', hidePage);
       window.removeEventListener('pageshow', showPage);
-      document.removeEventListener('visibilitychange', revalidate);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       unbind();
       controller.stop();
     };
