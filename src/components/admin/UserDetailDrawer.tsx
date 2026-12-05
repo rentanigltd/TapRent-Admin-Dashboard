@@ -58,6 +58,30 @@ export function UserDetailDrawer({
     return idNum.substring(0, 3) + "****" + idNum.substring(idNum.length - 2);
   };
 
+  const formatRecordDateTime = (raw?: string) => {
+    if (!raw) return null;
+    const date = new Date(raw);
+    if (Number.isNaN(date.getTime())) return null;
+    return {
+      dateLabel: date.toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      }),
+      timeLabel: date
+        .toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        })
+        .toLowerCase(),
+    };
+  };
+
+  const createdMeta = formatRecordDateTime(user.created_at);
+  const updatedMeta = formatRecordDateTime(user.updated_at);
+
   const roleColors: Record<AccountRole, string> = {
     admin: "bg-purple-100 text-purple-800 border-purple-200",
     accountant: "bg-teal-100 text-teal-800 border-teal-200",
@@ -435,17 +459,27 @@ export function UserDetailDrawer({
                     <span>User ID:</span>
                     <span className="font-mono text-charcoal">{user.id}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>Created:</span>
-                    <span className="text-charcoal">
-                      {user.created_at ? new Date(user.created_at).toLocaleString() : "N/A"}
-                    </span>
+                  <div className="flex items-start justify-between gap-3 pt-1 border-t border-hairline/60">
+                    <span className="shrink-0">Created:</span>
+                    {createdMeta ? (
+                      <div className="text-right">
+                        <p className="font-medium text-charcoal">{createdMeta.dateLabel}</p>
+                        <p className="text-[10px] text-ash">{createdMeta.timeLabel}</p>
+                      </div>
+                    ) : (
+                      <span className="text-charcoal">N/A</span>
+                    )}
                   </div>
-                  <div className="flex justify-between">
-                    <span>Last Updated:</span>
-                    <span className="text-charcoal">
-                      {user.updated_at ? new Date(user.updated_at).toLocaleString() : "N/A"}
-                    </span>
+                  <div className="flex items-start justify-between gap-3 pt-1 border-t border-hairline/60">
+                    <span className="shrink-0">Last Updated:</span>
+                    {updatedMeta ? (
+                      <div className="text-right">
+                        <p className="font-medium text-charcoal">{updatedMeta.dateLabel}</p>
+                        <p className="text-[10px] text-ash">{updatedMeta.timeLabel}</p>
+                      </div>
+                    ) : (
+                      <span className="text-charcoal">N/A</span>
+                    )}
                   </div>
                 </div>
               </div>
