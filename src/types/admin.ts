@@ -56,7 +56,65 @@ export interface UserKycDetails {
   id_image_url?: string;
   avatar_url?: string;
   verification_status: KycVerificationStatus;
+  verified_at?: string | null;
+  verified_by?: string | null;
   rejection_reason?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface TenantProfile {
+  id: string;
+  user_id: string;
+  employment_status?: string;
+  monthly_income_range?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface LandlordProfile {
+  id: string;
+  user_id: string;
+  company_name?: string;
+  is_corporate?: boolean;
+  tax_id?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface AgentProfile {
+  id: string;
+  user_id: string;
+  agency_name?: string;
+  cac_number?: string;
+  license_number?: string;
+  experience_years?: number;
+  office_address?: {
+    city?: string;
+    state?: string;
+    street?: string;
+  } | null;
+  rating?: number;
+  specialties?: string[];
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface ServiceProviderProfile {
+  id: string;
+  user_id: string;
+  approval_status?: string;
+  business_name?: string;
+  category?: string;
+  certifications?: string[];
+  completed_jobs_count?: number;
+  has_claimed_trial?: boolean;
+  is_subscribed?: boolean;
+  rating?: number;
+  service_radius_km?: number;
+  sub_categories?: string[];
+  trial_days_remaining?: number;
+  years_of_experience?: number;
   created_at?: string;
   updated_at?: string;
 }
@@ -72,8 +130,12 @@ export interface AdminUser {
   referred_by?: string | null;
   is_phone_verified: boolean;
   is_email_verified?: boolean;
+  must_change_password?: boolean;
   kyc?: UserKycDetails | null;
-  tenant_profile?: Record<string, unknown> | null;
+  tenant_profile?: TenantProfile | null;
+  landlord_profile?: LandlordProfile | null;
+  agent_profile?: AgentProfile | null;
+  service_provider_profile?: ServiceProviderProfile | null;
   recent_audit_logs?: AuditLogItem[];
   created_at: string;
   updated_at: string;

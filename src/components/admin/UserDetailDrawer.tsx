@@ -295,6 +295,136 @@ export function UserDetailDrawer({
                 </div>
               </div>
 
+              {/* Role Profiles Section */}
+              {(user.landlord_profile ||
+                user.agent_profile ||
+                user.service_provider_profile ||
+                user.tenant_profile) && (
+                <div>
+                  <h3 className="font-bold uppercase tracking-wider text-[11px] mb-3 text-silver">
+                    Role Profiles
+                  </h3>
+                  <div className="space-y-2.5 text-xs">
+                    {user.landlord_profile && (
+                      <div className="bg-canvas p-3.5 rounded-xl border border-hairline space-y-1.5">
+                        <p className="font-semibold text-ink text-[11px] uppercase tracking-wider text-brand">
+                          Landlord Profile
+                        </p>
+                        <div className="flex justify-between">
+                          <span className="text-slate">Company:</span>
+                          <span className="font-semibold text-ink">
+                            {user.landlord_profile.company_name || "Individual"}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-slate">Corporate:</span>
+                          <span className="font-semibold text-ink">
+                            {user.landlord_profile.is_corporate ? "Yes" : "No"}
+                          </span>
+                        </div>
+                        {user.landlord_profile.tax_id && (
+                          <div className="flex justify-between">
+                            <span className="text-slate">Tax ID:</span>
+                            <span className="font-mono font-semibold text-ink">
+                              {user.landlord_profile.tax_id}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {user.agent_profile && (
+                      <div className="bg-canvas p-3.5 rounded-xl border border-hairline space-y-1.5">
+                        <p className="font-semibold text-ink text-[11px] uppercase tracking-wider text-brand">
+                          Agent Profile
+                        </p>
+                        <div className="flex justify-between">
+                          <span className="text-slate">Agency:</span>
+                          <span className="font-semibold text-ink">
+                            {user.agent_profile.agency_name || "N/A"}
+                          </span>
+                        </div>
+                        {user.agent_profile.cac_number && (
+                          <div className="flex justify-between">
+                            <span className="text-slate">CAC / License:</span>
+                            <span className="font-mono font-semibold text-ink">
+                              {user.agent_profile.cac_number}
+                            </span>
+                          </div>
+                        )}
+                        <div className="flex justify-between">
+                          <span className="text-slate">Experience / Rating:</span>
+                          <span className="font-semibold text-ink">
+                            {user.agent_profile.experience_years ?? 0} yrs · ★{" "}
+                            {user.agent_profile.rating ?? 0}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {user.service_provider_profile && (
+                      <div className="bg-canvas p-3.5 rounded-xl border border-hairline space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <p className="font-semibold text-[11px] uppercase tracking-wider text-brand">
+                            Service Provider Profile
+                          </p>
+                          {user.service_provider_profile.approval_status && (
+                            <span className="px-2 py-0.5 rounded-full bg-accent-pale border border-accent/25 text-accent-dark text-[10px] font-semibold uppercase">
+                              {user.service_provider_profile.approval_status.replace(/_/g, " ")}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-slate">Business:</span>
+                          <span className="font-semibold text-ink">
+                            {user.service_provider_profile.business_name || "N/A"}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-slate">Category:</span>
+                          <span className="font-semibold text-ink capitalize">
+                            {user.service_provider_profile.category || "N/A"}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-slate">Jobs / Experience:</span>
+                          <span className="font-semibold text-ink">
+                            {user.service_provider_profile.completed_jobs_count ?? 0} jobs ·{" "}
+                            {user.service_provider_profile.years_of_experience ?? 0} yrs
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {user.tenant_profile &&
+                      (user.tenant_profile.employment_status ||
+                        user.tenant_profile.monthly_income_range) && (
+                        <div className="bg-canvas p-3.5 rounded-xl border border-hairline space-y-1.5">
+                          <p className="font-semibold text-[11px] uppercase tracking-wider text-brand">
+                            Tenant Profile
+                          </p>
+                          {user.tenant_profile.employment_status && (
+                            <div className="flex justify-between">
+                              <span className="text-slate">Employment:</span>
+                              <span className="font-semibold text-ink">
+                                {user.tenant_profile.employment_status}
+                              </span>
+                            </div>
+                          )}
+                          {user.tenant_profile.monthly_income_range && (
+                            <div className="flex justify-between">
+                              <span className="text-slate">Income Range:</span>
+                              <span className="font-semibold text-ink">
+                                {user.tenant_profile.monthly_income_range}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                  </div>
+                </div>
+              )}
+
               {/* Audit Metadata */}
               <div>
                 <h3 className="font-bold text-ink uppercase tracking-wider text-[11px] mb-2 text-silver">
