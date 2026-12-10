@@ -110,11 +110,77 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const register = async () => { throw new Error('Public administrator registration is unavailable. Contact your administrator for access.'); };
   const publicRoute = pathname === '/login' || pathname === '/signup';
 
+  // Automatic inactivity sign-out (2 minutes idle with 20s warning countdown)
+  const [idleSecondsLeft, setIdleSecondsLeft] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (publicRoute || session.status !== 'authenticated') {
+      return;
+    }
+
+    const IDLE_LIMIT_MS = 2 * 60 * 1000; // 2 minutes
+    const WARN_AT_MS = 100 * 1000; // warn at 1m 40s (20s countdown)
+    let lastActivity = Date.now();
+
+    const markActive = () => {
+      lastActivity = Date.now();
+      setIdleSecondsLeft((prev) => (prev !== null ? null : prev));
+    };
+
+    const events: (keyof WindowEventMap)[] = [
+      'mousemove',
+      'mousedown',
+      'keydown',
+      'touchstart',
+      'scroll',
+    ];
+    events.forEach((evt) => window.addEventListener(evt, markActive, { passive: true }));
+
+    const interval = window.setInterval(() => {
+      const elapsed = Date.now() - lastActivity;
+      if (elapsed >= IDLE_LIMIT_MS) {
+        window.clearInterval(interval);
+        setIdleSecondsLeft(null);
+        void controller.logout();
+        router.replace('/login');
+      } else if (elapsed >= WARN_AT_MS) {
+        setIdleSecondsLeft(Math.max(1, Math.ceil((IDLE_LIMIT_MS - elapsed) / 1000)));
+      }
+    }, 1000);
+
+    return () => {
+      window.clearInterval(interval);
+      events.forEach((evt) => window.removeEventListener(evt, markActive));
+    };
+  }, [publicRoute, session.status, controller, router]);
+
+  const visibleIdleSeconds =
+    !publicRoute && session.status === 'authenticated' ? idleSecondsLeft : null;
+
   return (
     <AuthContext.Provider value={{ user: session.user, session, isAuthenticated: session.status === 'authenticated', isLoading: session.status === 'checking', login, register, changePassword, logout, retrySession }}>
       {publicRoute ? children : (
         <AdminSessionBoundary state={session} onRetry={() => { void retrySession(); }} onSignIn={logout}>
-          <React.Fragment key={session.key}>{children}</React.Fragment>
+          <React.Fragment key={session.key}>
+            {visibleIdleSeconds !== null && (
+              <div className="fixed bottom-4 right-4 z-50 max-w-sm rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 shadow-xl text-xs text-amber-950 flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-bold">Inactivity Auto Sign-Out</p>
+                  <p className="text-[11px] text-amber-900 mt-0.5">
+                    Signing out in <strong>{visibleIdleSeconds}s</strong> due to inactivity.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIdleSecondsLeft(null)}
+                  className="px-3 py-1.5 rounded-lg bg-brand text-white font-bold text-[11px] hover:bg-brand-dark cursor-pointer shrink-0"
+                >
+                  Stay Signed In
+                </button>
+              </div>
+            )}
+            {children}
+          </React.Fragment>
         </AdminSessionBoundary>
       )}
     </AuthContext.Provider>

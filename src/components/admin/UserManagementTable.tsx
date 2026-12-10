@@ -161,27 +161,27 @@ export function UserManagementTable({
                       </button>
                     </td>
 
-                    {/* KYC Status Indicator */}
+                    {/* KYC Status Indicator: Green (Verified), Yellow (Pending Review), Red (Not Verified) */}
                     <td className="p-4">
                       {user.kyc?.verification_status === "verified" ? (
-                        <span className="inline-flex items-center gap-1 text-brand font-semibold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                          Verified ({user.kyc.id_type || "ID"})
+                          Verified
                         </span>
-                      ) : user.kyc?.verification_status === "rejected" ? (
-                        <span className="inline-flex items-center gap-1 text-red-600 font-semibold">
-                          <UserX className="w-3.5 h-3.5 text-red-500" />
-                          Rejected
-                        </span>
-                      ) : (
+                      ) : user.kyc?.verification_status === "pending" ? (
                         <button
                           onClick={() => handleOpenKycModal(user)}
-                          className="inline-flex items-center gap-1 text-amber-700 hover:text-amber-800 font-semibold px-2 py-0.5 rounded bg-amber-50 border border-amber-200 cursor-pointer"
-                          title="Click to review applicant document"
+                          className="inline-flex items-center gap-1 text-amber-800 hover:text-amber-900 font-semibold px-2 py-0.5 rounded bg-amber-50 border border-amber-300 cursor-pointer"
+                          title="Click to review pending KYC document"
                         >
-                          <Clock className="w-3 h-3 text-amber-500" />
-                          Review KYC
+                          <Clock className="w-3 h-3 text-amber-600" />
+                          Pending Review
                         </button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-50 border border-red-200 text-red-700 font-semibold">
+                          <UserX className="w-3.5 h-3.5 text-red-500" />
+                          Not Verified
+                        </span>
                       )}
                     </td>
 

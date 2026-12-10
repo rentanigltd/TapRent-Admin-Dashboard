@@ -25,6 +25,7 @@ export function KycReviewModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [imageError, setImageError] = useState(false);
+  const [selfieError, setSelfieError] = useState(false);
 
   const modalKey = isOpen && initialUser ? initialUser.id : "";
   const [prevModalKey, setPrevModalKey] = useState("");
@@ -36,6 +37,7 @@ export function KycReviewModal({
       setZoomLevel(1);
       setErrorMsg("");
       setImageError(false);
+      setSelfieError(false);
     }
   }
 
@@ -159,7 +161,7 @@ export function KycReviewModal({
               </div>
             </div>
 
-            <div className="h-64 rounded-xl border border-hairline bg-subtle overflow-hidden flex items-center justify-center relative shadow-inner">
+            <div className="h-56 rounded-xl border border-hairline bg-subtle overflow-hidden flex items-center justify-center relative shadow-inner">
               {isLoadingDetail && !user.kyc ? (
                 <div className="flex items-center gap-2 text-ash text-xs font-medium">
                   <Loader2 className="w-4 h-4 animate-spin text-brand" />
@@ -186,6 +188,35 @@ export function KycReviewModal({
                   <p>No document image attached to this verification application.</p>
                 </div>
               )}
+            </div>
+
+            {/* Selfie Comparison Viewer */}
+            <div className="space-y-2">
+              <span className="font-bold text-charcoal uppercase tracking-wider text-[11px] block">
+                Submitted Selfie Photo (Compare with ID)
+              </span>
+              <div className="h-44 rounded-xl border border-hairline bg-subtle overflow-hidden flex items-center justify-center relative shadow-inner">
+                {isLoadingDetail && !user.kyc ? (
+                  <div className="flex items-center gap-2 text-ash text-xs font-medium">
+                    <Loader2 className="w-4 h-4 animate-spin text-brand" />
+                    <span>Loading selfie...</span>
+                  </div>
+                ) : user.kyc?.avatar_url && !selfieError ? (
+                  <div className="overflow-auto w-full h-full flex items-center justify-center p-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={user.kyc.avatar_url}
+                      alt="Applicant Selfie"
+                      onError={() => setSelfieError(true)}
+                      className="max-h-full max-w-full object-contain rounded-md select-none"
+                    />
+                  </div>
+                ) : (
+                  <div className="text-center p-4 text-silver font-medium">
+                    <p>No selfie image submitted by this applicant.</p>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="p-3 bg-canvas border border-hairline rounded-xl space-y-1.5 text-[11px]">

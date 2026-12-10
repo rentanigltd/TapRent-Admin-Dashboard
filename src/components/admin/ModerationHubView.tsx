@@ -225,41 +225,76 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-hairline">
-              {reports.map((rep) => (
-                <div
-                  key={rep.id}
-                  className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-subtle/70"
-                >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-sm text-ink">
-                        {rep.title || rep.reason_category.replace(/_/g, " ")}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold uppercase">
-                        {rep.priority}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-subtle text-charcoal text-[10px] font-bold uppercase">
-                        {rep.status}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate line-clamp-2">{rep.description}</p>
-                    <p className="text-[11px] text-silver">
-                      Target: {rep.target_type} ({rep.target_id}) ·{" "}
-                      {new Date(rep.created_at).toLocaleString()}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setSelectedReportId(rep.id)}
-                    className="px-3.5 py-2 rounded-lg bg-brand hover:bg-brand-dark text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                    <span>Investigate</span>
-                  </button>
-                </div>
-              ))}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="bg-canvas border-b border-hairline text-slate font-semibold uppercase tracking-wider text-[10px]">
+                    <th className="px-5 py-3.5">Report &amp; Description</th>
+                    <th className="px-4 py-3.5">Target</th>
+                    <th className="px-4 py-3.5">Priority</th>
+                    <th className="px-4 py-3.5">Status</th>
+                    <th className="px-4 py-3.5">Submitted</th>
+                    <th className="px-5 py-3.5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-hairline">
+                  {reports.map((rep) => {
+                    const priorityTone =
+                      rep.priority === "critical" || rep.priority === "high"
+                        ? "bg-red-50 text-red-700 border-red-200"
+                        : rep.priority === "medium"
+                          ? "bg-amber-50 text-amber-800 border-amber-200"
+                          : "bg-subtle text-charcoal border-hairline";
+                    const statusTone =
+                      rep.status === "resolved"
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        : rep.status === "dismissed"
+                          ? "bg-subtle text-ash border-hairline"
+                          : "bg-blue-50 text-blue-700 border-blue-200";
+                    return (
+                      <tr key={rep.id} className="hover:bg-subtle/70 transition-colors">
+                        <td className="px-5 py-4 max-w-md">
+                          <p className="font-bold text-ink">
+                            {rep.title || rep.reason_category.replace(/_/g, " ")}
+                          </p>
+                          <p className="text-slate line-clamp-2 mt-0.5">{rep.description}</p>
+                        </td>
+                        <td className="px-4 py-4">
+                          <span className="inline-block capitalize font-semibold text-charcoal">
+                            {rep.target_type}
+                          </span>
+                          <p className="font-mono text-[10px] text-ash truncate max-w-[140px]" title={rep.target_id}>
+                            {rep.target_id}
+                          </p>
+                        </td>
+                        <td className="px-4 py-4">
+                          <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase ${priorityTone}`}>
+                            {rep.priority}
+                          </span>
+                        </td>
+                        <td className="px-4 py-4">
+                          <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase ${statusTone}`}>
+                            {rep.status.replace(/_/g, " ")}
+                          </span>
+                        </td>
+                        <td className="px-4 py-4 text-ash whitespace-nowrap">
+                          {new Date(rep.created_at).toLocaleDateString()}
+                        </td>
+                        <td className="px-5 py-4 text-right">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedReportId(rep.id)}
+                            className="px-3.5 py-2 rounded-lg bg-brand hover:bg-brand-dark text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>Investigate</span>
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
         </div>

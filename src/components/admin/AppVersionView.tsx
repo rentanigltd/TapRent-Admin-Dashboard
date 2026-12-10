@@ -247,6 +247,16 @@ export function AppVersionView({ onSuccessToast, onErrorToast }: AppVersionViewP
         </div>
       </div>
 
+      {/* Inline Usage Guide */}
+      <div className="rounded-2xl border border-brand/20 bg-brand-pale/50 p-4 text-xs text-charcoal space-y-1.5">
+        <p className="font-bold text-brand-dark">How App Version Control Works</p>
+        <p className="text-[11px] leading-relaxed text-slate">
+          • <strong>Current Version:</strong> Latest build published on Google Play / App Store — older users see an optional &ldquo;Update Available&rdquo; prompt.{' '}
+          • <strong>Min Supported Version:</strong> Oldest build still allowed — anyone below this version is blocked until they update.{' '}
+          • <strong>Force Update:</strong> When enabled, requires every user below Current Version to update immediately.
+        </p>
+      </div>
+
       {/* Main Editor + Mobile Policy Preview */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <form onSubmit={handleSubmit} className="tr-card p-5 sm:p-6 xl:col-span-8 space-y-5">

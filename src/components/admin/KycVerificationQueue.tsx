@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ShieldCheck, Search, CheckCircle2, Clock, Eye } from "lucide-react";
+import { ShieldCheck, Search, CheckCircle2, Clock, Eye, RefreshCw } from "lucide-react";
 import { AdminUser, VerifyUserPayload } from "@/types/admin";
 import { PaginationBar } from "@/components/admin/PaginationBar";
 import { KycReviewModal } from "@/components/admin/KycReviewModal";
@@ -21,9 +21,9 @@ export function KycVerificationQueue({
   const [search, setSearch] = useState("");
   const [activeReviewUser, setActiveReviewUser] = useState<AdminUser | null>(null);
 
-  // Fetch pending / unverified applicants directly from server
-  const { data: usersData, isLoading, refetch } = useAdminUsers({
-    verification_status: "unverified",
+  // Fetch pending KYC applicants directly from server
+  const { data: usersData, isLoading, isFetching, refetch } = useAdminUsers({
+    verification_status: "pending",
     page,
     limit,
     search: search.trim() || undefined,
@@ -31,8 +31,14 @@ export function KycVerificationQueue({
 
   const verifyKycMutation = useVerifyUserKyc();
 
-  const users = usersData?.data?.users || [];
-  const total = usersData?.data?.total || 0;
+  const rawUsers = usersData?.data?.users || [];
+  // Only display applicants who actually submitted a KYC document, ID number, or selfie
+  const users = rawUsers.filter(
+    (u) =>
+      u.kyc?.verification_status === "pending" ||
+      Boolean(u.kyc?.id_image_url || u.kyc?.id_number || u.kyc?.avatar_url)
+  );
+  const total = users.length;
   const totalPages = usersData?.data?.total_pages || 1;
 
   const handleVerify = async (userId: string, payload: VerifyUserPayload) => {
@@ -64,19 +70,31 @@ export function KycVerificationQueue({
           </p>
         </div>
 
-        {/* Search Filter */}
-        <div className="relative w-72">
-          <Search className="w-3.5 h-3.5 text-silver absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder="Search pending applicants..."
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            className="w-full bg-canvas text-charcoal text-xs rounded-lg pl-8 pr-3 py-2 border border-hairline focus:outline-none focus:border-brand focus:bg-card transition-colors"
-          />
+        {/* Search & Refresh */}
+        <div className="flex items-center gap-2">
+          <div className="relative w-72">
+            <Search className="w-3.5 h-3.5 text-silver absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Search pending applicants..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              className="w-full bg-canvas text-charcoal text-xs rounded-lg pl-8 pr-3 py-2 border border-hairline focus:outline-none focus:border-brand focus:bg-card transition-colors"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            disabled={isFetching}
+            className="px-3 py-2 rounded-lg border border-hairline bg-card text-xs font-semibold text-charcoal hover:bg-subtle flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            title="Refresh KYC queue"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin text-brand" : ""}`} />
+            <span>Refresh</span>
+          </button>
         </div>
       </div>
 

@@ -32,8 +32,12 @@ export function FeeSettingsView({ onSuccessToast, onErrorToast }: FeeSettingsVie
       <WithdrawalFeeCard
         data={withdrawalQuery.data?.data}
         isLoading={withdrawalQuery.isLoading}
+        isFetching={withdrawalQuery.isFetching}
         error={withdrawalQuery.error}
-        onRetry={() => void withdrawalQuery.refetch()}
+        onRetry={async () => {
+          await withdrawalQuery.refetch();
+          onSuccessToast("Withdrawal fee settings refreshed.");
+        }}
         onSuccessToast={onSuccessToast}
         onErrorToast={onErrorToast}
       />
@@ -41,8 +45,12 @@ export function FeeSettingsView({ onSuccessToast, onErrorToast }: FeeSettingsVie
       <InspectionFeeCard
         data={inspectionQuery.data?.data}
         isLoading={inspectionQuery.isLoading}
+        isFetching={inspectionQuery.isFetching}
         error={inspectionQuery.error}
-        onRetry={() => void inspectionQuery.refetch()}
+        onRetry={async () => {
+          await inspectionQuery.refetch();
+          onSuccessToast("Inspection fee settings refreshed.");
+        }}
         onSuccessToast={onSuccessToast}
         onErrorToast={onErrorToast}
       />
@@ -53,6 +61,7 @@ export function FeeSettingsView({ onSuccessToast, onErrorToast }: FeeSettingsVie
 function WithdrawalFeeCard({
   data,
   isLoading,
+  isFetching,
   error,
   onRetry,
   onSuccessToast,
@@ -60,8 +69,9 @@ function WithdrawalFeeCard({
 }: {
   data?: WithdrawalFeeSettings;
   isLoading: boolean;
+  isFetching: boolean;
   error: unknown;
-  onRetry: () => void;
+  onRetry: () => void | Promise<void>;
   onSuccessToast: (msg: string) => void;
   onErrorToast: (msg: string) => void;
 }) {
@@ -128,11 +138,12 @@ function WithdrawalFeeCard({
         </div>
         <button
           type="button"
-          onClick={onRetry}
-          className="p-2 text-ash hover:text-ink hover:bg-subtle rounded-lg transition-colors cursor-pointer"
+          onClick={() => void onRetry()}
+          disabled={isFetching}
+          className="p-2 text-ash hover:text-ink hover:bg-subtle rounded-lg transition-colors cursor-pointer disabled:opacity-50"
           title="Reload withdrawal fee settings"
         >
-          <RefreshCw className="w-4 h-4" />
+          <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin text-brand" : ""}`} />
         </button>
       </div>
 
@@ -253,6 +264,7 @@ function WithdrawalFeeCard({
 function InspectionFeeCard({
   data,
   isLoading,
+  isFetching,
   error,
   onRetry,
   onSuccessToast,
@@ -260,8 +272,9 @@ function InspectionFeeCard({
 }: {
   data?: InspectionFeeSettings;
   isLoading: boolean;
+  isFetching: boolean;
   error: unknown;
-  onRetry: () => void;
+  onRetry: () => void | Promise<void>;
   onSuccessToast: (msg: string) => void;
   onErrorToast: (msg: string) => void;
 }) {
@@ -328,11 +341,12 @@ function InspectionFeeCard({
         </div>
         <button
           type="button"
-          onClick={onRetry}
-          className="p-2 text-ash hover:text-ink hover:bg-subtle rounded-lg transition-colors cursor-pointer"
+          onClick={() => void onRetry()}
+          disabled={isFetching}
+          className="p-2 text-ash hover:text-ink hover:bg-subtle rounded-lg transition-colors cursor-pointer disabled:opacity-50"
           title="Reload inspection fee settings"
         >
-          <RefreshCw className="w-4 h-4" />
+          <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin text-brand" : ""}`} />
         </button>
       </div>
 

@@ -510,11 +510,13 @@ export interface CreateSingleSlotPayload {
 }
 
 export interface CreateBatchSlotsPayload {
-  date: string; // YYYY-MM-DD
+  start_date: string; // YYYY-MM-DD
+  end_date: string; // YYYY-MM-DD
   start_time: string; // HH:MM
   end_time: string; // HH:MM
   slot_duration_minutes: number;
   break_duration_minutes: number;
+  exclude_weekends?: boolean;
 }
 
 // ----------------- Admin Batch Push Notifications -----------------

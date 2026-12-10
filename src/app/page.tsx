@@ -79,6 +79,8 @@ function AdminDashboardContent() {
   // Slots Batch Form State
   const [propertyId, setPropertyId] = useState("");
   const [slotDate, setSlotDate] = useState("");
+  const [slotEndDate, setSlotEndDate] = useState("");
+  const [excludeWeekends, setExcludeWeekends] = useState(true);
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("15:00");
   const [slotDuration, setSlotDuration] = useState(30);
@@ -196,15 +198,31 @@ function AdminDashboardContent() {
 
   const handleCreateBatchSlots = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanPropId = propertyId.trim();
+    if (!cleanPropId) {
+      showToast("error", "Please enter a valid Property ID.");
+      return;
+    }
+    if (!slotDate) {
+      showToast("error", "Please select a start date.");
+      return;
+    }
+    const effectiveEndDate = slotEndDate || slotDate;
+    if (effectiveEndDate < slotDate) {
+      showToast("error", "End date cannot be earlier than start date.");
+      return;
+    }
     try {
       await createBatchSlotsMutation.mutateAsync({
-        propertyId,
+        propertyId: cleanPropId,
         payload: {
-          date: slotDate,
+          start_date: slotDate,
+          end_date: effectiveEndDate,
           start_time: startTime,
           end_time: endTime,
           slot_duration_minutes: slotDuration,
           break_duration_minutes: 0,
+          exclude_weekends: excludeWeekends,
         },
       });
       showToast("success", "Inspection slots batch created successfully!");
@@ -487,6 +505,10 @@ function AdminDashboardContent() {
               setPropertyId={setPropertyId}
               slotDate={slotDate}
               setSlotDate={setSlotDate}
+              slotEndDate={slotEndDate}
+              setSlotEndDate={setSlotEndDate}
+              excludeWeekends={excludeWeekends}
+              setExcludeWeekends={setExcludeWeekends}
               startTime={startTime}
               setStartTime={setStartTime}
               endTime={endTime}

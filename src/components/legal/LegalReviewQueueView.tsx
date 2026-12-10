@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -8,18 +8,19 @@ import {
   FileText,
   History,
   Loader2,
+  Mail,
+  Phone,
   RefreshCw,
   Scale,
   Stamp,
   X,
-  XCircle,
 } from "lucide-react";
 import {
   useApproveLegalDocument,
-  useDisapproveLegalDocument,
   useLegalDocumentReview,
   useLegalReviewQueue,
 } from "@/hooks/useLegalApi";
+import { requireAdminAccess } from "@/lib/api-client";
 
 interface LegalReviewQueueViewProps {
   onSuccessToast: (message: string) => void;
@@ -44,6 +45,9 @@ export function LegalReviewQueueView({
   const [docType, setDocType] = useState("");
   const [selectedDocId, setSelectedDocId] = useState("");
   const [decisionNotes, setDecisionNotes] = useState("");
+  const [viewMode, setViewMode] = useState<"preview" | "fields">("preview");
+  const [htmlPreview, setHtmlPreview] = useState<string>("");
+  const [isLoadingHtml, setIsLoadingHtml] = useState(false);
 
   const queueQuery = useLegalReviewQueue({
     page,
@@ -52,7 +56,35 @@ export function LegalReviewQueueView({
   });
   const detailQuery = useLegalDocumentReview(selectedDocId);
   const approveMutation = useApproveLegalDocument();
-  const disapproveMutation = useDisapproveLegalDocument();
+
+  useEffect(() => {
+    if (!selectedDocId) return;
+    let cancelled = false;
+    const loadHtml = async () => {
+      setIsLoadingHtml(true);
+      try {
+        const token = await requireAdminAccess();
+        const base = process.env.NEXT_PUBLIC_API_URL || "/api/v1";
+        const res = await fetch(`${base}/documents/${encodeURIComponent(selectedDocId)}/html`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "text/html, application/json",
+          },
+        });
+        if (!res.ok) throw new Error("Preview unavailable");
+        const text = await res.text();
+        if (!cancelled) setHtmlPreview(text);
+      } catch {
+        if (!cancelled) setHtmlPreview("");
+      } finally {
+        if (!cancelled) setIsLoadingHtml(false);
+      }
+    };
+    void loadHtml();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedDocId]);
 
   const queue = queueQuery.data?.data?.queue || [];
   const pagination = queueQuery.data?.data?.pagination;
@@ -76,26 +108,14 @@ export function LegalReviewQueueView({
     }
   };
 
-  const handleDisapprove = async () => {
-    if (!selectedDocId) return;
-    if (!decisionNotes.trim()) {
-      onErrorToast("Mandatory legal notes are required when requesting changes.");
-      return;
-    }
-    try {
-      const res = await disapproveMutation.mutateAsync({
-        documentId: selectedDocId,
-        payload: { notes: decisionNotes.trim() },
-      });
-      onSuccessToast(res.message || "Document review completed: changes requested.");
-      setSelectedDocId("");
-      setDecisionNotes("");
-    } catch (err: unknown) {
-      onErrorToast(err instanceof Error ? err.message : "Failed to disapprove document.");
-    }
-  };
-
   const activeDoc = detailQuery.data?.data?.document;
+  const contentObj = (activeDoc?.content || {}) as Record<string, unknown>;
+  const requesterName =
+    String(contentObj.landlord_name || contentObj.tenant_name || "").trim();
+  const requesterPhone =
+    String(contentObj.landlord_phone || contentObj.tenant_phone || "").trim();
+  const requesterEmail =
+    String(contentObj.landlord_email || contentObj.tenant_email || "").trim();
   const history =
     detailQuery.data?.data?.audit_history || detailQuery.data?.data?.review_history || [];
 
@@ -201,6 +221,7 @@ export function LegalReviewQueueView({
                   <button
                     type="button"
                     onClick={() => {
+                      setHtmlPreview("");
                       setSelectedDocId(doc.id);
                       setDecisionNotes("");
                     }}
@@ -244,8 +265,8 @@ export function LegalReviewQueueView({
 
       {/* Document 360 Review & Stamping Modal */}
       {selectedDocId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-deep/55 backdrop-blur-xs backdrop-blur-xs">
-          <div className="bg-card rounded-2xl shadow-xl w-full max-w-2xl max-h-[88vh] flex flex-col border border-hairline overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-deep/55 backdrop-blur-xs">
+          <div className="bg-card rounded-2xl shadow-xl w-full max-w-4xl max-h-[92vh] flex flex-col border border-hairline overflow-hidden">
             <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
               <div>
                 <h4 className="text-sm font-bold text-ink">
@@ -280,24 +301,113 @@ export function LegalReviewQueueView({
                 </div>
               ) : activeDoc ? (
                 <>
-                  <div className="p-4 rounded-xl bg-canvas border border-hairline space-y-2">
+                  {/* Requester Contact Strip (Reach out directly instead of disapproving) */}
+                  {(requesterName || requesterPhone || requesterEmail) && (
+                    <div className="p-3.5 rounded-xl bg-brand-pale/60 border border-brand/25 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-brand-dark">
+                          Requester Contact (Follow up directly if clarification is needed)
+                        </p>
+                        <p className="font-bold text-ink mt-0.5">{requesterName || "Document Requester"}</p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {requesterPhone && (
+                          <a
+                            href={`tel:${requesterPhone.replace(/\s+/g, "")}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-hairline text-charcoal font-semibold hover:border-brand hover:text-brand"
+                          >
+                            <Phone className="w-3.5 h-3.5 text-brand" />
+                            <span>{requesterPhone}</span>
+                          </a>
+                        )}
+                        {requesterEmail && (
+                          <a
+                            href={`mailto:${requesterEmail}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-hairline text-charcoal font-semibold hover:border-brand hover:text-brand"
+                          >
+                            <Mail className="w-3.5 h-3.5 text-brand" />
+                            <span>{requesterEmail}</span>
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Full Document Preview vs Structured Fields Switch */}
+                  <div className="flex items-center justify-between gap-2">
                     <p className="font-bold text-sm text-ink">{activeDoc.title}</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-                      {Object.entries(activeDoc.content || {})
-                        .filter(([, v]) => v !== null && v !== undefined && v !== "")
-                        .slice(0, 16)
-                        .map(([k, v]) => (
-                          <div key={k} className="bg-card border border-hairline/80 rounded-lg p-2.5">
-                            <p className="text-[10px] uppercase font-semibold text-silver">
-                              {k.replace(/_/g, " ")}
-                            </p>
-                            <p className="text-charcoal font-medium break-words mt-0.5">
-                              {typeof v === "object" ? JSON.stringify(v) : String(v)}
-                            </p>
-                          </div>
-                        ))}
+                    <div className="inline-flex rounded-lg bg-subtle p-0.5 border border-hairline">
+                      <button
+                        type="button"
+                        onClick={() => setViewMode("preview")}
+                        className={`px-3 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
+                          viewMode === "preview"
+                            ? "bg-card text-brand-dark shadow-2xs"
+                            : "text-slate hover:text-ink"
+                        }`}
+                      >
+                        Full Document View
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setViewMode("fields")}
+                        className={`px-3 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
+                          viewMode === "fields"
+                            ? "bg-card text-brand-dark shadow-2xs"
+                            : "text-slate hover:text-ink"
+                        }`}
+                      >
+                        Structured Particulars
+                      </button>
                     </div>
                   </div>
+
+                  {viewMode === "preview" ? (
+                    <div className="rounded-xl border border-hairline bg-white overflow-hidden">
+                      {isLoadingHtml ? (
+                        <div className="h-80 flex items-center justify-center gap-2 text-ash">
+                          <Loader2 className="w-4 h-4 animate-spin text-brand" />
+                          <span>Rendering full legal document...</span>
+                        </div>
+                      ) : htmlPreview ? (
+                        <iframe
+                          title={activeDoc.title}
+                          srcDoc={htmlPreview}
+                          sandbox="allow-same-origin"
+                          className="w-full h-[420px] border-0 bg-white"
+                        />
+                      ) : (
+                        <div className="p-6 text-center text-ash">
+                          Formatted HTML preview is unavailable for this document. Switch to{" "}
+                          <button
+                            type="button"
+                            onClick={() => setViewMode("fields")}
+                            className="text-brand font-semibold underline cursor-pointer"
+                          >
+                            Structured Particulars
+                          </button>{" "}
+                          to inspect all fields.
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="p-4 rounded-xl bg-canvas border border-hairline space-y-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {Object.entries(activeDoc.content || {})
+                          .filter(([, v]) => v !== null && v !== undefined && v !== "")
+                          .map(([k, v]) => (
+                            <div key={k} className="bg-card border border-hairline/80 rounded-lg p-2.5">
+                              <p className="text-[10px] uppercase font-semibold text-silver">
+                                {k.replace(/_/g, " ")}
+                              </p>
+                              <p className="text-charcoal font-medium break-words mt-0.5">
+                                {typeof v === "object" ? JSON.stringify(v) : String(v)}
+                              </p>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  )}
 
                   {history.length > 0 && (
                     <div className="space-y-2">
@@ -321,37 +431,27 @@ export function LegalReviewQueueView({
 
                   <div className="space-y-1.5">
                     <label className="block font-semibold text-charcoal">
-                      Practitioner Endorsement / Deficiency Notes (mandatory for Disapprove)
+                      Practitioner Endorsement Notes (Optional)
                     </label>
                     <textarea
                       value={decisionNotes}
                       onChange={(e) => setDecisionNotes(e.target.value)}
                       rows={3}
-                      placeholder="Enter statutory verification notes or required corrections..."
+                      placeholder="Enter statutory verification notes or endorsement remarks before stamping..."
                       className="w-full bg-canvas border border-hairline rounded-lg p-3 focus:outline-none focus:border-[#1A5C3A] resize-none"
                     />
                   </div>
 
-                  <div className="flex flex-wrap justify-end gap-2.5 pt-2">
-                    <button
-                      type="button"
-                      disabled={approveMutation.isPending || disapproveMutation.isPending}
-                      onClick={() => void handleDisapprove()}
-                      className="px-4 py-2.5 rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                    >
-                      {disapproveMutation.isPending ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <XCircle className="w-4 h-4" />
-                      )}
-                      <span>Disapprove (Request Changes)</span>
-                    </button>
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2">
+                    <p className="text-[11px] text-ash">
+                      Need clarification? Call or email the requester above rather than rejecting the document.
+                    </p>
 
                     <button
                       type="button"
-                      disabled={approveMutation.isPending || disapproveMutation.isPending}
+                      disabled={approveMutation.isPending}
                       onClick={() => void handleApprove()}
-                      className="px-4 py-2.5 rounded-lg bg-brand hover:bg-brand-dark text-white font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-dark text-white font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       {approveMutation.isPending ? (
                         <Loader2 className="w-4 h-4 animate-spin" />

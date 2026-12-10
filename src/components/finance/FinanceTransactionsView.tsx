@@ -106,6 +106,13 @@ export function FinanceTransactionsView({
 
   return (
     <div className="space-y-5">
+      <div className="rounded-2xl border border-brand/20 bg-brand-pale/50 p-4 text-xs text-charcoal space-y-1">
+        <p className="font-bold text-brand-dark">Transactions &amp; CSV Reconciliation Guide</p>
+        <p className="text-[11px] leading-relaxed text-slate">
+          Filter platform Paystack &amp; Wallet payments by status, channel, or category. Use <strong>Verify</strong> on any pending/abandoned transaction to reconcile directly with Paystack, or click <strong>Export CSV</strong> to download the filtered report for external bookkeeping.
+        </p>
+      </div>
+
       <div className="bg-card rounded-2xl border border-hairline shadow-xs overflow-hidden">
         <div className="p-4 border-b border-hairline flex flex-wrap items-center gap-3 text-xs">
           <div className="relative flex-1 min-w-[220px]">

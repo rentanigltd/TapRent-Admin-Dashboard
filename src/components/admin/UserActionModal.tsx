@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, ShieldAlert, AlertTriangle, KeyRound, Check } from "lucide-react";
+import { X, ShieldAlert, AlertTriangle, KeyRound, Check, History, Loader2 } from "lucide-react";
 import { AccountRole, AccountStatus, AdminUser } from "@/types/admin";
+import { useAdminUser } from "@/hooks/useAdminApi";
 
 export type UserActionType = "role" | "status" | "referral";
 
@@ -31,6 +32,16 @@ export function UserActionModal({
   const [reason, setReason] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  const { data: userDetailRes, isLoading: isLoadingHistory } = useAdminUser(
+    isOpen && actionType === "status" && user ? user.id : ""
+  );
+
+  const recentLogs = userDetailRes?.data?.recent_audit_logs || [];
+  const lastStatusLog =
+    recentLogs.find((log) =>
+      String(log.action || "").toLowerCase().includes("status")
+    ) || recentLogs[0];
 
   const modalSessionKey = isOpen && user && actionType ? `${user.id}:${actionType}:${user.referral_code || ""}:${user.role}:${user.status}` : "";
   const [prevSessionKey, setPrevSessionKey] = useState("");
@@ -172,6 +183,48 @@ export function UserActionModal({
           {/* ACTION: Status Selection */}
           {actionType === "status" && (
             <div className="space-y-3">
+              {/* Last Status Change Context */}
+              {isLoadingHistory ? (
+                <div className="p-3 bg-canvas border border-hairline rounded-xl flex items-center gap-2 text-[11px] text-ash">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-brand" />
+                  <span>Loading previous status change log...</span>
+                </div>
+              ) : lastStatusLog ? (
+                <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-xl space-y-1 text-[11px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-amber-900 uppercase tracking-wider text-[10px]">
+                      <History className="w-3.5 h-3.5 text-amber-600" />
+                      Last Status Change Log
+                    </span>
+                    {(lastStatusLog.created_at || lastStatusLog.timestamp) && (
+                      <span className="text-[10px] text-amber-800/80">
+                        {new Date(lastStatusLog.created_at || lastStatusLog.timestamp || "").toLocaleString()}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-amber-950 font-medium">
+                    <span className="font-semibold">{lastStatusLog.action}</span>
+                  </p>
+                  {lastStatusLog.details && (
+                    <p className="text-amber-900 break-words">
+                      <span className="font-semibold">Details:</span>{" "}
+                      {typeof lastStatusLog.details === "string"
+                        ? lastStatusLog.details
+                        : JSON.stringify(lastStatusLog.details)}
+                    </p>
+                  )}
+                  {lastStatusLog.admin_name && (
+                    <p className="text-[10px] text-amber-800/80">
+                      Changed by: {lastStatusLog.admin_name}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="p-2.5 bg-canvas border border-hairline rounded-xl text-[11px] text-ash">
+                  No previous status change history recorded for this account.
+                </div>
+              )}
+
               <div>
                 <label className="block font-semibold text-charcoal mb-1">Select Status</label>
                 <select
