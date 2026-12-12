@@ -38,6 +38,11 @@ const ROLE_OPTIONS: { value: StaffProvisionRole; label: string; description: str
     label: "Legal Practitioner",
     description: "Scoped to Legal Review Suite for document vetting, stamping, and disapproval.",
   },
+  {
+    value: "customer_support",
+    label: "Customer Support",
+    description: "Limited access scoped strictly to the Customer Support Desk and account password.",
+  },
 ];
 
 export function OnboardStaffView({ onSuccessToast, onErrorToast }: OnboardStaffViewProps) {

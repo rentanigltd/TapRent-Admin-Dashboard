@@ -6,6 +6,7 @@ import { BillingManagementView } from "@/components/admin/BillingManagementView"
 import { ChangePasswordView } from "@/components/admin/ChangePasswordView";
 import { FeeSettingsView } from "@/components/admin/FeeSettingsView";
 import { Header } from "@/components/admin/Header";
+import { InspectionRefundsView } from "@/components/admin/InspectionRefundsView";
 import { InspectionSlotsForm } from "@/components/admin/InspectionSlotsForm";
 import { KycVerificationQueue } from "@/components/admin/KycVerificationQueue";
 import { ModerationHubView } from "@/components/admin/ModerationHubView";
@@ -14,6 +15,7 @@ import { PushBroadcastView } from "@/components/admin/PushBroadcastView";
 import { ServiceProviderApprovalsView } from "@/components/admin/ServiceProviderApprovalsView";
 import { DashboardTab, Sidebar } from "@/components/admin/Sidebar";
 import { StatsGrid } from "@/components/admin/StatsGrid";
+import { SupportDeskView } from "@/components/admin/SupportDeskView";
 import { SystemLedgerView } from "@/components/admin/SystemLedgerView";
 import { Toast, ToastMessage } from "@/components/admin/Toast";
 import { UserFiltersBar } from "@/components/admin/UserFiltersBar";
@@ -49,6 +51,7 @@ function getDefaultTabForRole(role?: string, mustChangePassword?: boolean): Dash
   if (mustChangePassword) return "security";
   if (role === "accountant") return "finance";
   if (role === "legal_practitioner") return "legal";
+  if (role === "customer_support") return "support";
   return "overview";
 }
 
@@ -57,6 +60,7 @@ function AdminDashboardContent() {
   const isAdmin = user?.role === "admin";
   const canAccessFinance = user?.role === "accountant" || user?.role === "admin";
   const canAccessLegal = user?.role === "legal_practitioner" || user?.role === "admin";
+  const canAccessSupport = user?.role === "customer_support" || user?.role === "admin";
   const [activeTab, setActiveTab] = useState<DashboardTab>(() =>
     getDefaultTabForRole(user?.role, user?.must_change_password)
   );
@@ -317,6 +321,8 @@ function AdminDashboardContent() {
                 {activeTab === "push" && "Batch Push Notifications"}
                 {activeTab === "app-version" && "Mobile App Version Control"}
                 {activeTab === "slots" && "Property Inspection Schedules"}
+                {activeTab === "inspection-refunds" && "Inspection Refund Reviews"}
+                {activeTab === "support" && "Customer Support Desk"}
                 {activeTab === "audit" && "System Audit Trails"}
                 {activeTab === "finance" && "Finance & Accounting Overview"}
                 {activeTab === "finance-wallets" && "User Wallets & Freeze Controls"}
@@ -351,6 +357,10 @@ function AdminDashboardContent() {
                   "Manage published mobile versions, minimum supported builds, force-update policy, release notes, and store links."}
                 {activeTab === "slots" &&
                   "Generate and configure bulk booking slots for physical property inspections."}
+                {activeTab === "inspection-refunds" &&
+                  "Review tenant inspection refund requests and approve wallet-only refunds when inspections did not take place."}
+                {activeTab === "support" &&
+                  "Claim tickets from the support pool, communicate with users, and resolve customer inquiries."}
                 {activeTab === "audit" &&
                   "Review immutable system logs for administrative security actions."}
                 {activeTab === "finance" &&
@@ -517,6 +527,22 @@ function AdminDashboardContent() {
               setSlotDuration={setSlotDuration}
               onSubmit={handleCreateBatchSlots}
               isPending={createBatchSlotsMutation.isPending}
+            />
+          )}
+
+          {/* Inspection Refund Reviews (Admin & Accountant) */}
+          {canAccessFinance && activeTab === "inspection-refunds" && (
+            <InspectionRefundsView
+              onSuccessToast={(msg) => showToast("success", msg)}
+              onErrorToast={(msg) => showToast("error", msg)}
+            />
+          )}
+
+          {/* Customer Support Desk (Admin & Customer Support Staff) */}
+          {canAccessSupport && activeTab === "support" && (
+            <SupportDeskView
+              onSuccessToast={(msg) => showToast("success", msg)}
+              onErrorToast={(msg) => showToast("error", msg)}
             />
           )}
 

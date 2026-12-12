@@ -21,6 +21,8 @@ import {
   BookOpen,
   Bell,
   Smartphone,
+  Headphones,
+  RotateCcw,
   LogOut,
   X,
 } from 'lucide-react';
@@ -41,6 +43,8 @@ export type DashboardTab =
   | 'app-version'
   | 'audit'
   | 'slots'
+  | 'inspection-refunds'
+  | 'support'
   | 'finance'
   | 'finance-wallets'
   | 'finance-transactions'
@@ -61,6 +65,7 @@ const ROLE_SUBTITLE: Record<string, string> = {
   admin: 'Admin Control Portal',
   accountant: 'Finance & Accounting',
   legal_practitioner: 'Legal Review Suite',
+  customer_support: 'Customer Support Desk',
 };
 
 export function Sidebar({
@@ -223,6 +228,19 @@ export function Sidebar({
                 Inspection Slots
               </button>
 
+              <button
+                onClick={() => handleSelectTab('inspection-refunds')}
+                className={navBtnClass('inspection-refunds')}
+              >
+                <RotateCcw className={iconClass('inspection-refunds')} />
+                Inspection Refunds
+              </button>
+
+              <button onClick={() => handleSelectTab('support')} className={navBtnClass('support')}>
+                <Headphones className={iconClass('support')} />
+                Support Desk
+              </button>
+
               <button onClick={() => handleSelectTab('audit')} className={navBtnClass('audit')}>
                 <ShieldAlert className={iconClass('audit')} />
                 System Audit Logs
@@ -282,6 +300,13 @@ export function Sidebar({
                 Transactions &amp; CSV
               </button>
               <button
+                onClick={() => handleSelectTab('inspection-refunds')}
+                className={navBtnClass('inspection-refunds')}
+              >
+                <RotateCcw className={iconClass('inspection-refunds')} />
+                Inspection Refunds
+              </button>
+              <button
                 onClick={() => handleSelectTab('finance-profile')}
                 className={navBtnClass('finance-profile')}
               >
@@ -306,6 +331,18 @@ export function Sidebar({
               >
                 <UserCircle2 className={iconClass('legal-profile')} />
                 Legal Credentials
+              </button>
+            </>
+          )}
+
+          {role === 'customer_support' && (
+            <>
+              <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-white/50">
+                Support Workspace
+              </p>
+              <button onClick={() => handleSelectTab('support')} className={navBtnClass('support')}>
+                <Headphones className={iconClass('support')} />
+                Support Desk
               </button>
             </>
           )}

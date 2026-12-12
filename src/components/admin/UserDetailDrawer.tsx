@@ -32,6 +32,7 @@ export function UserDetailDrawer({
   onOpenKycReview,
 }: UserDetailDrawerProps) {
   const [showFullIdNumber, setShowFullIdNumber] = useState(false);
+  const [revealedAnswerUserId, setRevealedAnswerUserId] = useState<string | null>(null);
   const { data: detailRes } = useAdminUser(isOpen && initialUser ? initialUser.id : "");
 
   if (!isOpen || !initialUser) return null;
@@ -43,6 +44,7 @@ export function UserDetailDrawer({
         kyc: detailRes.data.kyc ?? initialUser.kyc,
       }
     : initialUser;
+  const showSecurityAnswer = revealedAnswerUserId === user.id;
 
   const initials = user.full_name
     .split(" ")
@@ -86,6 +88,7 @@ export function UserDetailDrawer({
     admin: "bg-purple-100 text-purple-800 border-purple-200",
     accountant: "bg-teal-100 text-teal-800 border-teal-200",
     legal_practitioner: "bg-rose-100 text-rose-800 border-rose-200",
+    customer_support: "bg-sky-100 text-sky-800 border-sky-200",
     landlord: "bg-blue-100 text-blue-800 border-blue-200",
     tenant: "bg-emerald-100 text-brand-dark border-brand/25",
     agent: "bg-amber-100 text-amber-800 border-amber-200",
@@ -448,6 +451,60 @@ export function UserDetailDrawer({
                   </div>
                 </div>
               )}
+
+              {/* Account Ownership Security Q&A */}
+              <div>
+                <h3 className="font-bold text-ink uppercase tracking-wider text-[11px] mb-2 text-silver">
+                  Security Question &amp; Answer
+                </h3>
+                <div className="bg-canvas p-3.5 rounded-xl border border-hairline space-y-2 text-xs">
+                  {user.has_security_question || user.security_question ? (
+                    <>
+                      <div>
+                        <span className="text-[11px] text-slate block">Secret Question</span>
+                        <p className="font-semibold text-ink mt-0.5">
+                          {user.security_question || "Configured"}
+                        </p>
+                      </div>
+                      <div className="pt-2 border-t border-hairline/70 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <span className="text-[11px] text-slate block">Secret Answer</span>
+                          <p className="font-mono font-semibold text-ink mt-0.5 break-all">
+                            {showSecurityAnswer
+                              ? user.security_answer || "Not returned"
+                              : "••••••••"}
+                          </p>
+                        </div>
+                        {user.security_answer && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setRevealedAnswerUserId(showSecurityAnswer ? null : user.id)
+                            }
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-hairline bg-card hover:bg-subtle text-[11px] font-semibold text-charcoal shrink-0 cursor-pointer"
+                          >
+                            {showSecurityAnswer ? (
+                              <>
+                                <EyeOff className="w-3.5 h-3.5" />
+                                Hide
+                              </>
+                            ) : (
+                              <>
+                                <Eye className="w-3.5 h-3.5" />
+                                Reveal
+                              </>
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-slate text-[11px]">
+                      User has not configured a security question and answer yet.
+                    </p>
+                  )}
+                </div>
+              </div>
 
               {/* Audit Metadata */}
               <div>

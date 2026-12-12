@@ -154,6 +154,7 @@ export function UserActionModal({
                   <option value="service_provider">Service Provider</option>
                   <option value="accountant">Accountant (Finance Staff)</option>
                   <option value="legal_practitioner">Legal Practitioner (Legal Staff)</option>
+                  <option value="customer_support">Customer Support (Support Desk)</option>
                   <option value="admin">Admin (Privileged)</option>
                 </select>
               </div>

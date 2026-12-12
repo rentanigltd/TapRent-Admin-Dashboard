@@ -18,8 +18,9 @@ export type AccountRole =
   | "service_provider"
   | "admin"
   | "accountant"
-  | "legal_practitioner";
-export type StaffProvisionRole = "admin" | "accountant" | "legal_practitioner";
+  | "legal_practitioner"
+  | "customer_support";
+export type StaffProvisionRole = "admin" | "accountant" | "legal_practitioner" | "customer_support";
 
 export interface OnboardStaffPayload {
   full_name: string;
@@ -137,6 +138,9 @@ export interface AdminUser {
   agent_profile?: AgentProfile | null;
   service_provider_profile?: ServiceProviderProfile | null;
   recent_audit_logs?: AuditLogItem[];
+  has_security_question?: boolean;
+  security_question?: string;
+  security_answer?: string;
   created_at: string;
   updated_at: string;
 }
@@ -558,4 +562,124 @@ export interface UpdateAppVersionPayload {
   release_notes?: string;
   ios_store_url?: string;
   android_store_url?: string;
+}
+
+// ----------------- Inspection Refunds -----------------
+export type InspectionRefundStatus = "pending" | "approved" | "rejected";
+
+export interface InspectionRefundItem {
+  id: string;
+  booking_id: string;
+  escrow_id?: string;
+  tenant_id: string;
+  tenant_name?: string;
+  tenant_email?: string;
+  property_id: string;
+  listing_id?: string;
+  property_title?: string;
+  amount: number;
+  currency?: string;
+  reason: string;
+  status: InspectionRefundStatus | string;
+  reviewed_by?: string | null;
+  review_note?: string | null;
+  reviewed_at?: string | null;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface InspectionRefundsFilterParams {
+  status?: InspectionRefundStatus | "";
+  page?: number;
+  limit?: number;
+}
+
+export interface InspectionRefundsResponseData {
+  refunds: InspectionRefundItem[];
+  page: number;
+  limit: number;
+  total_items: number;
+  total_pages: number;
+}
+
+export interface ReviewInspectionRefundPayload {
+  action: "approve" | "reject";
+  note?: string;
+}
+
+// ----------------- Customer Support Desk -----------------
+export type SupportTicketStatus =
+  | "open"
+  | "in_progress"
+  | "waiting_on_user"
+  | "resolved"
+  | "closed";
+
+export type SupportTicketPriority = "low" | "normal" | "high" | "urgent";
+
+export type SupportAvailabilityStatus = "available" | "busy" | "offline";
+
+export interface SupportTicket {
+  id: string;
+  ticket_number?: string;
+  user_id: string;
+  user_name?: string;
+  user_email?: string;
+  subject: string;
+  category: string;
+  priority: SupportTicketPriority | string;
+  status: SupportTicketStatus | string;
+  assigned_to?: string | null;
+  assignee_name?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SupportTicketMessage {
+  id: string;
+  ticket_id: string;
+  sender_id: string;
+  sender_name?: string;
+  sender_role?: string;
+  message: string;
+  attachments?: string[];
+  is_internal_note?: boolean;
+  created_at: string;
+}
+
+export interface SupportTicketsFilterParams {
+  page?: number;
+  limit?: number;
+  status?: SupportTicketStatus | "";
+  pool?: "unassigned" | "mine" | "all" | "";
+  priority?: SupportTicketPriority | "";
+  category?: string;
+  search?: string;
+}
+
+export interface SupportTicketsResponseData {
+  tickets: SupportTicket[];
+  total_records: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}
+
+export interface SupportTicketDetailData {
+  ticket: SupportTicket;
+  messages: SupportTicketMessage[];
+}
+
+export interface ReplySupportTicketPayload {
+  message: string;
+  attachments?: string[];
+  is_internal_note: boolean;
+}
+
+export interface AssignSupportTicketPayload {
+  assignee_id: string;
+}
+
+export interface UpdateSupportTicketStatusPayload {
+  status: SupportTicketStatus;
 }

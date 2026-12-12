@@ -10,20 +10,27 @@ import {
   AdminUsersFilterParams,
   AssignReferralCodePayload,
   AssignReportPayload,
+  AssignSupportTicketPayload,
   AuditLogFilterParams,
   CreateBatchSlotsPayload,
   CreateBillingPlanPayload,
   CreateSingleSlotPayload,
+  InspectionRefundsFilterParams,
   ModerationReportFilterParams,
   OnboardStaffPayload,
   PushBatchNotificationPayload,
+  ReplySupportTicketPayload,
   ResolveReportPayload,
+  ReviewInspectionRefundPayload,
   ReviewServiceProviderPayload,
   SetStatePricePayload,
+  SupportAvailabilityStatus,
+  SupportTicketsFilterParams,
   ToggleServiceMonetizationPayload,
   UpdateAppVersionPayload,
   UpdateFreemiumRulesPayload,
   UpdateInspectionFeePayload,
+  UpdateSupportTicketStatusPayload,
   UpdateWithdrawalFeePayload,
   VerifyUserPayload,
 } from "@/types/admin";
@@ -70,6 +77,17 @@ export const ADMIN_QUERY_KEYS = {
   ],
   slots: (propertyId: string) => ["admin", "slots", propertyId],
   appVersion: ["admin", "app-version"] as const,
+  inspectionRefunds: (params?: InspectionRefundsFilterParams) => [
+    "admin",
+    "inspection-refunds",
+    params,
+  ],
+  supportTickets: (params?: SupportTicketsFilterParams) => [
+    "admin",
+    "support-tickets",
+    params,
+  ],
+  supportTicket: (ticketId: string) => ["admin", "support-ticket", ticketId],
 };
 
 // ==========================================
@@ -607,6 +625,126 @@ export function useUpdateAppVersion() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.appVersion });
       queryClient.invalidateQueries({ queryKey: ["admin", "audit-logs"] });
+    },
+  });
+}
+
+// ==========================================
+// 12. INSPECTION REFUNDS HOOKS
+// ==========================================
+
+export function useInspectionRefunds(params: InspectionRefundsFilterParams = {}) {
+  return useProtectedQuery({
+    queryKey: ADMIN_QUERY_KEYS.inspectionRefunds(params),
+    queryFn: () => adminService.getInspectionRefunds(params),
+    allowedRoles: ["admin", "accountant"],
+  });
+}
+
+export function useReviewInspectionRefund() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      inspectionId,
+      payload,
+    }: {
+      inspectionId: string;
+      payload: ReviewInspectionRefundPayload;
+    }) => adminService.reviewInspectionRefund(inspectionId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "inspection-refunds"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "audit-logs"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "ledger"] });
+    },
+  });
+}
+
+// ==========================================
+// 13. CUSTOMER SUPPORT DESK HOOKS
+// ==========================================
+
+export function useSupportTickets(params: SupportTicketsFilterParams = {}) {
+  return useProtectedQuery({
+    queryKey: ADMIN_QUERY_KEYS.supportTickets(params),
+    queryFn: () => adminService.getSupportTickets(params),
+    allowedRoles: ["admin", "customer_support"],
+  });
+}
+
+export function useSupportTicketDetail(ticketId: string) {
+  return useProtectedQuery({
+    queryKey: ADMIN_QUERY_KEYS.supportTicket(ticketId),
+    queryFn: () => adminService.getSupportTicketById(ticketId),
+    enabled: Boolean(ticketId),
+    allowedRoles: ["admin", "customer_support"],
+  });
+}
+
+export function useClaimSupportTicket() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (ticketId: string) => adminService.claimSupportTicket(ticketId),
+    onSuccess: (_, ticketId) => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "support-tickets"] });
+      queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.supportTicket(ticketId) });
+    },
+  });
+}
+
+export function useAssignSupportTicket() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      ticketId,
+      payload,
+    }: {
+      ticketId: string;
+      payload: AssignSupportTicketPayload;
+    }) => adminService.assignSupportTicket(ticketId, payload),
+    onSuccess: (_, { ticketId }) => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "support-tickets"] });
+      queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.supportTicket(ticketId) });
+    },
+  });
+}
+
+export function useUpdateSupportAvailability() {
+  return useMutation({
+    mutationFn: (status: SupportAvailabilityStatus) =>
+      adminService.updateSupportAvailability(status),
+  });
+}
+
+export function useReplySupportTicket() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      ticketId,
+      payload,
+    }: {
+      ticketId: string;
+      payload: ReplySupportTicketPayload;
+    }) => adminService.replySupportTicket(ticketId, payload),
+    onSuccess: (_, { ticketId }) => {
+      queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.supportTicket(ticketId) });
+      queryClient.invalidateQueries({ queryKey: ["admin", "support-tickets"] });
+    },
+  });
+}
+
+export function useUpdateSupportTicketStatus() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      ticketId,
+      payload,
+    }: {
+      ticketId: string;
+      payload: UpdateSupportTicketStatusPayload;
+    }) => adminService.updateSupportTicketStatus(ticketId, payload),
+    onSuccess: (_, { ticketId }) => {
+      queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.supportTicket(ticketId) });
+      queryClient.invalidateQueries({ queryKey: ["admin", "support-tickets"] });
     },
   });
 }

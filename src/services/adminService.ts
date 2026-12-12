@@ -11,6 +11,7 @@ import {
   AppVersionConfig,
   AssignReferralCodePayload,
   AssignReportPayload,
+  AssignSupportTicketPayload,
   AuditLogFilterParams,
   AuditLogItem,
   BillingPlan,
@@ -19,6 +20,8 @@ import {
   CreateSingleSlotPayload,
   FlaggedReviewsResponseData,
   InspectionFeeSettings,
+  InspectionRefundsFilterParams,
+  InspectionRefundsResponseData,
   LedgerTransaction,
   ModerationReportDetailResponseData,
   ModerationReportFilterParams,
@@ -30,17 +33,26 @@ import {
   PlatformService,
   PushBatchNotificationPayload,
   PushBatchNotificationResult,
+  ReplySupportTicketPayload,
   ReportInvestigationNote,
   ResolveReportPayload,
+  ReviewInspectionRefundPayload,
   ReviewServiceProviderPayload,
   SetStatePricePayload,
   StatePriceOverride,
+  SupportAvailabilityStatus,
+  SupportTicket,
+  SupportTicketDetailData,
+  SupportTicketMessage,
+  SupportTicketsFilterParams,
+  SupportTicketsResponseData,
   ToggleServiceMonetizationPayload,
   UpdateAppVersionPayload,
   UpdateFreemiumRulesPayload,
   UpdateInspectionFeePayload,
   UpdateRolePayload,
   UpdateStatusPayload,
+  UpdateSupportTicketStatusPayload,
   UpdateWithdrawalFeePayload,
   VerifyUserPayload,
   WithdrawalFeeSettings,
@@ -54,6 +66,9 @@ interface RawUserDetailResponse {
   agent_profile?: AdminUser["agent_profile"];
   service_provider_profile?: AdminUser["service_provider_profile"];
   recent_audit_logs?: AuditLogItem[];
+  has_security_question?: boolean;
+  security_question?: string;
+  security_answer?: string;
   id?: string;
 }
 
@@ -143,6 +158,12 @@ export const adminService = {
             service_provider_profile:
               rawData.service_provider_profile ?? rawData.user.service_provider_profile,
             recent_audit_logs: rawData.recent_audit_logs ?? rawData.user.recent_audit_logs,
+            has_security_question:
+              rawData.has_security_question ?? rawData.user.has_security_question,
+            security_question:
+              rawData.security_question ?? rawData.user.security_question,
+            security_answer:
+              rawData.security_answer ?? rawData.user.security_answer,
           }
         : (res.data as AdminUser);
 
@@ -677,5 +698,153 @@ export const adminService = {
       method: "PATCH",
       body: JSON.stringify(payload),
     });
+  },
+
+  // ==========================================
+  // 12. INSPECTION REFUNDS
+  // ==========================================
+
+  /**
+   * GET /admin/inspections/refunds - List Inspection Refund Requests
+   */
+  async getInspectionRefunds(
+    params: InspectionRefundsFilterParams = {}
+  ): Promise<ApiResponse<InspectionRefundsResponseData>> {
+    const query = new URLSearchParams();
+    if (params.status) query.append("status", params.status);
+    if (params.page) query.append("page", String(params.page));
+    if (params.limit) query.append("limit", String(params.limit));
+    const qs = query.toString();
+    return adminFetch<ApiResponse<InspectionRefundsResponseData>>(
+      `/admin/inspections/refunds${qs ? `?${qs}` : ""}`
+    );
+  },
+
+  /**
+   * POST /admin/inspections/:inspection_id/refund-review - Approve or Reject Refund Request
+   */
+  async reviewInspectionRefund(
+    inspectionId: string,
+    payload: ReviewInspectionRefundPayload
+  ): Promise<ApiResponse<Record<string, unknown>>> {
+    return adminFetch<ApiResponse<Record<string, unknown>>>(
+      `/admin/inspections/${inspectionId}/refund-review`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  // ==========================================
+  // 13. CUSTOMER SUPPORT DESK
+  // ==========================================
+
+  /**
+   * GET /admin/support/tickets - List Support Tickets
+   */
+  async getSupportTickets(
+    params: SupportTicketsFilterParams = {}
+  ): Promise<ApiResponse<SupportTicketsResponseData>> {
+    const query = new URLSearchParams();
+    if (params.page) query.append("page", String(params.page));
+    if (params.limit) query.append("limit", String(params.limit));
+    if (params.status) query.append("status", params.status);
+    if (params.pool) query.append("pool", params.pool);
+    if (params.priority) query.append("priority", params.priority);
+    if (params.category) query.append("category", params.category);
+    if (params.search) query.append("search", params.search);
+    const qs = query.toString();
+    return adminFetch<ApiResponse<SupportTicketsResponseData>>(
+      `/admin/support/tickets${qs ? `?${qs}` : ""}`
+    );
+  },
+
+  /**
+   * GET /admin/support/tickets/:id - Get Support Ticket Thread
+   */
+  async getSupportTicketById(
+    ticketId: string
+  ): Promise<ApiResponse<SupportTicketDetailData>> {
+    return adminFetch<ApiResponse<SupportTicketDetailData>>(
+      `/admin/support/tickets/${ticketId}`
+    );
+  },
+
+  /**
+   * POST /admin/support/tickets/:id/claim - Atomic Claim from Shared Pool
+   */
+  async claimSupportTicket(
+    ticketId: string
+  ): Promise<ApiResponse<SupportTicket>> {
+    return adminFetch<ApiResponse<SupportTicket>>(
+      `/admin/support/tickets/${ticketId}/claim`,
+      {
+        method: "POST",
+      }
+    );
+  },
+
+  /**
+   * POST /admin/support/tickets/:id/assign - Super Admin Assign Ticket to Agent
+   */
+  async assignSupportTicket(
+    ticketId: string,
+    payload: AssignSupportTicketPayload
+  ): Promise<ApiResponse<SupportTicket>> {
+    return adminFetch<ApiResponse<SupportTicket>>(
+      `/admin/support/tickets/${ticketId}/assign`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  /**
+   * PATCH /admin/support/availability - Set Staff Support Availability
+   */
+  async updateSupportAvailability(
+    availability_status: SupportAvailabilityStatus
+  ): Promise<ApiResponse<{ availability_status: SupportAvailabilityStatus }>> {
+    return adminFetch<ApiResponse<{ availability_status: SupportAvailabilityStatus }>>(
+      "/admin/support/availability",
+      {
+        method: "PATCH",
+        body: JSON.stringify({ availability_status }),
+      }
+    );
+  },
+
+  /**
+   * POST /admin/support/tickets/:id/reply - Send Public Reply or Internal Note
+   */
+  async replySupportTicket(
+    ticketId: string,
+    payload: ReplySupportTicketPayload
+  ): Promise<ApiResponse<SupportTicketMessage>> {
+    return adminFetch<ApiResponse<SupportTicketMessage>>(
+      `/admin/support/tickets/${ticketId}/reply`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  /**
+   * PATCH /admin/support/tickets/:id/status - Update Support Ticket Status
+   */
+  async updateSupportTicketStatus(
+    ticketId: string,
+    payload: UpdateSupportTicketStatusPayload
+  ): Promise<ApiResponse<SupportTicket>> {
+    return adminFetch<ApiResponse<SupportTicket>>(
+      `/admin/support/tickets/${ticketId}/status`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      }
+    );
   },
 };

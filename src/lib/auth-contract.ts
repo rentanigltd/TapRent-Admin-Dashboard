@@ -1,4 +1,4 @@
-export const PORTAL_STAFF_ROLES = ["admin", "accountant", "legal_practitioner"] as const;
+export const PORTAL_STAFF_ROLES = ["admin", "accountant", "legal_practitioner", "customer_support"] as const;
 export type PortalStaffRole = (typeof PORTAL_STAFF_ROLES)[number];
 
 export function isPortalStaffRole(value: unknown): value is PortalStaffRole {

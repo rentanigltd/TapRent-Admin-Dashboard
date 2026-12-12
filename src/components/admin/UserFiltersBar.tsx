@@ -86,6 +86,9 @@ export function UserFiltersBar({
           <option value="landlord">Landlord</option>
           <option value="agent">Agent</option>
           <option value="service_provider">Service Provider</option>
+          <option value="customer_support">Customer Support</option>
+          <option value="accountant">Accountant</option>
+          <option value="legal_practitioner">Legal Practitioner</option>
           <option value="admin">Admin</option>
         </select>
 
