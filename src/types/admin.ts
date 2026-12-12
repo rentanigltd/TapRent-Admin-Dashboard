@@ -247,6 +247,8 @@ export interface LedgerTransaction {
   net_amount: number;
   currency: string;
   payment_method?: string;
+  bank_account_id?: string;
+  paystack_recipient_code?: string;
   source_entity_type?: string;
   source_entity_id?: string;
   status: "pending" | "success" | "failed" | string;
