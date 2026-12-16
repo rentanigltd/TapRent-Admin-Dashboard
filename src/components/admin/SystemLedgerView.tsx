@@ -421,7 +421,7 @@ export function SystemLedgerView() {
                     </div>
                   </div>
 
-                  {/* Collapsible Raw JSON for Engineering Audits */}
+                  {/* Collapsible Full Record Details */}
                   <div className="pt-1">
                     <button
                       type="button"
@@ -433,12 +433,30 @@ export function SystemLedgerView() {
                       ) : (
                         <ChevronDown className="w-3.5 h-3.5" />
                       )}
-                      {showRawJson ? "Hide Raw JSON Payload" : "View Raw JSON Payload"}
+                      {showRawJson ? "Hide Additional Details" : "View Additional Details"}
                     </button>
                     {showRawJson && (
-                      <pre className="mt-2 p-3.5 rounded-xl bg-canvas border border-hairline overflow-x-auto text-[11px] text-charcoal">
-                        {JSON.stringify(entry, null, 2)}
-                      </pre>
+                      <div className="mt-2 p-3.5 rounded-xl bg-canvas border border-hairline grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
+                        {Object.entries(entry as unknown as Record<string, unknown>)
+                          .filter(([, val]) => val !== null && val !== undefined && val !== "")
+                          .map(([key, val]) => (
+                            <div
+                              key={key}
+                              className="p-2.5 rounded-lg bg-card border border-hairline/70"
+                            >
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-ash">
+                                {key.replace(/_/g, " ")}
+                              </p>
+                              <p className="text-ink font-medium break-all mt-0.5">
+                                {typeof val === "object"
+                                  ? Object.entries(val as Record<string, unknown>)
+                                      .map(([sk, sv]) => `${sk.replace(/_/g, " ")}: ${String(sv)}`)
+                                      .join(" · ")
+                                  : String(val)}
+                              </p>
+                            </div>
+                          ))}
+                      </div>
                     )}
                   </div>
                 </>

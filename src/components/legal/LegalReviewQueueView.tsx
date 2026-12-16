@@ -400,9 +400,35 @@ export function LegalReviewQueueView({
                               <p className="text-[10px] uppercase font-semibold text-silver">
                                 {k.replace(/_/g, " ")}
                               </p>
-                              <p className="text-charcoal font-medium break-words mt-0.5">
-                                {typeof v === "object" ? JSON.stringify(v) : String(v)}
-                              </p>
+                              <div className="text-charcoal font-medium break-words mt-0.5">
+                                {Array.isArray(v) ? (
+                                  <div className="flex flex-wrap gap-1 mt-1">
+                                    {v.map((item, i) => (
+                                      <span
+                                        key={i}
+                                        className="px-2 py-0.5 rounded-md bg-subtle border border-hairline text-[11px] text-charcoal"
+                                      >
+                                        {String(item)}
+                                      </span>
+                                    ))}
+                                  </div>
+                                ) : typeof v === "object" && v !== null ? (
+                                  <div className="space-y-1 mt-1">
+                                    {Object.entries(v as Record<string, unknown>)
+                                      .filter(([, sv]) => sv !== null && sv !== undefined && sv !== "")
+                                      .map(([sk, sv]) => (
+                                        <p key={sk} className="text-[11px] text-slate">
+                                          <strong className="capitalize text-charcoal">
+                                            {sk.replace(/_/g, " ")}:
+                                          </strong>{" "}
+                                          {String(sv)}
+                                        </p>
+                                      ))}
+                                  </div>
+                                ) : (
+                                  String(v)
+                                )}
+                              </div>
                             </div>
                           ))}
                       </div>

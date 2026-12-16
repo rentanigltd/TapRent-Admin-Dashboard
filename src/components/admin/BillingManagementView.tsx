@@ -8,10 +8,10 @@ import {
   MapPin,
   Plus,
   RefreshCw,
-  Save,
   SlidersHorizontal,
   Trash2,
 } from "lucide-react";
+import { FreemiumRulesEditor } from "@/components/admin/FreemiumRulesEditor";
 import {
   useBillingPlans,
   useBillingServices,
@@ -43,7 +43,6 @@ export function BillingManagementView({
 
   // Freemium Rules Editor state
   const [editingServiceCode, setEditingServiceCode] = useState<string | null>(null);
-  const [freemiumJson, setFreemiumJson] = useState("{}");
 
   // Create Plan Form state
   const [showCreatePlan, setShowCreatePlan] = useState(false);
@@ -84,29 +83,19 @@ export function BillingManagementView({
   };
 
   const handleOpenFreemiumEditor = (svc: PlatformService) => {
-    setEditingServiceCode(svc.code);
-    setFreemiumJson(JSON.stringify(svc.freemium_rules || {}, null, 2));
+    setEditingServiceCode((prev) => (prev === svc.code ? null : svc.code));
   };
 
-  const handleSaveFreemiumRules = async () => {
-    if (!editingServiceCode) return;
-    let parsed: Record<string, unknown>;
-    try {
-      parsed = JSON.parse(freemiumJson);
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        throw new Error("Freemium rules must be a JSON object.");
-      }
-    } catch (err: unknown) {
-      onErrorToast(err instanceof Error ? err.message : "Invalid JSON format for freemium rules.");
-      return;
-    }
-
+  const handleSaveFreemiumRules = async (
+    serviceCodeToUpdate: string,
+    rulesPayload: Record<string, unknown>
+  ) => {
     try {
       await updateFreemium.mutateAsync({
-        serviceCode: editingServiceCode,
-        payload: { freemium_rules: parsed },
+        serviceCode: serviceCodeToUpdate,
+        payload: { freemium_rules: rulesPayload },
       });
-      onSuccessToast(`Freemium rules updated for ${editingServiceCode}.`);
+      onSuccessToast(`Freemium rules updated for ${serviceCodeToUpdate}.`);
       setEditingServiceCode(null);
     } catch (err: unknown) {
       onErrorToast(err instanceof Error ? err.message : "Failed to update freemium rules.");
@@ -269,39 +258,15 @@ export function BillingManagementView({
                 </div>
 
                 {editingServiceCode === svc.code && (
-                  <div className="p-4 bg-canvas border border-hairline rounded-xl space-y-3 text-xs">
-                    <label className="block font-semibold text-charcoal">
-                      Freemium Rules JSON ({svc.code})
-                    </label>
-                    <textarea
-                      value={freemiumJson}
-                      onChange={(e) => setFreemiumJson(e.target.value)}
-                      rows={5}
-                      className="w-full font-mono text-[11px] bg-card border border-hairline rounded-lg p-3 focus:outline-none focus:border-[#1A5C3A]"
-                    />
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setEditingServiceCode(null)}
-                        className="px-3 py-1.5 rounded-lg border border-hairline bg-card text-slate font-semibold cursor-pointer"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        disabled={updateFreemium.isPending}
-                        onClick={() => void handleSaveFreemiumRules()}
-                        className="px-3.5 py-1.5 rounded-lg bg-brand hover:bg-brand-dark text-white font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                      >
-                        {updateFreemium.isPending ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <Save className="w-3.5 h-3.5" />
-                        )}
-                        <span>Save Rules</span>
-                      </button>
-                    </div>
-                  </div>
+                  <FreemiumRulesEditor
+                    key={svc.code}
+                    serviceName={svc.name}
+                    serviceCode={svc.code}
+                    initialRules={svc.freemium_rules || {}}
+                    isSaving={updateFreemium.isPending}
+                    onCancel={() => setEditingServiceCode(null)}
+                    onSave={(rules) => handleSaveFreemiumRules(svc.code, rules)}
+                  />
                 )}
               </div>
             ))}

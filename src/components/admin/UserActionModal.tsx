@@ -207,12 +207,25 @@ export function UserActionModal({
                     <span className="font-semibold">{lastStatusLog.action}</span>
                   </p>
                   {lastStatusLog.details && (
-                    <p className="text-amber-900 break-words">
-                      <span className="font-semibold">Details:</span>{" "}
-                      {typeof lastStatusLog.details === "string"
-                        ? lastStatusLog.details
-                        : JSON.stringify(lastStatusLog.details)}
-                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {typeof lastStatusLog.details === "string" ? (
+                        <p className="text-amber-900 break-words">
+                          <span className="font-semibold">Details:</span> {lastStatusLog.details}
+                        </p>
+                      ) : (
+                        Object.entries(lastStatusLog.details)
+                          .filter(([, v]) => v !== null && v !== undefined && v !== "")
+                          .map(([k, v]) => (
+                            <span
+                              key={k}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100/80 border border-amber-200 text-[10px] text-amber-950"
+                            >
+                              <strong className="capitalize">{k.replace(/_/g, " ")}:</strong>{" "}
+                              {Array.isArray(v) ? v.join(", ") : String(v)}
+                            </span>
+                          ))
+                      )}
+                    </div>
                   )}
                   {lastStatusLog.admin_name && (
                     <p className="text-[10px] text-amber-800/80">
