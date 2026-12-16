@@ -22,6 +22,7 @@ export function KycReviewModal({
   const [rejectionPreset, setRejectionPreset] = useState("Unreadable or blurry document image");
   const [customReason, setCustomReason] = useState("");
   const [zoomLevel, setZoomLevel] = useState(1);
+  const [selfieZoomLevel, setSelfieZoomLevel] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [imageError, setImageError] = useState(false);
@@ -35,6 +36,7 @@ export function KycReviewModal({
       setAction("approve");
       setCustomReason("");
       setZoomLevel(1);
+      setSelfieZoomLevel(1);
       setErrorMsg("");
       setImageError(false);
       setSelfieError(false);
@@ -192,9 +194,40 @@ export function KycReviewModal({
 
             {/* Selfie Comparison Viewer */}
             <div className="space-y-2">
-              <span className="font-bold text-charcoal uppercase tracking-wider text-[11px] block">
-                Submitted Selfie Photo (Compare with ID)
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-charcoal uppercase tracking-wider text-[11px]">
+                  Submitted Selfie Photo (Compare with ID)
+                </span>
+                <div className="flex items-center gap-1 bg-subtle p-1 rounded-lg border border-hairline">
+                  <button
+                    type="button"
+                    onClick={() => setSelfieZoomLevel((z) => Math.max(1, z - 0.25))}
+                    className="p-1 text-slate hover:text-ink cursor-pointer"
+                    title="Zoom Out Selfie"
+                  >
+                    <ZoomOut className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="text-[10px] font-mono font-bold px-1">
+                    {Math.round(selfieZoomLevel * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelfieZoomLevel((z) => Math.min(2.5, z + 0.25))}
+                    className="p-1 text-slate hover:text-ink cursor-pointer"
+                    title="Zoom In Selfie"
+                  >
+                    <ZoomIn className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelfieZoomLevel(1)}
+                    className="p-1 text-slate hover:text-ink cursor-pointer"
+                    title="Reset Selfie Zoom"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
               <div className="h-44 rounded-xl border border-hairline bg-subtle overflow-hidden flex items-center justify-center relative shadow-inner">
                 {isLoadingDetail && !user.kyc ? (
                   <div className="flex items-center gap-2 text-ash text-xs font-medium">
@@ -208,6 +241,10 @@ export function KycReviewModal({
                       src={user.kyc.avatar_url}
                       alt="Applicant Selfie"
                       onError={() => setSelfieError(true)}
+                      style={{
+                        transform: `scale(${selfieZoomLevel})`,
+                        transition: "transform 0.15s ease-out",
+                      }}
                       className="max-h-full max-w-full object-contain rounded-md select-none"
                     />
                   </div>
