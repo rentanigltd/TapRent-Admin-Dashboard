@@ -29,7 +29,7 @@ function formatCompactNaira(amount: number): string {
 export function StatsGrid({ stats, isLoading }: StatsGridProps) {
   const totalUsers = toSafeNumber(stats.total_users ?? stats.users?.total);
   const totalProperties = toSafeNumber(stats.total_properties);
-  const pendingKyc = toSafeNumber(stats.pending_kyc_count);
+  const pendingKyc = toSafeNumber(stats.pending_kyc_count ?? stats.verifications?.pending);
   const escrowOrRevenue = toSafeNumber(stats.escrow_volume_naira ?? stats.total_revenue);
 
   return (

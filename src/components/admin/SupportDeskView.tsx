@@ -371,7 +371,7 @@ export function SupportDeskView({ onSuccessToast, onErrorToast }: SupportDeskVie
                           </span>
                         ) : (
                           <span className="text-charcoal font-medium">
-                            {t.assignee_name || t.assigned_to?.slice(0, 8)}
+                            {t.assigned_to_name || t.assignee_name || t.assigned_to?.slice(0, 8)}
                           </span>
                         )}
                       </td>

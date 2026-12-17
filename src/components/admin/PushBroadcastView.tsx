@@ -65,7 +65,18 @@ export function PushBroadcastView({ onSuccessToast, onErrorToast }: PushBroadcas
         save_in_app: saveInApp,
         ...(deepLink.trim() ? { data: { deep_link: deepLink.trim() } } : {}),
       });
-      const summary = res.message || "Batch push notification dispatched successfully.";
+      const baseMsg = res.message || "Batch push notification dispatched successfully.";
+      const d = res.data;
+      const metrics: string[] = [];
+      if (typeof d?.total_recipients === "number") metrics.push(`${d.total_recipients} recipients`);
+      if (typeof d?.successful_dispatches === "number") metrics.push(`${d.successful_dispatches} sent`);
+      if (typeof d?.failed_dispatches === "number" && d.failed_dispatches > 0) {
+        metrics.push(`${d.failed_dispatches} failed`);
+      }
+      if (typeof d?.in_app_records_created === "number") {
+        metrics.push(`${d.in_app_records_created} in-app`);
+      }
+      const summary = metrics.length > 0 ? `${baseMsg} (${metrics.join(" · ")})` : baseMsg;
       setLastSummary(summary);
       onSuccessToast(summary);
       setTitle("");

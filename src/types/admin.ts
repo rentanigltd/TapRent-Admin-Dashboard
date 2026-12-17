@@ -222,14 +222,22 @@ export interface AdminStats {
   active_tenants?: number;
   active_agents?: number;
   service_providers?: number;
-  pending_kyc_count: number;
-  escrow_volume_naira: number;
+  pending_kyc_count?: number;
+  escrow_volume_naira?: number;
   users?: {
     total: number;
     tenants: number;
     landlords: number;
     agents: number;
     service_providers: number;
+    admins?: number;
+    new_last_30_days?: number;
+    new_last_7_days?: number;
+  };
+  verifications?: {
+    pending: number;
+    verified: number;
+    rejected: number;
   };
 }
 
@@ -539,6 +547,11 @@ export interface PushBatchNotificationPayload {
 }
 
 export interface PushBatchNotificationResult {
+  total_recipients?: number;
+  total_devices_targeted?: number;
+  successful_dispatches?: number;
+  failed_dispatches?: number;
+  in_app_records_created?: number;
   sent_count?: number;
   failed_count?: number;
   target_count?: number;
@@ -632,6 +645,7 @@ export interface SupportTicket {
   priority: SupportTicketPriority | string;
   status: SupportTicketStatus | string;
   assigned_to?: string | null;
+  assigned_to_name?: string | null;
   assignee_name?: string | null;
   created_at: string;
   updated_at: string;

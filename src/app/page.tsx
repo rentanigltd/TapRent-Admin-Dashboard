@@ -258,7 +258,7 @@ function AdminDashboardContent() {
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        pendingKycCount={stats.pending_kyc_count}
+        pendingKycCount={stats.pending_kyc_count ?? stats.verifications?.pending ?? 0}
         mobileOpen={mobileNavOpen}
         onCloseMobile={() => setMobileNavOpen(false)}
       />

@@ -82,6 +82,7 @@ interface RawAuditLogsResponse {
 interface RawUsersResponse {
   users?: AdminUser[];
   total?: number;
+  total_items?: number;
   page?: number;
   limit?: number;
   total_pages?: number;
@@ -129,7 +130,7 @@ export const adminService = {
       ...res,
       data: {
         users: Array.isArray(rawData?.users) ? rawData.users : [],
-        total: rawData?.total ?? 0,
+        total: rawData?.total ?? rawData?.total_items ?? 0,
         page: rawData?.page ?? 1,
         limit: rawData?.limit ?? 20,
         total_pages: rawData?.total_pages ?? 1,
