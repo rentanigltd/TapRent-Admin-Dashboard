@@ -7,6 +7,7 @@ import {
   AccountStatus,
   AddReportNotePayload,
   AdminLedgerFilterParams,
+  AdminPropertiesFilterParams,
   AdminUsersFilterParams,
   AssignReferralCodePayload,
   AssignReportPayload,
@@ -15,7 +16,10 @@ import {
   CreateBatchSlotsPayload,
   CreateBillingPlanPayload,
   CreateSingleSlotPayload,
+  DeleteAdminPropertyPayload,
+  FlagAdminPropertyPayload,
   InspectionRefundsFilterParams,
+  KycApplicationsFilterParams,
   ModerationReportFilterParams,
   OnboardStaffPayload,
   PushBatchNotificationPayload,
@@ -42,6 +46,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 export const ADMIN_QUERY_KEYS = {
   users: (params?: AdminUsersFilterParams) => ["admin", "users", params],
   user: (userId: string) => ["admin", "user", userId],
+  kycApplications: (params?: KycApplicationsFilterParams) => [
+    "admin",
+    "kyc-applications",
+    params,
+  ],
   auditLogs: (params?: AuditLogFilterParams) => ["admin", "audit-logs", params],
   stats: ["admin", "stats"],
   ledger: (params?: AdminLedgerFilterParams) => ["admin", "ledger", params],
@@ -88,6 +97,11 @@ export const ADMIN_QUERY_KEYS = {
     params,
   ],
   supportTicket: (ticketId: string) => ["admin", "support-ticket", ticketId],
+  adminProperties: (params?: AdminPropertiesFilterParams) => [
+    "admin",
+    "properties",
+    params,
+  ],
 };
 
 // ==========================================
@@ -153,6 +167,14 @@ export function useUpdateUserStatus() {
   });
 }
 
+/** Hook to list KYC applications via /admin/kyc-applications */
+export function useKycApplications(params: KycApplicationsFilterParams = {}) {
+  return useProtectedQuery({
+    queryKey: ADMIN_QUERY_KEYS.kycApplications(params),
+    queryFn: () => adminService.getKycApplications(params),
+  });
+}
+
 /** Hook to approve/reject user KYC application */
 export function useVerifyUserKyc() {
   const queryClient = useQueryClient();
@@ -166,6 +188,7 @@ export function useVerifyUserKyc() {
     }) => adminService.verifyUser(userId, payload),
     onSuccess: (_, { userId }) => {
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "kyc-applications"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
       queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.user(userId) });
     },
@@ -359,6 +382,17 @@ export function useFlaggedReviews(
   return useProtectedQuery({
     queryKey: ADMIN_QUERY_KEYS.flaggedReviews(params),
     queryFn: () => adminService.getFlaggedReviews(params),
+  });
+}
+
+/** Hook to clear/unflag a flagged review */
+export function useUnflagReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (reviewId: string) => adminService.unflagReview(reviewId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "reviews", "flagged"] });
+    },
   });
 }
 
@@ -745,6 +779,51 @@ export function useUpdateSupportTicketStatus() {
     onSuccess: (_, { ticketId }) => {
       queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.supportTicket(ticketId) });
       queryClient.invalidateQueries({ queryKey: ["admin", "support-tickets"] });
+    },
+  });
+}
+
+// ==========================================
+// 14. PROPERTY MODERATION HOOKS
+// ==========================================
+
+export function useAdminProperties(params: AdminPropertiesFilterParams = {}) {
+  return useProtectedQuery({
+    queryKey: ADMIN_QUERY_KEYS.adminProperties(params),
+    queryFn: () => adminService.getAdminProperties(params),
+  });
+}
+
+export function useFlagAdminProperty() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      propertyId,
+      payload,
+    }: {
+      propertyId: string;
+      payload: FlagAdminPropertyPayload;
+    }) => adminService.flagAdminProperty(propertyId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "properties"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
+    },
+  });
+}
+
+export function useDeleteAdminProperty() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      propertyId,
+      payload,
+    }: {
+      propertyId: string;
+      payload: DeleteAdminPropertyPayload;
+    }) => adminService.deleteAdminProperty(propertyId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "properties"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
     },
   });
 }

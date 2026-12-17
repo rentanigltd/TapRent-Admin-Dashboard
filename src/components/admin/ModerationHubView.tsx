@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import {
   AlertCircle,
+  Building2,
   CheckCircle2,
   Eye,
   Flag,
@@ -23,8 +24,10 @@ import {
   useDeleteReview,
   useFlaggedReviews,
   useResolveReport,
+  useUnflagReview,
 } from "@/hooks/useAdminApi";
 import { useAuth } from "@/providers/AuthProvider";
+import { PropertyModerationView } from "@/components/admin/PropertyModerationView";
 
 interface ModerationHubViewProps {
   onSuccessToast: (message: string) => void;
@@ -33,7 +36,7 @@ interface ModerationHubViewProps {
 
 export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHubViewProps) {
   const { user } = useAuth();
-  const [subTab, setSubTab] = useState<"reports" | "reviews">("reports");
+  const [subTab, setSubTab] = useState<"reports" | "reviews" | "properties">("reports");
   const [statusFilter, setStatusFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
   const [reportsPage, setReportsPage] = useState(1);
@@ -57,6 +60,7 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
   const resolveMutation = useResolveReport();
 
   const reviewsQuery = useFlaggedReviews({ page: reviewsPage, limit: 20 });
+  const unflagReviewMutation = useUnflagReview();
   const deleteReviewMutation = useDeleteReview();
 
   const reports = reportsQuery.data?.data?.reports || [];
@@ -114,6 +118,15 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
     }
   };
 
+  const handleUnflagReview = async (reviewId: string) => {
+    try {
+      await unflagReviewMutation.mutateAsync(reviewId);
+      onSuccessToast("Review flag cleared.");
+    } catch (err: unknown) {
+      onErrorToast(err instanceof Error ? err.message : "Failed to unflag review.");
+    }
+  };
+
   const handleDeleteReview = async (reviewId: string) => {
     try {
       await deleteReviewMutation.mutateAsync(reviewId);
@@ -153,6 +166,18 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
             <Flag className="w-3.5 h-3.5" />
             <span>Flagged Reviews</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setSubTab("properties")}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
+              subTab === "properties"
+                ? "bg-brand-dark text-white"
+                : "text-slate hover:text-ink"
+            }`}
+          >
+            <Building2 className="w-3.5 h-3.5" />
+            <span>Property Listings</span>
+          </button>
         </div>
 
         <button
@@ -168,7 +193,12 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
         </button>
       </div>
 
-      {subTab === "reports" ? (
+      {subTab === "properties" ? (
+        <PropertyModerationView
+          onSuccessToast={onSuccessToast}
+          onErrorToast={onErrorToast}
+        />
+      ) : subTab === "reports" ? (
         <div className="bg-card rounded-2xl border border-hairline shadow-xs overflow-hidden">
           <div className="p-4 border-b border-hairline flex flex-wrap items-center gap-3 text-xs">
             <select
@@ -349,15 +379,26 @@ export function ModerationHubView({ onSuccessToast, onErrorToast }: ModerationHu
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    disabled={deleteReviewMutation.isPending}
-                    onClick={() => void handleDeleteReview(rev.id)}
-                    className="px-3.5 py-2 rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Delete Review</span>
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      disabled={unflagReviewMutation.isPending || deleteReviewMutation.isPending}
+                      onClick={() => void handleUnflagReview(rev.id)}
+                      className="px-3.5 py-2 rounded-lg bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>Unflag</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={deleteReviewMutation.isPending || unflagReviewMutation.isPending}
+                      onClick={() => void handleDeleteReview(rev.id)}
+                      className="px-3.5 py-2 rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Delete Review</span>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

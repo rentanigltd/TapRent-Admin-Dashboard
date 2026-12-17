@@ -3,6 +3,9 @@ import {
   AddReportNotePayload,
   AdminLedgerFilterParams,
   AdminLedgerResponseData,
+  AdminPropertiesFilterParams,
+  AdminPropertiesResponseData,
+  AdminPropertyItem,
   AdminStats,
   AdminUser,
   AdminUsersFilterParams,
@@ -18,10 +21,15 @@ import {
   CreateBatchSlotsPayload,
   CreateBillingPlanPayload,
   CreateSingleSlotPayload,
+  DeleteAdminPropertyPayload,
+  FlagAdminPropertyPayload,
+  FlaggedReview,
   FlaggedReviewsResponseData,
   InspectionFeeSettings,
   InspectionRefundsFilterParams,
   InspectionRefundsResponseData,
+  KycApplicationsFilterParams,
+  KycApplicationsResponseData,
   LedgerTransaction,
   ModerationReportDetailResponseData,
   ModerationReportFilterParams,
@@ -225,6 +233,24 @@ export const adminService = {
       method: "POST",
       body: JSON.stringify(payloadBody),
     });
+  },
+
+  /**
+   * GET /admin/kyc-applications - List KYC Applications with summary and pagination
+   */
+  async getKycApplications(
+    params: KycApplicationsFilterParams = {}
+  ): Promise<ApiResponse<KycApplicationsResponseData>> {
+    const query = new URLSearchParams();
+    if (params.status) query.append("status", params.status);
+    if (params.role) query.append("role", params.role);
+    if (params.search) query.append("search", params.search);
+    if (params.page) query.append("page", String(params.page));
+    if (params.limit) query.append("limit", String(params.limit));
+    const qs = query.toString();
+    return adminFetch<ApiResponse<KycApplicationsResponseData>>(
+      `/admin/kyc-applications${qs ? `?${qs}` : ""}`
+    );
   },
 
   /**
@@ -453,6 +479,15 @@ export const adminService = {
     return adminFetch<ApiResponse<FlaggedReviewsResponseData>>(
       `/admin/reviews/flagged${queryStr ? `?${queryStr}` : ""}`
     );
+  },
+
+  /**
+   * POST /admin/reviews/:id/unflag - Clear Flag on a Review
+   */
+  async unflagReview(reviewId: string): Promise<ApiResponse<FlaggedReview>> {
+    return adminFetch<ApiResponse<FlaggedReview>>(`/admin/reviews/${reviewId}/unflag`, {
+      method: "POST",
+    });
   },
 
   /**
@@ -844,6 +879,64 @@ export const adminService = {
       `/admin/support/tickets/${ticketId}/status`,
       {
         method: "PATCH",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  // ==========================================
+  // 14. PROPERTY MODERATION
+  // ==========================================
+
+  /**
+   * GET /admin/properties - List All Properties with moderation filters
+   */
+  async getAdminProperties(
+    params: AdminPropertiesFilterParams = {}
+  ): Promise<ApiResponse<AdminPropertiesResponseData>> {
+    const query = new URLSearchParams();
+    if (params.page) query.append("page", String(params.page));
+    if (params.limit) query.append("limit", String(params.limit));
+    if (params.status) query.append("status", params.status);
+    if (params.search) query.append("search", params.search);
+    if (params.owner_id) query.append("owner_id", params.owner_id);
+    if (params.listing_type) query.append("listing_type", params.listing_type);
+    if (params.include_deleted !== undefined) {
+      query.append("include_deleted", String(params.include_deleted));
+    }
+    const qs = query.toString();
+    return adminFetch<ApiResponse<AdminPropertiesResponseData>>(
+      `/admin/properties${qs ? `?${qs}` : ""}`
+    );
+  },
+
+  /**
+   * PATCH /admin/properties/:id/flag - Flag or Unflag a Property Listing
+   */
+  async flagAdminProperty(
+    propertyId: string,
+    payload: FlagAdminPropertyPayload
+  ): Promise<ApiResponse<AdminPropertyItem>> {
+    return adminFetch<ApiResponse<AdminPropertyItem>>(
+      `/admin/properties/${propertyId}/flag`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  /**
+   * DELETE /admin/properties/:id - Soft-Delete a Property Listing with reason
+   */
+  async deleteAdminProperty(
+    propertyId: string,
+    payload: DeleteAdminPropertyPayload
+  ): Promise<ApiResponse<AdminPropertyItem>> {
+    return adminFetch<ApiResponse<AdminPropertyItem>>(
+      `/admin/properties/${propertyId}`,
+      {
+        method: "DELETE",
         body: JSON.stringify(payload),
       }
     );

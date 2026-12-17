@@ -178,6 +178,50 @@ export interface VerifyUserPayload {
   expires_at?: string;
 }
 
+export interface KycApplicationItem {
+  user_id: string;
+  full_name: string;
+  email: string;
+  phone_number: string;
+  role: AccountRole;
+  account_status: AccountStatus;
+  avatar_url?: string;
+  country?: string;
+  state?: string;
+  lga?: string;
+  id_type?: string;
+  id_number?: string;
+  id_image_url?: string;
+  verification_status: KycVerificationStatus;
+  has_submission?: boolean;
+  rejection_reason?: string;
+  verified_at?: string | null;
+  verified_by?: string | null;
+  updated_at?: string;
+}
+
+export interface KycApplicationsFilterParams {
+  status?: KycVerificationStatus | "";
+  role?: AccountRole | "";
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface KycApplicationsResponseData {
+  applications: KycApplicationItem[];
+  summary?: {
+    pending: number;
+    verified: number;
+    rejected: number;
+    unverified: number;
+  };
+  page: number;
+  limit: number;
+  total_items: number;
+  total_pages: number;
+}
+
 export interface AssignReferralCodePayload {
   referral_code: string;
   reason?: string;
@@ -698,4 +742,59 @@ export interface AssignSupportTicketPayload {
 
 export interface UpdateSupportTicketStatusPayload {
   status: SupportTicketStatus;
+}
+
+// ----------------- Admin Property Moderation -----------------
+export interface AdminPropertyItem {
+  id: string;
+  listing_id: string;
+  owner_id: string;
+  owner_name?: string;
+  owner_email?: string;
+  listing_type: string;
+  status: string;
+  price: number;
+  currency?: string;
+  state?: string;
+  city?: string;
+  lga?: string;
+  property_description?: string;
+  main_image?: string;
+  is_flagged: boolean;
+  flag_reason?: string | null;
+  flagged_by?: string | null;
+  flagged_at?: string | null;
+  is_deleted: boolean;
+  deleted_at?: string | null;
+  deletion_reason?: string | null;
+  listing_date?: string;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface AdminPropertiesFilterParams {
+  page?: number;
+  limit?: number;
+  status?: string;
+  search?: string;
+  owner_id?: string;
+  listing_type?: string;
+  include_deleted?: boolean;
+}
+
+export interface AdminPropertiesResponseData {
+  properties: AdminPropertyItem[];
+  page: number;
+  limit: number;
+  total_items: number;
+  total_pages: number;
+}
+
+export interface FlagAdminPropertyPayload {
+  is_flagged: boolean;
+  reason: string;
+}
+
+export interface DeleteAdminPropertyPayload {
+  reason: string;
 }
