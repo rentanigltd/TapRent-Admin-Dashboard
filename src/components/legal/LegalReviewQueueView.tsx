@@ -63,17 +63,31 @@ export function LegalReviewQueueView({
     const loadHtml = async () => {
       setIsLoadingHtml(true);
       try {
-        const token = await requireAdminAccess();
+        const access = requireAdminAccess();
         const base = process.env.NEXT_PUBLIC_API_URL || "/api/v1";
         const res = await fetch(`${base}/documents/${encodeURIComponent(selectedDocId)}/html`, {
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${access.token}`,
             Accept: "text/html, application/json",
           },
+          signal: access.signal,
         });
         if (!res.ok) throw new Error("Preview unavailable");
+        const contentType = res.headers.get("content-type") || "";
         const text = await res.text();
-        if (!cancelled) setHtmlPreview(text);
+        let resolvedHtml = text;
+        if (contentType.includes("application/json")) {
+          try {
+            const parsed = JSON.parse(text) as { data?: string | { html?: string }; html?: string };
+            resolvedHtml =
+              typeof parsed.data === "string"
+                ? parsed.data
+                : parsed.data?.html || parsed.html || "";
+          } catch {
+            resolvedHtml = "";
+          }
+        }
+        if (!cancelled) setHtmlPreview(resolvedHtml);
       } catch {
         if (!cancelled) setHtmlPreview("");
       } finally {
