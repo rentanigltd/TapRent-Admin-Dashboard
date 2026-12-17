@@ -1,15 +1,17 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
+  Download,
   Eye,
   FileText,
   History,
   Loader2,
   Mail,
   Phone,
+  Printer,
   RefreshCw,
   Scale,
   Stamp,
@@ -48,6 +50,8 @@ export function LegalReviewQueueView({
   const [viewMode, setViewMode] = useState<"preview" | "fields">("preview");
   const [htmlPreview, setHtmlPreview] = useState<string>("");
   const [isLoadingHtml, setIsLoadingHtml] = useState(false);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   const queueQuery = useLegalReviewQueue({
     page,
@@ -87,7 +91,14 @@ export function LegalReviewQueueView({
             resolvedHtml = "";
           }
         }
-        if (!cancelled) setHtmlPreview(resolvedHtml);
+        const hideEmbeddedToolbarCss =
+          "<style>.toolbar,.top-bar,.studio-bar,.no-print,[class*='toolbar'],[class*='action-bar']{display:none!important;}</style>";
+        const sanitizedHtml = resolvedHtml
+          ? resolvedHtml.includes("</head>")
+            ? resolvedHtml.replace("</head>", `${hideEmbeddedToolbarCss}</head>`)
+            : `${hideEmbeddedToolbarCss}${resolvedHtml}`
+          : "";
+        if (!cancelled) setHtmlPreview(sanitizedHtml);
       } catch {
         if (!cancelled) setHtmlPreview("");
       } finally {
@@ -102,6 +113,56 @@ export function LegalReviewQueueView({
 
   const queue = queueQuery.data?.data?.queue || [];
   const pagination = queueQuery.data?.data?.pagination;
+
+  const handlePrintPreview = () => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) {
+      onErrorToast("Document preview is not ready to print.");
+      return;
+    }
+    win.focus();
+    win.print();
+  };
+
+  const handleDownloadPdf = async () => {
+    if (!selectedDocId) return;
+    setIsDownloadingPdf(true);
+    try {
+      const access = requireAdminAccess();
+      const base = process.env.NEXT_PUBLIC_API_URL || "/api/v1";
+      const res = await fetch(`${base}/documents/${encodeURIComponent(selectedDocId)}/pdf`, {
+        headers: {
+          Authorization: `Bearer ${access.token}`,
+          Accept: "application/pdf, application/json",
+        },
+        signal: access.signal,
+      });
+      if (!res.ok) {
+        let errMsg = `PDF download failed (HTTP ${res.status})`;
+        try {
+          const errJson = (await res.json()) as { error?: string; message?: string };
+          errMsg = errJson.error || errJson.message || errMsg;
+        } catch {
+          // ignore non-JSON error
+        }
+        throw new Error(errMsg);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${activeDoc?.document_number || selectedDocId}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      onSuccessToast("Official PDF downloaded.");
+    } catch (err: unknown) {
+      onErrorToast(err instanceof Error ? err.message : "Unable to download PDF.");
+    } finally {
+      setIsDownloadingPdf(false);
+    }
+  };
 
   const handleApprove = async () => {
     if (!selectedDocId) return;
@@ -348,31 +409,58 @@ export function LegalReviewQueueView({
                   )}
 
                   {/* Full Document Preview vs Structured Fields Switch */}
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-bold text-sm text-ink">{activeDoc.title}</p>
-                    <div className="inline-flex rounded-lg bg-subtle p-0.5 border border-hairline">
-                      <button
-                        type="button"
-                        onClick={() => setViewMode("preview")}
-                        className={`px-3 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
-                          viewMode === "preview"
-                            ? "bg-card text-brand-dark shadow-2xs"
-                            : "text-slate hover:text-ink"
-                        }`}
-                      >
-                        Full Document View
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setViewMode("fields")}
-                        className={`px-3 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
-                          viewMode === "fields"
-                            ? "bg-card text-brand-dark shadow-2xs"
-                            : "text-slate hover:text-ink"
-                        }`}
-                      >
-                        Structured Particulars
-                      </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {viewMode === "preview" && htmlPreview && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={handlePrintPreview}
+                            className="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-hairline bg-card text-charcoal hover:bg-subtle inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Printer className="w-3.5 h-3.5" />
+                            <span>Print</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isDownloadingPdf}
+                            onClick={() => void handleDownloadPdf()}
+                            className="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-brand/30 bg-brand-pale text-brand-dark hover:bg-brand/15 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                          >
+                            {isDownloadingPdf ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Download className="w-3.5 h-3.5" />
+                            )}
+                            <span>Download PDF</span>
+                          </button>
+                        </>
+                      )}
+                      <div className="inline-flex rounded-lg bg-subtle p-0.5 border border-hairline">
+                        <button
+                          type="button"
+                          onClick={() => setViewMode("preview")}
+                          className={`px-3 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
+                            viewMode === "preview"
+                              ? "bg-card text-brand-dark shadow-2xs"
+                              : "text-slate hover:text-ink"
+                          }`}
+                        >
+                          Full Document View
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setViewMode("fields")}
+                          className={`px-3 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
+                            viewMode === "fields"
+                              ? "bg-card text-brand-dark shadow-2xs"
+                              : "text-slate hover:text-ink"
+                          }`}
+                        >
+                          Structured Particulars
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -385,9 +473,10 @@ export function LegalReviewQueueView({
                         </div>
                       ) : htmlPreview ? (
                         <iframe
+                          ref={iframeRef}
                           title={activeDoc.title}
                           srcDoc={htmlPreview}
-                          sandbox="allow-same-origin"
+                          sandbox="allow-same-origin allow-modals"
                           className="w-full h-[420px] border-0 bg-white"
                         />
                       ) : (
