@@ -499,6 +499,39 @@ export interface UpdateInspectionFeePayload {
   max_cap_ngn?: number;
 }
 
+// ----------------- Legal Document Pricing & Convenience Fee -----------------
+export interface LegalDocumentPricingEntry {
+  id?: string;
+  document_type: string;
+  state: string;
+  legal_fee: number;
+  currency?: string;
+  updated_at?: string;
+  updated_by?: string;
+}
+
+export interface AdminDocumentPricingData {
+  platform_convenience_fee?: number;
+  convenience_fee_is_active?: boolean;
+  is_active?: boolean;
+  currency?: string;
+  default_legal_fee?: number;
+  pricing?: LegalDocumentPricingEntry[];
+  overrides?: LegalDocumentPricingEntry[];
+  entries?: LegalDocumentPricingEntry[];
+}
+
+export interface UpsertDocumentPricingPayload {
+  document_type: string;
+  state: string;
+  legal_fee: number;
+}
+
+export interface UpdateLegalConvenienceFeePayload {
+  platform_convenience_fee: number;
+  is_active?: boolean;
+}
+
 export interface UpdateFreemiumRulesPayload {
   freemium_rules: Record<string, unknown>;
 }

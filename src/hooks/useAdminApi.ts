@@ -34,8 +34,10 @@ import {
   UpdateAppVersionPayload,
   UpdateFreemiumRulesPayload,
   UpdateInspectionFeePayload,
+  UpdateLegalConvenienceFeePayload,
   UpdateSupportTicketStatusPayload,
   UpdateWithdrawalFeePayload,
+  UpsertDocumentPricingPayload,
   VerifyUserPayload,
 } from "@/types/admin";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -75,6 +77,7 @@ export const ADMIN_QUERY_KEYS = {
   ],
   withdrawalFee: ["admin", "billing", "fee-settings"],
   inspectionFee: ["admin", "billing", "inspection-fee-settings"],
+  legalDocumentPricing: ["admin", "documents", "pricing"] as const,
   billingServices: ["admin", "billing", "services"],
   billingPlans: ["admin", "billing", "plans"],
   planPrices: (planId: string) => [
@@ -824,6 +827,39 @@ export function useDeleteAdminProperty() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "properties"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
+    },
+  });
+}
+
+// ==========================================
+// 15. LEGAL DOCUMENT PRICING & CONVENIENCE FEE
+// ==========================================
+
+export function useAdminDocumentPricing() {
+  return useProtectedQuery({
+    queryKey: ADMIN_QUERY_KEYS.legalDocumentPricing,
+    queryFn: () => adminService.getAdminDocumentPricing(),
+  });
+}
+
+export function useUpsertAdminDocumentPricing() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: UpsertDocumentPricingPayload) =>
+      adminService.upsertAdminDocumentPricing(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.legalDocumentPricing });
+    },
+  });
+}
+
+export function useUpdateLegalConvenienceFee() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: UpdateLegalConvenienceFeePayload) =>
+      adminService.updateLegalConvenienceFee(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.legalDocumentPricing });
     },
   });
 }

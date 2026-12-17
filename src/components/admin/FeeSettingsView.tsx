@@ -7,16 +7,41 @@ import {
   Percent,
   RefreshCw,
   Save,
+  Scale,
   ShieldCheck,
   Wallet,
 } from "lucide-react";
 import {
+  useAdminDocumentPricing,
   useInspectionFeeSettings,
   useUpdateInspectionFeeSettings,
+  useUpdateLegalConvenienceFee,
   useUpdateWithdrawalFeeSettings,
+  useUpsertAdminDocumentPricing,
   useWithdrawalFeeSettings,
 } from "@/hooks/useAdminApi";
-import type { InspectionFeeSettings, WithdrawalFeeSettings } from "@/types/admin";
+import type {
+  AdminDocumentPricingData,
+  InspectionFeeSettings,
+  LegalDocumentPricingEntry,
+  WithdrawalFeeSettings,
+} from "@/types/admin";
+
+const LEGAL_DOC_TYPES = [
+  { value: "residential_tenancy_agreement", label: "Residential Tenancy Agreement" },
+  { value: "notice_to_quit", label: "Notice to Quit" },
+  { value: "final_notice_to_vacate", label: "Final Notice to Vacate" },
+  { value: "notice_of_owners_intention", label: "Notice of Owner's Intention" },
+];
+
+const NIGERIA_STATES = [
+  "default",
+  "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno",
+  "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu", "FCT", "Gombe", "Imo",
+  "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa",
+  "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba",
+  "Yobe", "Zamfara",
+];
 
 interface FeeSettingsViewProps {
   onSuccessToast: (message: string) => void;
@@ -26,30 +51,46 @@ interface FeeSettingsViewProps {
 export function FeeSettingsView({ onSuccessToast, onErrorToast }: FeeSettingsViewProps) {
   const withdrawalQuery = useWithdrawalFeeSettings();
   const inspectionQuery = useInspectionFeeSettings();
+  const legalPricingQuery = useAdminDocumentPricing();
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <WithdrawalFeeCard
-        data={withdrawalQuery.data?.data}
-        isLoading={withdrawalQuery.isLoading}
-        isFetching={withdrawalQuery.isFetching}
-        error={withdrawalQuery.error}
-        onRetry={async () => {
-          await withdrawalQuery.refetch();
-          onSuccessToast("Withdrawal fee settings refreshed.");
-        }}
-        onSuccessToast={onSuccessToast}
-        onErrorToast={onErrorToast}
-      />
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <WithdrawalFeeCard
+          data={withdrawalQuery.data?.data}
+          isLoading={withdrawalQuery.isLoading}
+          isFetching={withdrawalQuery.isFetching}
+          error={withdrawalQuery.error}
+          onRetry={async () => {
+            await withdrawalQuery.refetch();
+            onSuccessToast("Withdrawal fee settings refreshed.");
+          }}
+          onSuccessToast={onSuccessToast}
+          onErrorToast={onErrorToast}
+        />
 
-      <InspectionFeeCard
-        data={inspectionQuery.data?.data}
-        isLoading={inspectionQuery.isLoading}
-        isFetching={inspectionQuery.isFetching}
-        error={inspectionQuery.error}
+        <InspectionFeeCard
+          data={inspectionQuery.data?.data}
+          isLoading={inspectionQuery.isLoading}
+          isFetching={inspectionQuery.isFetching}
+          error={inspectionQuery.error}
+          onRetry={async () => {
+            await inspectionQuery.refetch();
+            onSuccessToast("Inspection fee settings refreshed.");
+          }}
+          onSuccessToast={onSuccessToast}
+          onErrorToast={onErrorToast}
+        />
+      </div>
+
+      <LegalDocumentPricingSection
+        data={legalPricingQuery.data?.data}
+        isLoading={legalPricingQuery.isLoading}
+        isFetching={legalPricingQuery.isFetching}
+        error={legalPricingQuery.error}
         onRetry={async () => {
-          await inspectionQuery.refetch();
-          onSuccessToast("Inspection fee settings refreshed.");
+          await legalPricingQuery.refetch();
+          onSuccessToast("Legal document pricing refreshed.");
         }}
         onSuccessToast={onSuccessToast}
         onErrorToast={onErrorToast}
@@ -462,6 +503,289 @@ function InspectionFeeCard({
             </button>
           </div>
         </form>
+      )}
+    </div>
+  );
+}
+
+function LegalDocumentPricingSection({
+  data,
+  isLoading,
+  isFetching,
+  error,
+  onRetry,
+  onSuccessToast,
+  onErrorToast,
+}: {
+  data?: AdminDocumentPricingData;
+  isLoading: boolean;
+  isFetching: boolean;
+  error: unknown;
+  onRetry: () => void | Promise<void>;
+  onSuccessToast: (msg: string) => void;
+  onErrorToast: (msg: string) => void;
+}) {
+  const upsertPricingMutation = useUpsertAdminDocumentPricing();
+  const convenienceFeeMutation = useUpdateLegalConvenienceFee();
+
+  const [prevData, setPrevData] = useState<AdminDocumentPricingData | undefined>(undefined);
+  const [convenienceFee, setConvenienceFee] = useState("");
+  const [convenienceActive, setConvenienceActive] = useState(true);
+
+  const [docType, setDocType] = useState(LEGAL_DOC_TYPES[0].value);
+  const [stateName, setStateName] = useState("Lagos");
+  const [legalFee, setLegalFee] = useState("");
+
+  if (data && data !== prevData) {
+    setPrevData(data);
+    if (typeof data.platform_convenience_fee === "number") {
+      setConvenienceFee(String(data.platform_convenience_fee));
+    }
+    const activeVal = data.convenience_fee_is_active ?? data.is_active;
+    if (typeof activeVal === "boolean") {
+      setConvenienceActive(activeVal);
+    }
+  }
+
+  const entries: LegalDocumentPricingEntry[] =
+    data?.pricing || data?.overrides || data?.entries || [];
+
+  const handleSaveConvenienceFee = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const amount = Number(convenienceFee);
+    if (Number.isNaN(amount) || amount < 0) {
+      onErrorToast("Platform convenience fee must be a valid non-negative NGN amount.");
+      return;
+    }
+    try {
+      const res = await convenienceFeeMutation.mutateAsync({
+        platform_convenience_fee: amount,
+        is_active: convenienceActive,
+      });
+      onSuccessToast(res.message || "Legal document convenience fee updated.");
+    } catch (err: unknown) {
+      onErrorToast(
+        err instanceof Error ? err.message : "Failed to update legal convenience fee."
+      );
+    }
+  };
+
+  const handleSaveStateLegalFee = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const amount = Number(legalFee);
+    if (Number.isNaN(amount) || amount < 0) {
+      onErrorToast("Legal fee must be a valid non-negative NGN amount.");
+      return;
+    }
+    try {
+      const res = await upsertPricingMutation.mutateAsync({
+        document_type: docType,
+        state: stateName,
+        legal_fee: amount,
+      });
+      onSuccessToast(res.message || `Legal fee saved for ${stateName}.`);
+      setLegalFee("");
+    } catch (err: unknown) {
+      onErrorToast(err instanceof Error ? err.message : "Failed to save state legal fee.");
+    }
+  };
+
+  return (
+    <div className="bg-card rounded-2xl border border-hairline shadow-xs overflow-hidden">
+      <div className="px-6 py-5 border-b border-hairline flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-brand-pale border border-brand/20 flex items-center justify-center text-brand-dark">
+            <Scale className="w-5 h-5" />
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-ink">
+              Legal Document Split Pricing (Pay-As-You-Go)
+            </h3>
+            <p className="text-xs text-ash">
+              Configure platform convenience fee and per-state legal practitioner fees
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => void onRetry()}
+          disabled={isFetching}
+          className="px-3 py-1.5 rounded-lg border border-hairline bg-card hover:bg-subtle text-xs font-semibold text-charcoal inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin text-brand" : ""}`} />
+          <span>Refresh</span>
+        </button>
+      </div>
+
+      {isLoading ? (
+        <div className="p-8 flex items-center justify-center gap-2 text-xs text-ash">
+          <Loader2 className="w-4 h-4 animate-spin text-brand" />
+          <span>Loading legal document pricing...</span>
+        </div>
+      ) : error ? (
+        <div className="p-6 text-xs text-red-700 flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>
+            {error instanceof Error ? error.message : "Unable to load legal document pricing."}
+          </span>
+        </div>
+      ) : (
+        <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6 text-xs">
+          {/* Platform Convenience Fee Form */}
+          <form
+            onSubmit={handleSaveConvenienceFee}
+            className="p-4 rounded-xl bg-canvas border border-hairline space-y-4 flex flex-col"
+          >
+            <div>
+              <h4 className="font-bold text-ink text-xs">Platform Convenience Fee</h4>
+              <p className="text-[11px] text-ash mt-0.5">
+                Flat NGN fee collected separately from the legal practitioner fee
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between p-3 rounded-lg bg-card border border-hairline">
+              <span className="font-semibold text-charcoal">Convenience Fee Active</span>
+              <input
+                type="checkbox"
+                checked={convenienceActive}
+                onChange={(e) => setConvenienceActive(e.target.checked)}
+                className="w-4 h-4 accent-[#0F3D26] cursor-pointer"
+              />
+            </div>
+
+            <div>
+              <label className="block font-semibold text-charcoal mb-1.5">
+                Convenience Fee Amount (NGN ₦)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                required
+                value={convenienceFee}
+                onChange={(e) => setConvenienceFee(e.target.value)}
+                placeholder="e.g. 5000"
+                className="w-full bg-card border border-hairline text-ink rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+              />
+            </div>
+
+            <div className="pt-2 mt-auto flex justify-end">
+              <button
+                type="submit"
+                disabled={convenienceFeeMutation.isPending}
+                className="px-4 py-2 bg-brand hover:bg-brand-dark text-white font-bold rounded-lg inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                {convenienceFeeMutation.isPending ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Save className="w-3.5 h-3.5" />
+                )}
+                <span>Save Convenience Fee</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Per-State Legal Fee Override Form */}
+          <form
+            onSubmit={handleSaveStateLegalFee}
+            className="p-4 rounded-xl bg-canvas border border-hairline space-y-4 flex flex-col"
+          >
+            <div>
+              <h4 className="font-bold text-ink text-xs">Set Per-State Legal Fee</h4>
+              <p className="text-[11px] text-ash mt-0.5">
+                Select &ldquo;default&rdquo; for the nationwide fallback or pick a specific state
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-semibold text-charcoal mb-1">Document Type</label>
+                <select
+                  value={docType}
+                  onChange={(e) => setDocType(e.target.value)}
+                  className="w-full bg-card border border-hairline text-ink rounded-lg px-2.5 py-2"
+                >
+                  {LEGAL_DOC_TYPES.map((d) => (
+                    <option key={d.value} value={d.value}>
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold text-charcoal mb-1">State</label>
+                <select
+                  value={stateName}
+                  onChange={(e) => setStateName(e.target.value)}
+                  className="w-full bg-card border border-hairline text-ink rounded-lg px-2.5 py-2"
+                >
+                  {NIGERIA_STATES.map((st) => (
+                    <option key={st} value={st}>
+                      {st === "default" ? "Default (All Other States)" : st}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-semibold text-charcoal mb-1">Legal Fee (NGN ₦)</label>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                required
+                value={legalFee}
+                onChange={(e) => setLegalFee(e.target.value)}
+                placeholder="e.g. 25000"
+                className="w-full bg-card border border-hairline text-ink rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1A5C3A]"
+              />
+            </div>
+
+            <div className="pt-2 mt-auto flex justify-end">
+              <button
+                type="submit"
+                disabled={upsertPricingMutation.isPending}
+                className="px-4 py-2 bg-brand hover:bg-brand-dark text-white font-bold rounded-lg inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                {upsertPricingMutation.isPending ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Save className="w-3.5 h-3.5" />
+                )}
+                <span>Save State Legal Fee</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Configured State Overrides Table */}
+          {entries.length > 0 && (
+            <div className="lg:col-span-2 overflow-x-auto border border-hairline rounded-xl">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="bg-canvas border-b border-hairline text-slate font-semibold uppercase tracking-wider">
+                    <th className="py-2.5 px-4">Document Type</th>
+                    <th className="py-2.5 px-4">State</th>
+                    <th className="py-2.5 px-4 text-right">Legal Fee (NGN)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-hairline">
+                  {entries.map((row, idx) => (
+                    <tr key={row.id || `${row.document_type}-${row.state}-${idx}`}>
+                      <td className="py-2.5 px-4 font-semibold text-ink capitalize">
+                        {row.document_type.replace(/_/g, " ")}
+                      </td>
+                      <td className="py-2.5 px-4 text-charcoal capitalize">{row.state}</td>
+                      <td className="py-2.5 px-4 text-right font-bold text-ink">
+                        ₦{Number(row.legal_fee || 0).toLocaleString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

@@ -1,6 +1,7 @@
 import { adminFetch } from "@/lib/api-client";
 import {
   AddReportNotePayload,
+  AdminDocumentPricingData,
   AdminLedgerFilterParams,
   AdminLedgerResponseData,
   AdminPropertiesFilterParams,
@@ -58,10 +59,12 @@ import {
   UpdateAppVersionPayload,
   UpdateFreemiumRulesPayload,
   UpdateInspectionFeePayload,
+  UpdateLegalConvenienceFeePayload,
   UpdateRolePayload,
   UpdateStatusPayload,
   UpdateSupportTicketStatusPayload,
   UpdateWithdrawalFeePayload,
+  UpsertDocumentPricingPayload,
   VerifyUserPayload,
   WithdrawalFeeSettings,
 } from "@/types/admin";
@@ -544,6 +547,40 @@ export const adminService = {
   ): Promise<ApiResponse<InspectionFeeSettings>> {
     return adminFetch<ApiResponse<InspectionFeeSettings>>(
       "/admin/billing/inspection-fee-settings",
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  /**
+   * GET /admin/documents/pricing - List per-state legal document fees & convenience fee
+   */
+  async getAdminDocumentPricing(): Promise<ApiResponse<AdminDocumentPricingData>> {
+    return adminFetch<ApiResponse<AdminDocumentPricingData>>("/admin/documents/pricing");
+  },
+
+  /**
+   * PUT /admin/documents/pricing - Set/update per-state legal_fee by document_type
+   */
+  async upsertAdminDocumentPricing(
+    payload: UpsertDocumentPricingPayload
+  ): Promise<ApiResponse<Record<string, unknown>>> {
+    return adminFetch<ApiResponse<Record<string, unknown>>>("/admin/documents/pricing", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  /**
+   * PUT /admin/billing/legal-fee-settings - Update legal document platform_convenience_fee
+   */
+  async updateLegalConvenienceFee(
+    payload: UpdateLegalConvenienceFeePayload
+  ): Promise<ApiResponse<Record<string, unknown>>> {
+    return adminFetch<ApiResponse<Record<string, unknown>>>(
+      "/admin/billing/legal-fee-settings",
       {
         method: "PUT",
         body: JSON.stringify(payload),
