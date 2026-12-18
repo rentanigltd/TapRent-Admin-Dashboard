@@ -555,32 +555,32 @@ export const adminService = {
   },
 
   /**
-   * GET /admin/documents/pricing - List per-state legal document fees & convenience fee
+   * GET /admin/billing/legal-doc-pricing - List per-state legal document fees & convenience fee
    */
   async getAdminDocumentPricing(): Promise<ApiResponse<AdminDocumentPricingData>> {
-    return adminFetch<ApiResponse<AdminDocumentPricingData>>("/admin/documents/pricing");
+    return adminFetch<ApiResponse<AdminDocumentPricingData>>("/admin/billing/legal-doc-pricing");
   },
 
   /**
-   * PUT /admin/documents/pricing - Set/update per-state legal_fee by document_type
+   * PUT /admin/billing/legal-doc-pricing - Set/update per-state legal_fee by document_type
    */
   async upsertAdminDocumentPricing(
     payload: UpsertDocumentPricingPayload
   ): Promise<ApiResponse<Record<string, unknown>>> {
-    return adminFetch<ApiResponse<Record<string, unknown>>>("/admin/documents/pricing", {
+    return adminFetch<ApiResponse<Record<string, unknown>>>("/admin/billing/legal-doc-pricing", {
       method: "PUT",
       body: JSON.stringify(payload),
     });
   },
 
   /**
-   * PUT /admin/billing/legal-fee-settings - Update legal document platform_convenience_fee
+   * PUT /admin/billing/legal-doc-pricing - Update legal document platform_convenience_fee
    */
   async updateLegalConvenienceFee(
     payload: UpdateLegalConvenienceFeePayload
   ): Promise<ApiResponse<Record<string, unknown>>> {
     return adminFetch<ApiResponse<Record<string, unknown>>>(
-      "/admin/billing/legal-fee-settings",
+      "/admin/billing/legal-doc-pricing",
       {
         method: "PUT",
         body: JSON.stringify(payload),
