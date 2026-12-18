@@ -705,6 +705,7 @@ export function useSupportTickets(params: SupportTicketsFilterParams = {}) {
     queryKey: ADMIN_QUERY_KEYS.supportTickets(params),
     queryFn: () => adminService.getSupportTickets(params),
     allowedRoles: ["admin", "customer_support"],
+    refetchInterval: 10_000,
   });
 }
 
@@ -714,6 +715,7 @@ export function useSupportTicketDetail(ticketId: string) {
     queryFn: () => adminService.getSupportTicketById(ticketId),
     enabled: Boolean(ticketId),
     allowedRoles: ["admin", "customer_support"],
+    refetchInterval: 4_000,
   });
 }
 
@@ -869,6 +871,7 @@ function useProtectedQuery<T>(options: {
   queryFn: () => Promise<T>;
   enabled?: boolean;
   allowedRoles?: readonly PortalStaffRole[];
+  refetchInterval?: number | false;
 }) {
   const { session, user } = useAuth();
   const allowedRoles = options.allowedRoles ?? (["admin"] as const);
@@ -879,6 +882,9 @@ function useProtectedQuery<T>(options: {
         queryKey: options.queryKey,
         queryFn: options.queryFn,
         enabled: (options.enabled ?? true) && roleAllowed,
+        ...(options.refetchInterval !== undefined
+          ? { refetchInterval: options.refetchInterval, refetchIntervalInBackground: false }
+          : {}),
       },
       session.key
     )
